@@ -1,0 +1,2347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Martin Luz — Assets Studio</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            canvasBg: '#F2F1F7',
+            borderSubtle: 'rgba(20, 20, 19, 0.08)',
+            ink: '#141413',
+            muted: '#6B6A75',
+            brandOrange: '#7C3AED',
+            brandViolet: '#7C3AED',
+            brandLime: '#C8FF1E',
+            brandRed: '#FF2400',
+            brandBlue: '#0066CC',
+            brandGreen: '#008744',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      background-color: #F2F1F7;
+      background-image:
+        radial-gradient(at 10% 8%, rgba(167, 139, 250, 0.24) 0px, transparent 48%),
+        radial-gradient(at 88% 12%, rgba(210, 255, 31, 0.18) 0px, transparent 44%),
+        radial-gradient(at 50% 92%, rgba(255, 255, 255, 0.92) 0px, transparent 54%);
+      background-attachment: fixed;
+      color: #141413;
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: -0.025em;
+    }
+
+    /* Superfícies Liquid Glass leves (otimizadas para 60fps) */
+    .liquid-topbar {
+      background: rgba(244, 243, 249, 0.72);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 4px 20px -12px rgba(76, 29, 149, 0.12);
+    }
+    .bento-glass,
+    .surface {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(20px) saturate(165%);
+      -webkit-backdrop-filter: blur(20px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 16px 38px -20px rgba(76, 29, 149, 0.12), 0 2px 10px -3px rgba(20, 20, 19, 0.03);
+    }
+    /* Sem backdrop-filter em pílulas repetitivas para rolagem super fluida */
+    .glass-pill,
+    .surface-soft {
+      background: rgba(255, 255, 255, 0.84);
+      border: 1px solid rgba(124, 58, 237, 0.12);
+    }
+
+    /* Ícone Squircle no estilo exato da nova Home */
+    .app-squircle-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #8B5CF6 0%, #6D28D9 60%, #4C1D95 100%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow:
+        0 10px 20px -8px rgba(124, 58, 237, 0.55),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.45);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .app-squircle-logo::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 22% 14%, rgba(255, 255, 255, 0.48) 0%, transparent 56%);
+      pointer-events: none;
+    }
+    .app-squircle-logo:hover {
+      transform: scale(1.06) rotate(-3deg);
+    }
+
+    .btn-primary,
+    .btn-lime {
+      background: linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%);
+      color: #FFFFFF;
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      box-shadow: 0 10px 22px -10px rgba(109, 40, 217, 0.58);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-primary:hover:not(:disabled),
+    .btn-lime:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-primary:disabled,
+    .btn-lime:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-dark {
+      background: #141413;
+      color: #FFFFFF;
+      box-shadow: 0 8px 18px -8px rgba(20, 20, 19, 0.34);
+      transition: background-color 0.14s ease, transform 0.14s ease;
+    }
+    .btn-dark:hover:not(:disabled) { background: #6D28D9; transform: translateY(-1px); }
+
+    .asset-item-btn {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(20, 20, 19, 0.07);
+      transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+      will-change: transform;
+    }
+    .asset-item-btn:hover {
+      border-color: rgba(124, 58, 237, 0.45);
+      transform: translateY(-1px);
+    }
+    .asset-item-btn.active {
+      background: linear-gradient(145deg, #181426 0%, #261B44 100%);
+      border-color: #8B5CF6;
+      color: #FFFFFF;
+      box-shadow: 0 10px 20px -10px rgba(109, 40, 217, 0.48);
+    }
+
+    .checker-light {
+      background-color: #F4F3EF;
+      background-image:
+        linear-gradient(45deg, #E4E2DA 25%, transparent 25%),
+        linear-gradient(-45deg, #E4E2DA 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #E4E2DA 75%),
+        linear-gradient(-45deg, transparent 75%, #E4E2DA 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+    .checker-dark {
+      background-color: #141413;
+      background-image:
+        linear-gradient(45deg, #222220 25%, transparent 25%),
+        linear-gradient(-45deg, #222220 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #222220 75%),
+        linear-gradient(-45deg, transparent 75%, #222220 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+    .slide-mock-bg {
+      background: linear-gradient(135deg, #1E1B4B 0%, #312E81 55%, #141413 100%);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(124, 58, 237, 0.16);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #7C3AED;
+      border: 2.5px solid #D2FF1F;
+      box-shadow: 0 2px 6px rgba(109, 40, 217, 0.35);
+      cursor: pointer;
+    }
+
+    /* Dark Mode sincronizado com a Home e FlowSocial */
+    html.dark body {
+      background-color: #0C0B12;
+      background-image:
+        radial-gradient(at 12% 8%, rgba(139, 92, 246, 0.18) 0px, transparent 48%),
+        radial-gradient(at 88% 12%, rgba(200, 255, 30, 0.08) 0px, transparent 44%),
+        radial-gradient(at 50% 92%, rgba(109, 40, 217, 0.12) 0px, transparent 52%);
+      color: #F4F3EF;
+    }
+    html.dark .liquid-topbar {
+      background: rgba(16, 15, 24, 0.72);
+      border-bottom-color: rgba(255, 255, 255, 0.08);
+    }
+    html.dark .bento-glass,
+    html.dark .surface {
+      background: rgba(22, 20, 32, 0.86);
+      border-color: rgba(167, 139, 250, 0.14);
+      box-shadow: 0 20px 48px -20px rgba(0, 0, 0, 0.65);
+    }
+    html.dark .glass-pill,
+    html.dark .surface-soft {
+      background: rgba(33, 30, 48, 0.84);
+      border-color: rgba(167, 139, 250, 0.16);
+      color: #F4F3EF;
+    }
+    html.dark .asset-item-btn {
+      background: rgba(31, 28, 44, 0.72);
+      border-color: rgba(255, 255, 255, 0.08);
+      color: #F4F3EF;
+    }
+    html.dark .asset-item-btn:hover {
+      border-color: rgba(167, 139, 250, 0.5);
+    }
+    html.dark .asset-item-btn.active {
+      background: linear-gradient(145deg, #7C3AED 0%, #5B21B6 100%);
+      border-color: #D2FF1F;
+      color: #FFFFFF;
+    }
+    html.dark .text-ink { color: #F4F3EF !important; }
+    html.dark .text-muted { color: #A6A3B8 !important; }
+    html.dark .btn-dark { background: #F4F3EF; color: #141413; }
+    html.dark .btn-dark:hover:not(:disabled) { background: #8B5CF6; color: #FFFFFF; }
+    html.dark input[type="range"] { background: rgba(167, 139, 250, 0.22); }
+    html.dark input[type="range"]::-webkit-slider-thumb { background: #D2FF1F; border-color: #7C3AED; }
+    html.dark .bg-white { background-color: rgba(33, 30, 48, 0.9) !important; }
+    html.dark .bg-canvasBg { background-color: rgba(255, 255, 255, 0.06) !important; }
+    html.dark .border-borderSubtle { border-color: rgba(255, 255, 255, 0.1) !important; }
+    html.dark select option { background-color: #161420; color: #F4F3EF; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(124, 58, 237, 0.25); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(124, 58, 237, 0.5); }
+  </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+
+  <!-- ===================================================================== -->
+  <!-- TOPBAR LIQUID GLASS                                                   -->
+  <!-- ===================================================================== -->
+  <header class="h-16 shrink-0 liquid-topbar px-4 sm:px-6 flex items-center justify-between gap-3 z-30">
+    <div class="flex items-center gap-3 min-w-0">
+      <a href="./index.html" class="glass-pill px-3 py-1.5 rounded-full text-xs font-bold text-ink inline-flex items-center gap-1.5 no-underline shrink-0 hover:border-ink/30 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/></svg>
+        <span class="hidden sm:inline">Hub</span>
+      </a>
+
+      <div class="flex items-center gap-2.5 pl-2 border-l border-borderSubtle shrink-0">
+        <!-- Logo Squircle estilo nova Home (Violeta + Mascote Estrela Lima) -->
+        <div class="app-squircle-logo" aria-hidden="true">
+          <svg class="w-7 h-7 relative z-10" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 7L28.8 18.2L41 19.6L31.8 27.6L34.4 39.6L24 33.4L13.6 39.6L16.2 27.6L7 19.6L19.2 18.2L24 7Z" fill="#D2FF1F"/>
+            <ellipse cx="20.6" cy="24.2" rx="2.1" ry="3.1" fill="#141413"/>
+            <ellipse cx="27.4" cy="24.2" rx="2.1" ry="3.1" fill="#141413"/>
+            <circle cx="19.9" cy="23.1" r="0.8" fill="#FFFFFF"/>
+            <circle cx="26.7" cy="23.1" r="0.8" fill="#FFFFFF"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="font-display font-extrabold text-sm sm:text-base tracking-tight text-ink leading-tight">Assets</span>
+            <span class="px-2 py-0.5 rounded-full bg-[#D2FF1F] text-[#141413] font-display font-extrabold text-[9px] tracking-[0.08em] uppercase leading-none">STUDIO</span>
+          </div>
+          <div class="text-[10px] font-semibold text-muted hidden sm:block">Martin Luz · Elementos animados</div>
+        </div>
+      </div>
+
+      <div class="flex items-center glass-pill rounded-full p-0.5 ml-1">
+        <button type="button" id="btn-undo" onclick="undoAction()" disabled title="Desfazer (Ctrl+Z)" aria-label="Desfazer"
+          class="w-7 h-7 rounded-full flex items-center justify-center text-ink hover:bg-black/[0.06] dark:hover:bg-white/10 disabled:opacity-30 transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+          </svg>
+        </button>
+        <button type="button" id="btn-redo" onclick="redoAction()" disabled title="Refazer (Ctrl+Y)" aria-label="Refazer"
+          class="w-7 h-7 rounded-full flex items-center justify-center text-ink hover:bg-black/[0.06] dark:hover:bg-white/10 disabled:opacity-30 transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <button type="button" onclick="document.getElementById('file-import-svg').click()"
+        class="glass-pill hover:border-ink/40 px-3.5 py-2 rounded-full text-xs font-bold text-ink inline-flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        <span class="hidden sm:inline">Importar SVG / PNG</span><span class="sm:hidden">Importar</span>
+      </button>
+
+      <button type="button" id="btn-export-gif-top" onclick="exportAnimatedGif()"
+        class="btn-primary px-4 py-2 rounded-full text-xs font-display font-extrabold inline-flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>Exportar GIF</span>
+      </button>
+
+      <button type="button" onclick="toggleAssetsTheme()" title="Alternar tema" aria-label="Alternar tema"
+        class="w-9 h-9 rounded-full glass-pill flex items-center justify-center text-ink transition">
+        <svg id="as-icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg id="as-icon-sun" class="w-4 h-4 hidden text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <input type="file" id="file-import-svg" accept=".svg,image/svg+xml,image/png,image/webp,image/jpeg" class="hidden" onchange="handleImportCustomAsset(event)" />
+
+  <!-- ===================================================================== -->
+  <!-- ESTÚDIO 3 COLUNAS (BIBLIOTECA 60+ ASSETS | PALCO | CUSTOMIZAÇÃO & GIF)-->
+  <!-- ===================================================================== -->
+  <div class="flex-1 min-h-0 flex flex-col lg:flex-row gap-3.5 p-3.5 overflow-hidden max-w-[1600px] w-full mx-auto">
+
+    <!-- =================================================================== -->
+    <!-- COLUNA 1: BIBLIOTECA AMPLA DE ASSETS (60 ELEMENTOS COM MINIATURA)   -->
+    <!-- =================================================================== -->
+    <aside class="w-full lg:w-[325px] xl:w-[350px] h-64 lg:h-full bento-glass rounded-[28px] flex flex-col shrink-0 overflow-hidden">
+      <div class="p-3.5 border-b border-borderSubtle space-y-2.5 shrink-0">
+        <div class="flex items-center justify-between">
+          <span class="font-display text-xs font-extrabold text-ink">Biblioteca para Slides</span>
+          <span id="lib-count-badge" class="px-2.5 py-0.5 rounded-full glass-pill text-[10px] font-mono font-bold text-ink">60</span>
+        </div>
+
+        <div class="relative flex items-center glass-pill rounded-full px-3 py-1.5">
+          <svg class="w-3.5 h-3.5 text-muted mr-2 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/>
+          </svg>
+          <input id="inp-lib-search" type="text" oninput="renderAssetsLibrary()"
+            placeholder="Buscar check, seta, botão, gráfico..."
+            class="w-full bg-transparent text-xs font-medium text-ink placeholder:text-muted/80 focus:outline-none" />
+        </div>
+
+        <div id="lib-categories" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+
+      <div id="lib-assets-grid" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2 content-start"></div>
+    </aside>
+
+    <!-- =================================================================== -->
+    <!-- COLUNA 2: PALCO DE PRÉ-VISUALIZAÇÃO + SUB-VERSÕES + TIMELINE        -->
+    <!-- =================================================================== -->
+    <main class="flex-1 min-w-0 min-h-0 flex flex-col gap-3.5 overflow-hidden">
+
+      <!-- Barra de Contexto de Fundo + Sub-versões -->
+      <div class="bento-glass rounded-[24px] px-4 py-2.5 space-y-2 shrink-0">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5 text-[11px]">
+            <span class="font-bold text-muted mr-1">Palco:</span>
+            <button type="button" onclick="setStageBg('checker-light')" id="bg-btn-checker-light" class="px-3 py-1 rounded-full font-extrabold bg-ink text-white transition">Transp. Claro</button>
+            <button type="button" onclick="setStageBg('checker-dark')"  id="bg-btn-checker-dark"  class="px-3 py-1 rounded-full font-bold glass-pill text-muted hover:text-ink transition">Transp. Escuro</button>
+            <button type="button" onclick="setStageBg('slide-mock')"    id="bg-btn-slide-mock"    class="px-3 py-1 rounded-full font-bold glass-pill text-muted hover:text-ink transition">Slide 16:9</button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btn-play-pause" onclick="togglePlayPreview()"
+              class="btn-dark px-3.5 py-1 rounded-full text-[11px] font-bold">
+              Pausar
+            </button>
+            <span id="stage-dims-lbl" class="px-2.5 py-1 rounded-full glass-pill text-[10px] font-mono font-bold text-muted">
+              240×240 px
+            </span>
+          </div>
+        </div>
+
+        <!-- Barra de Sub-versões -->
+        <div id="sub-variants-bar" class="hidden pt-2 border-t border-borderSubtle flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-brandOrange shrink-0">Variação:</span>
+          <div id="sub-variants-pills" class="flex items-center gap-1 flex-wrap flex-1"></div>
+        </div>
+      </div>
+
+      <!-- Palco Central -->
+      <div id="stage-viewport" class="flex-1 min-h-0 bento-glass rounded-[28px] checker-light relative flex items-center justify-center p-6 overflow-hidden">
+        <!-- Simulação opcional de Slide 16:9 -->
+        <div id="slide-mock-card" class="hidden w-full max-w-2xl aspect-video rounded-[24px] slide-mock-bg p-6 sm:p-8 flex flex-col justify-between text-white shadow-2xl border border-white/15 relative">
+          <div class="space-y-1.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-brandOrange text-white text-[10px] font-extrabold uppercase">Exemplo no Slide</span>
+            <div class="font-display text-lg sm:text-2xl font-extrabold">Resultados do Trimestre</div>
+            <div class="text-xs text-white/70">Arraste o GIF exportado para qualquer canto do Google Slides ou PowerPoint</div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 opacity-25">
+            <div class="h-12 rounded-xl bg-white/20"></div>
+            <div class="h-12 rounded-xl bg-white/20"></div>
+            <div class="h-12 rounded-xl bg-white/20"></div>
+          </div>
+        </div>
+
+        <canvas id="preview-canvas" class="relative z-10 max-w-full max-h-full block pointer-events-none"></canvas>
+      </div>
+
+      <!-- Seletor Rápido de 14 Animações Pré-Prontas -->
+      <div class="bento-glass rounded-[24px] p-3.5 space-y-2 shrink-0">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-brandOrange">Animações Pré-Prontas (1 Clique)</span>
+          <span id="active-anim-lbl" class="text-[11px] font-bold text-ink">Desenho + Pop</span>
+        </div>
+        <div id="anim-presets-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- COLUNA 3: CORES (HEX PHOTOSHOP), TEXTO, AJUSTES & EXPORTAÇÃO GIF    -->
+    <!-- =================================================================== -->
+    <aside class="w-full lg:w-[325px] xl:w-[345px] h-72 lg:h-full bento-glass rounded-[28px] flex flex-col shrink-0 overflow-hidden">
+      <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-4">
+
+        <!-- 1. Paleta de Cores + Campo HEX estilo Photoshop -->
+        <div class="glass-pill rounded-[22px] p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-display font-extrabold uppercase tracking-wider text-ink">Cores &amp; HEX</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="applyQuickPalette('#141413','#7C3AED','#FFFFFF')" title="Assets Violeta" class="w-4 h-4 rounded-full bg-[#7C3AED] border border-ink/30"></button>
+              <button type="button" onclick="applyQuickPalette('#141413','#D2FF1F','#FFFFFF')" title="Obsidian & Lima" class="w-4 h-4 rounded-full bg-[#D2FF1F] border border-ink/30"></button>
+              <button type="button" onclick="applyQuickPalette('#141413','#FF3B00','#FFFFFF')" title="Martin Luz" class="w-4 h-4 rounded-full bg-[#FF3B00] border border-ink/30"></button>
+              <button type="button" onclick="applyQuickPalette('#0066CC','#38BDF8','#FFFFFF')" title="Azul Cobalto" class="w-4 h-4 rounded-full bg-[#0066CC] border border-ink/30"></button>
+              <button type="button" onclick="applyQuickPalette('#008744','#57B866','#FFFFFF')" title="Verde Esmeralda" class="w-4 h-4 rounded-full bg-[#008744] border border-ink/30"></button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-[10px] font-bold text-muted">
+            <div class="bg-white border border-borderSubtle rounded-2xl p-2 flex flex-col items-center gap-1.5">
+              <span>Principal</span>
+              <input id="col-primary" type="color" value="#141413" oninput="updateColorProp('primaryColor', this.value)" class="w-9 h-6 border-0 bg-transparent cursor-pointer" />
+              <div class="w-full flex items-center bg-canvasBg border border-borderSubtle rounded-lg px-1.5 py-0.5 focus-within:border-ink">
+                <span class="font-mono text-[9px] text-muted select-none">#</span>
+                <input id="hex-primary" type="text" value="141413" maxlength="7" spellcheck="false"
+                  onchange="applyHexInputProp('primaryColor', this)"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}"
+                  class="w-full bg-transparent font-mono text-[10px] font-bold text-ink uppercase text-center focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="bg-white border border-borderSubtle rounded-2xl p-2 flex flex-col items-center gap-1.5">
+              <span>Destaque</span>
+              <input id="col-accent" type="color" value="#FF3B00" oninput="updateColorProp('accentColor', this.value)" class="w-9 h-6 border-0 bg-transparent cursor-pointer" />
+              <div class="w-full flex items-center bg-canvasBg border border-borderSubtle rounded-lg px-1.5 py-0.5 focus-within:border-ink">
+                <span class="font-mono text-[9px] text-muted select-none">#</span>
+                <input id="hex-accent" type="text" value="FF3B00" maxlength="7" spellcheck="false"
+                  onchange="applyHexInputProp('accentColor', this)"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}"
+                  class="w-full bg-transparent font-mono text-[10px] font-bold text-ink uppercase text-center focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="bg-white border border-borderSubtle rounded-2xl p-2 flex flex-col items-center gap-1.5">
+              <span>Texto</span>
+              <input id="col-text" type="color" value="#FFFFFF" oninput="updateColorProp('textColor', this.value)" class="w-9 h-6 border-0 bg-transparent cursor-pointer" />
+              <div class="w-full flex items-center bg-canvasBg border border-borderSubtle rounded-lg px-1.5 py-0.5 focus-within:border-ink">
+                <span class="font-mono text-[9px] text-muted select-none">#</span>
+                <input id="hex-text" type="text" value="FFFFFF" maxlength="7" spellcheck="false"
+                  onchange="applyHexInputProp('textColor', this)"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}"
+                  class="w-full bg-transparent font-mono text-[10px] font-bold text-ink uppercase text-center focus:outline-none" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Texto / Número / Porcentagem -->
+        <div id="text-props-box" class="glass-pill rounded-[22px] p-3.5 space-y-2">
+          <span class="text-[11px] font-display font-extrabold uppercase tracking-wider text-ink">Texto / Número do Elemento</span>
+          <input id="inp-asset-label" type="text" maxlength="26" value="Saiba Mais"
+            oninput="updateStateProp('label', this.value)"
+            class="w-full bg-white border border-borderSubtle rounded-xl px-3 py-1.5 text-xs font-bold text-ink focus:outline-none focus:border-ink" />
+          <div id="pct-slider-wrap" class="hidden space-y-1">
+            <div class="flex justify-between text-[10px] font-bold text-muted">
+              <span>Valor / Meta (%)</span>
+              <span id="lbl-asset-pct" class="font-mono text-ink">84%</span>
+            </div>
+            <input id="rng-asset-pct" type="range" min="10" max="100" value="84" class="w-full" oninput="updateStateProp('percentValue', Number(this.value))" />
+          </div>
+        </div>
+
+        <!-- 3. Tempo, Escala e Espessura -->
+        <div class="glass-pill rounded-[22px] p-3.5 space-y-2.5 text-[10px] font-bold text-muted">
+          <span class="text-[11px] font-display font-extrabold uppercase tracking-wider text-ink block">Ritmo &amp; Proporção</span>
+
+          <label class="block">
+            <div class="flex justify-between"><span>Duração do Ciclo</span><span id="lbl-dur" class="font-mono text-ink">1.6s</span></div>
+            <input id="rng-dur" type="range" min="6" max="40" value="16" class="w-full mt-1" oninput="updateStateProp('duration', Number(this.value)/10)" />
+          </label>
+
+          <label class="block">
+            <div class="flex justify-between"><span>Escala no Quadro</span><span id="lbl-scale" class="font-mono text-ink">85%</span></div>
+            <input id="rng-scale" type="range" min="45" max="100" value="85" class="w-full mt-1" oninput="updateStateProp('scale', Number(this.value)/100)" />
+          </label>
+
+          <label class="block">
+            <div class="flex justify-between"><span>Espessura do Traço</span><span id="lbl-stroke" class="font-mono text-ink">100%</span></div>
+            <input id="rng-stroke" type="range" min="50" max="180" value="100" class="w-full mt-1" oninput="updateStateProp('strokeScale', Number(this.value)/100)" />
+          </label>
+        </div>
+
+        <!-- 4. Exportação GIF Compactado para Slides -->
+        <div class="bg-[#161224] text-white rounded-[24px] p-4 space-y-3 border border-violet-400/20 shadow-xl">
+          <div class="flex items-center justify-between">
+            <span class="font-display text-xs font-extrabold text-[#D2FF1F]">Exportar GIF Compactado</span>
+            <span class="text-[10px] font-mono text-white/60">Pronto p/ Slides</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-[10px] font-bold">
+            <label class="text-white/70">Tamanho
+              <select id="sel-gif-size" onchange="syncStageDimensionsLabel()" class="mt-1 w-full bg-white/10 border border-white/15 rounded-xl px-2 py-1.5 text-xs text-white focus:outline-none">
+                <option value="180" class="text-ink">180px (Ícone)</option>
+                <option value="240" selected class="text-ink">240px (Padrão)</option>
+                <option value="320" class="text-ink">320px (Destaque)</option>
+                <option value="420" class="text-ink">420px (Banner/Botão)</option>
+              </select>
+            </label>
+
+            <label class="text-white/70">Compressão
+              <select id="sel-gif-quality" class="mt-1 w-full bg-white/10 border border-white/15 rounded-xl px-2 py-1.5 text-xs text-white focus:outline-none">
+                <option value="lite" class="text-ink">Ultra Leve (32 cores · 14fps)</option>
+                <option value="balanced" selected class="text-ink">Equilibrado (64 cores · 18fps)</option>
+                <option value="crisp" class="text-ink">Nítido (128 cores · 22fps)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-[10px] font-bold items-end">
+            <label class="text-white/70">Fundo do GIF
+              <select id="sel-gif-bg" class="mt-1 w-full bg-white/10 border border-white/15 rounded-xl px-2 py-1.5 text-xs text-white focus:outline-none">
+                <option value="transparent" selected class="text-ink">Transparente (Alpha)</option>
+                <option value="solid" class="text-ink">Cor Sólida</option>
+              </select>
+            </label>
+
+            <div class="text-white/70">Cor Fundo Sólido
+              <div class="mt-1 flex items-center gap-1.5 bg-white/10 border border-white/15 rounded-xl px-2 py-1">
+                <input id="col-gif-bg" type="color" value="#FFFFFF"
+                  oninput="document.getElementById('hex-gif-bg').value = this.value.replace('#','').toUpperCase()"
+                  class="w-6 h-6 rounded border-0 bg-transparent p-0 cursor-pointer shrink-0" />
+                <span class="font-mono text-[10px] text-white/50 select-none">#</span>
+                <input id="hex-gif-bg" type="text" value="FFFFFF" maxlength="7" spellcheck="false"
+                  onchange="applyGifBgHexInput(this)"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}"
+                  class="w-full bg-transparent font-mono text-xs font-bold text-white uppercase focus:outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <div id="gif-progress-wrap" class="hidden space-y-1">
+            <div class="flex justify-between text-[10px] font-mono">
+              <span class="text-[#D2FF1F]">Compactando GIF...</span>
+              <span id="gif-progress-pct">0%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-white/15 overflow-hidden">
+              <div id="gif-progress-bar" class="h-full bg-[#D2FF1F]" style="width:0%"></div>
+            </div>
+          </div>
+
+          <button type="button" id="btn-export-gif-main" onclick="exportAnimatedGif()"
+            class="w-full btn-primary py-2.5 rounded-full text-xs font-display font-extrabold">
+            Baixar GIF Compactado
+          </button>
+        </div>
+
+      </div>
+    </aside>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- MOTOR VETORIAL & ENCODER GIF TRANSPARENTE COMPACTADO                  -->
+  <!-- ===================================================================== -->
+  <script>
+    const THEME_KEY = 'martinluz_theme_v1';
+
+    function applyAssetsTheme(isDark) {
+      document.documentElement.classList.toggle('dark', !!isDark);
+      document.getElementById('as-icon-moon')?.classList.toggle('hidden', !!isDark);
+      document.getElementById('as-icon-sun')?.classList.toggle('hidden', !isDark);
+    }
+
+    function toggleAssetsTheme() {
+      const next = !document.documentElement.classList.contains('dark');
+      try { localStorage.setItem(THEME_KEY, next ? 'dark' : 'light'); } catch (_) {}
+      applyAssetsTheme(next);
+    }
+
+    const ASSET_VARIANTS = {
+      'check-circle': [
+        { id: 'filled',  label: 'Com Círculo Cheio' },
+        { id: 'bare',    label: 'Sem Fundo (Só Check)' },
+        { id: 'outline', label: 'Círculo Vazado' },
+        { id: 'double',  label: 'Check Duplo (Lido)' },
+      ],
+      'check-box': [
+        { id: 'filled',  label: 'Caixa Cheia' },
+        { id: 'bare',    label: 'Sem Fundo (Só Check)' },
+        { id: 'outline', label: 'Caixa Vazada' },
+      ],
+      'checklist': [
+        { id: 'filled',  label: 'Com Badges' },
+        { id: 'bare',    label: 'Sem Fundo (Só Traços)' },
+      ],
+      'cross-alert': [
+        { id: 'filled',  label: 'Círculo Cheio' },
+        { id: 'bare',    label: 'Sem Fundo (Só X)' },
+        { id: 'outline', label: 'Círculo Vazado' },
+      ],
+      'warning-tri': [
+        { id: 'filled',  label: 'Preenchido' },
+        { id: 'outline', label: 'Vazado' },
+      ],
+      'btn-pill': [
+        { id: 'filled',  label: 'Preenchido' },
+        { id: 'outline', label: 'Contorno Vazado' },
+        { id: 'shadow',  label: 'Sombra Sólida 3D' },
+      ],
+      'btn-cursor': [
+        { id: 'filled',  label: 'Preenchido + Cursor' },
+        { id: 'outline', label: 'Contorno + Cursor' },
+      ],
+      'btn-play': [
+        { id: 'filled',  label: 'Círculo Cheio' },
+        { id: 'bare',    label: 'Sem Fundo (Só Play)' },
+        { id: 'outline', label: 'Anel Vazado' },
+      ],
+      'arrow-right': [
+        { id: 'bare',    label: 'Seta Reta' },
+        { id: 'circle',  label: 'Dentro de Círculo' },
+        { id: 'filled',  label: 'Seta Cheia Larga' },
+      ],
+      'kpi-card': [
+        { id: 'filled',  label: 'Card Sólido' },
+        { id: 'outline', label: 'Card Vazado' },
+        { id: 'bare',    label: 'Sem Card (Só Número)' },
+      ],
+      'stamp-new': [
+        { id: 'filled',  label: 'Pílula Sólida' },
+        { id: 'outline', label: 'Pílula Vazada' },
+      ],
+      'star-burst': [
+        { id: 'filled',  label: 'Selo Cheio' },
+        { id: 'outline', label: 'Selo Vazado' },
+      ],
+      'heart-like': [
+        { id: 'filled',  label: 'Preenchido' },
+        { id: 'outline', label: 'Vazado' },
+      ],
+      'star-fav': [
+        { id: 'filled',  label: 'Preenchida' },
+        { id: 'outline', label: 'Vazada' },
+      ],
+      'trophy': [
+        { id: 'filled',  label: 'Preenchido' },
+        { id: 'outline', label: 'Vazado' },
+      ],
+      'shield-ok': [
+        { id: 'filled',  label: 'Escudo Cheio' },
+        { id: 'outline', label: 'Escudo Vazado' },
+      ],
+    };
+
+    const ASSET_LIBRARY = [
+      // 1. Checks & Status (8)
+      { id: 'check-circle', cat: 'Checks',    name: 'Check Círculo',     wide: false, defaultAnim: 'draw-pop',    defaultVariant: 'filled' },
+      { id: 'check-box',    cat: 'Checks',    name: 'Check Caixa',       wide: false, defaultAnim: 'draw-pop',    defaultVariant: 'filled' },
+      { id: 'badge-ok',     cat: 'Checks',    name: 'Selo Aprovado',     wide: true,  defaultAnim: 'elastic-pop', label: 'APROVADO', hasText: true },
+      { id: 'checklist',    cat: 'Checks',    name: 'Checklist 3 Itens', wide: false, defaultAnim: 'draw-pop',    defaultVariant: 'filled' },
+      { id: 'shield-ok',    cat: 'Checks',    name: 'Escudo Garantia',   wide: false, defaultAnim: 'elastic-pop', defaultVariant: 'filled' },
+      { id: 'cross-alert',  cat: 'Checks',    name: 'Alerta X',          wide: false, defaultAnim: 'shake-attn',  defaultVariant: 'filled' },
+      { id: 'warning-tri',  cat: 'Checks',    name: 'Triângulo Atenção', wide: false, defaultAnim: 'pulse-soft',  defaultVariant: 'filled' },
+      { id: 'toggle-on',    cat: 'Checks',    name: 'Switch Ativo',      wide: true,  defaultAnim: 'elastic-pop' },
+
+      // 2. Botões & CTAs (8)
+      { id: 'btn-pill',     cat: 'Botões',    name: 'Botão Pílula',      wide: true,  defaultAnim: 'pulse-soft',  label: 'Saiba Mais', hasText: true, defaultVariant: 'filled' },
+      { id: 'btn-cursor',   cat: 'Botões',    name: 'Botão + Clique',    wide: true,  defaultAnim: 'click-press', label: 'Começar Agora', hasText: true, defaultVariant: 'filled' },
+      { id: 'btn-play',     cat: 'Botões',    name: 'Botão Play',        wide: false, defaultAnim: 'radar-wave',  defaultVariant: 'filled' },
+      { id: 'badge-live',   cat: 'Botões',    name: 'Tag Ao Vivo',       wide: true,  defaultAnim: 'pulse-soft',  label: 'AO VIVO', hasText: true },
+      { id: 'cursor-tap',   cat: 'Botões',    name: 'Mãozinha Clique',   wide: false, defaultAnim: 'click-press' },
+      { id: 'btn-download', cat: 'Botões',    name: 'Botão Download',    wide: true,  defaultAnim: 'bounce-y',    label: 'Baixar PDF', hasText: true },
+      { id: 'link-pill',    cat: 'Botões',    name: 'Link Externo',      wide: true,  defaultAnim: 'nudge-x',     label: 'Ver Demo ↗', hasText: true },
+      { id: 'swipe-up',     cat: 'Botões',    name: 'Arraste p/ Cima',   wide: false, defaultAnim: 'bounce-y' },
+
+      // 3. Setas & Fluxo (8)
+      { id: 'arrow-right',  cat: 'Setas',     name: 'Seta Direita',      wide: false, defaultAnim: 'nudge-x',     defaultVariant: 'bare' },
+      { id: 'arrow-up',     cat: 'Setas',     name: 'Seta Crescimento',  wide: false, defaultAnim: 'bounce-y' },
+      { id: 'chevrons-r',   cat: 'Setas',     name: 'Chevrons >>>',      wide: true,  defaultAnim: 'nudge-x' },
+      { id: 'curved-arrow', cat: 'Setas',     name: 'Seta Curva',        wide: false, defaultAnim: 'draw-pop' },
+      { id: 'sync-cycle',   cat: 'Setas',     name: 'Ciclo Contínuo',    wide: false, defaultAnim: 'spin-slow' },
+      { id: 'arrow-target', cat: 'Setas',     name: 'Seta no Alvo',      wide: false, defaultAnim: 'elastic-pop' },
+      { id: 'flow-steps',   cat: 'Setas',     name: 'Fluxo 1 → 2 → 3',   wide: true,  defaultAnim: 'draw-pop' },
+      { id: 'arrow-down',   cat: 'Setas',     name: 'Seta para Baixo',   wide: false, defaultAnim: 'bounce-y' },
+
+      // 4. Dados & KPIs (8)
+      { id: 'donut-pct',    cat: 'Dados',     name: 'Donut Percentual',  wide: false, defaultAnim: 'draw-pop',    hasPct: true },
+      { id: 'bar-growth',   cat: 'Dados',     name: 'Gráfico Barras',    wide: false, defaultAnim: 'draw-pop' },
+      { id: 'line-chart',   cat: 'Dados',     name: 'Linha Ascendente',  wide: false, defaultAnim: 'draw-pop' },
+      { id: 'kpi-card',     cat: 'Dados',     name: 'Card KPI +140%',    wide: true,  defaultAnim: 'elastic-pop', label: '+140% ROAS', hasText: true, defaultVariant: 'filled' },
+      { id: 'progress-bar', cat: 'Dados',     name: 'Barra Progresso',   wide: true,  defaultAnim: 'draw-pop',    hasPct: true },
+      { id: 'funnel-kpi',   cat: 'Dados',     name: 'Funil Conversão',   wide: false, defaultAnim: 'pulse-soft' },
+      { id: 'speed-gauge',  cat: 'Dados',     name: 'Velocímetro Meta',  wide: false, defaultAnim: 'draw-pop',    hasPct: true },
+      { id: 'coin-stack',   cat: 'Dados',     name: 'Receita & Lucro',   wide: false, defaultAnim: 'bounce-y' },
+
+      // 5. Destaques & Selos (8)
+      { id: 'highlight-ul', cat: 'Destaques', name: 'Sublinhado Caneta', wide: true,  defaultAnim: 'draw-pop' },
+      { id: 'hand-circle',  cat: 'Destaques', name: 'Círculo de Caneta', wide: true,  defaultAnim: 'draw-pop' },
+      { id: 'sparkles',     cat: 'Destaques', name: 'Brilho / IA',       wide: false, defaultAnim: 'twinkle' },
+      { id: 'rocket',       cat: 'Destaques', name: 'Foguete Launch',    wide: false, defaultAnim: 'float-y' },
+      { id: 'lightbulb',    cat: 'Destaques', name: 'Lâmpada Ideia',     wide: false, defaultAnim: 'pulse-soft' },
+      { id: 'target-bull',  cat: 'Destaques', name: 'Alvo Estratégico',  wide: false, defaultAnim: 'radar-wave' },
+      { id: 'stamp-new',    cat: 'Destaques', name: 'Selo Destaque',     wide: true,  defaultAnim: 'wiggle-rot',  label: 'NOVIDADE', hasText: true, defaultVariant: 'filled' },
+      { id: 'star-burst',   cat: 'Destaques', name: 'Selo Oferta %',     wide: false, defaultAnim: 'spin-slow',   label: '-30%', hasText: true, defaultVariant: 'filled' },
+
+      // 6. Negócios & Time (8)
+      { id: 'trophy',       cat: 'Negócios',  name: 'Troféu Campeão',    wide: false, defaultAnim: 'elastic-pop', defaultVariant: 'filled' },
+      { id: 'crown',        cat: 'Negócios',  name: 'Coroa Premium',     wide: false, defaultAnim: 'float-y' },
+      { id: 'diamond',      cat: 'Negócios',  name: 'Diamante Valor',    wide: false, defaultAnim: 'twinkle' },
+      { id: 'megaphone',    cat: 'Negócios',  name: 'Megafone Campanha', wide: false, defaultAnim: 'wiggle-rot' },
+      { id: 'calendar-ok',  cat: 'Negócios',  name: 'Agenda Confirmada', wide: false, defaultAnim: 'draw-pop' },
+      { id: 'clock-fast',   cat: 'Negócios',  name: 'Relógio Agilidade', wide: false, defaultAnim: 'spin-slow' },
+      { id: 'users-team',   cat: 'Negócios',  name: 'Time & Clientes',   wide: false, defaultAnim: 'elastic-pop' },
+      { id: 'briefcase',    cat: 'Negócios',  name: 'Maleta Projeto',    wide: false, defaultAnim: 'float-y' },
+
+      // 7. Social & Mídia (8)
+      { id: 'heart-like',   cat: 'Social',    name: 'Coração Curtida',   wide: false, defaultAnim: 'heartbeat',   defaultVariant: 'filled' },
+      { id: 'star-fav',     cat: 'Social',    name: 'Estrela 5.0',       wide: false, defaultAnim: 'twinkle',     defaultVariant: 'filled' },
+      { id: 'bell-alert',   cat: 'Social',    name: 'Sino Notificação',  wide: false, defaultAnim: 'wiggle-rot' },
+      { id: 'chat-bubble',  cat: 'Social',    name: 'Balão Comentário',  wide: false, defaultAnim: 'elastic-pop' },
+      { id: 'fire-hot',     cat: 'Social',    name: 'Fogo Alta Demanda', wide: false, defaultAnim: 'pulse-soft' },
+      { id: 'lock-secure',  cat: 'Social',    name: 'Cadeado Seguro',    wide: false, defaultAnim: 'elastic-pop' },
+      { id: 'wifi-signal',  cat: 'Social',    name: 'Sinal Conectado',   wide: false, defaultAnim: 'radar-wave' },
+      { id: 'mic-podcast',  cat: 'Social',    name: 'Microfone Áudio',   wide: false, defaultAnim: 'pulse-soft' },
+
+      // 8. Importado (1)
+      { id: 'custom-upload',cat: 'Importado', name: 'Meu SVG / PNG',     wide: false, defaultAnim: 'float-y' },
+    ];
+
+    const ANIMATION_PRESETS = [
+      { id: 'draw-pop',    name: 'Desenho + Pop' },
+      { id: 'elastic-pop', name: 'Pop Elástico' },
+      { id: 'pulse-soft',  name: 'Pulso Suave' },
+      { id: 'heartbeat',   name: 'Batida Dupla' },
+      { id: 'click-press', name: 'Clique de Botão' },
+      { id: 'radar-wave',  name: 'Ondas Radar' },
+      { id: 'float-y',     name: 'Flutuar' },
+      { id: 'bounce-y',    name: 'Quique' },
+      { id: 'nudge-x',     name: 'Impulso Lateral' },
+      { id: 'wiggle-rot',  name: 'Balanço Atenção' },
+      { id: 'twinkle',     name: 'Brilho Cintilante' },
+      { id: 'spin-slow',   name: 'Giro Contínuo' },
+      { id: 'slide-up',    name: 'Subir Suave' },
+      { id: 'shake-attn',  name: 'Alerta Rápido' },
+    ];
+
+    const LIB_CATEGORIES = ['Todos', 'Checks', 'Botões', 'Setas', 'Dados', 'Destaques', 'Negócios', 'Social', 'Importado'];
+
+    const state = {
+      assetId: 'check-circle',
+      variant: 'filled',
+      category: 'Todos',
+      animId: 'draw-pop',
+      primaryColor: '#141413',
+      accentColor: '#7C3AED',
+      textColor: '#FFFFFF',
+      label: 'Saiba Mais',
+      percentValue: 84,
+      duration: 1.6,
+      scale: 0.85,
+      strokeScale: 1.0,
+      stageBg: 'checker-light',
+      playing: true,
+      customImage: null,
+      customImageName: ''
+    };
+
+    const historyStack = { past: [], future: [], lastKey: null, lastTs: 0 };
+
+    // =========================================================================
+    // UTILITÁRIOS, UNDO/REDO & CORES HEX ESTILO PHOTOSHOP
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, isErr = false) {
+      const box = document.getElementById('toast-container');
+      if (!box) return;
+      const el = document.createElement('div');
+      el.className = `bg-[#141413] text-white border border-white/15 px-4 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2 shadow-xl transition-opacity duration-200`;
+      el.innerHTML = `<span class="w-2 h-2 rounded-full ${isErr ? 'bg-rose-500' : 'bg-brandOrange'}"></span><span>${escapeHtml(msg)}</span>`;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 220);
+      }, 2500);
+    }
+
+    function normalizeHexColor(raw) {
+      let clean = String(raw || '').trim().replace(/^#/, '');
+      if (/^[0-9a-fA-F]{3}$/.test(clean)) {
+        clean = clean.split('').map(c => c + c).join('');
+      }
+      if (/^[0-9a-fA-F]{6}$/.test(clean)) {
+        return '#' + clean.toUpperCase();
+      }
+      return null;
+    }
+
+    function recordHistory(label = 'Alteração', coalesceKey = null) {
+      const now = Date.now();
+      if (coalesceKey && historyStack.lastKey === coalesceKey && (now - historyStack.lastTs) < 850) {
+        historyStack.lastTs = now;
+        return;
+      }
+      historyStack.lastKey = coalesceKey;
+      historyStack.lastTs = now;
+      historyStack.past.push({
+        label,
+        snap: JSON.stringify({
+          assetId: state.assetId,
+          variant: state.variant,
+          animId: state.animId,
+          primaryColor: state.primaryColor,
+          accentColor: state.accentColor,
+          textColor: state.textColor,
+          label: state.label,
+          percentValue: state.percentValue,
+          duration: state.duration,
+          scale: state.scale,
+          strokeScale: state.strokeScale
+        })
+      });
+      if (historyStack.past.length > 40) historyStack.past.shift();
+      historyStack.future = [];
+      syncUndoRedoUI();
+    }
+
+    function undoAction() {
+      if (!historyStack.past.length) return;
+      const entry = historyStack.past.pop();
+      historyStack.future.push({ label: entry.label, snap: JSON.stringify(state) });
+      Object.assign(state, JSON.parse(entry.snap));
+      syncAllControls(true);
+      syncUndoRedoUI();
+      showToast(`Desfeito: ${entry.label}`);
+    }
+
+    function redoAction() {
+      if (!historyStack.future.length) return;
+      const entry = historyStack.future.pop();
+      historyStack.past.push({ label: entry.label, snap: JSON.stringify(state) });
+      Object.assign(state, JSON.parse(entry.snap));
+      syncAllControls(true);
+      syncUndoRedoUI();
+      showToast(`Refeito: ${entry.label}`);
+    }
+
+    function syncUndoRedoUI() {
+      const u = document.getElementById('btn-undo');
+      const r = document.getElementById('btn-redo');
+      if (u) u.disabled = historyStack.past.length === 0;
+      if (r) r.disabled = historyStack.future.length === 0;
+    }
+
+    function updateColorProp(prop, hex) {
+      const norm = normalizeHexColor(hex);
+      if (!norm) return;
+      recordHistory('Alterar cor', `col:${prop}`);
+      state[prop] = norm;
+      syncAllControls(false);
+      scheduleThumbnailRedraw();
+    }
+
+    function applyHexInputProp(prop, inputEl) {
+      const norm = normalizeHexColor(inputEl.value);
+      if (!norm) {
+        inputEl.value = (state[prop] || '#141413').replace('#', '');
+        showToast('Código HEX inválido. Use 6 dígitos (ex: FF3B00).', true);
+        return;
+      }
+      updateColorProp(prop, norm);
+    }
+
+    function applyGifBgHexInput(inputEl) {
+      const picker = document.getElementById('col-gif-bg');
+      const norm = normalizeHexColor(inputEl.value);
+      if (!norm) {
+        inputEl.value = (picker?.value || '#FFFFFF').replace('#', '').toUpperCase();
+        showToast('Código HEX inválido para o fundo.', true);
+        return;
+      }
+      inputEl.value = norm.replace('#', '');
+      if (picker) picker.value = norm;
+    }
+
+    function applyQuickPalette(pri, acc, txt) {
+      recordHistory('Aplicar paleta');
+      state.primaryColor = pri;
+      state.accentColor = acc;
+      state.textColor = txt;
+      syncAllControls(false);
+      scheduleThumbnailRedraw();
+    }
+
+    function updateStateProp(prop, val) {
+      recordHistory(`Ajustar ${prop}`, `prop:${prop}`);
+      state[prop] = val;
+      syncAllControls(false);
+      if (prop === 'percentValue' || prop === 'label') {
+        scheduleThumbnailRedraw();
+      }
+    }
+
+    function getActiveAssetMeta() {
+      return ASSET_LIBRARY.find(a => a.id === state.assetId) || ASSET_LIBRARY[0];
+    }
+
+    function selectAsset(id) {
+      const meta = ASSET_LIBRARY.find(a => a.id === id);
+      if (!meta) return;
+      if (id === 'custom-upload' && !state.customImage) {
+        document.getElementById('file-import-svg').click();
+        return;
+      }
+      recordHistory(`Selecionar ${meta.name}`);
+      state.assetId = meta.id;
+      state.variant = meta.defaultVariant || (ASSET_VARIANTS[meta.id]?.[0]?.id || 'filled');
+      state.animId = meta.defaultAnim || 'draw-pop';
+      if (meta.hasText && meta.label) state.label = meta.label;
+      syncAllControls(false);
+    }
+
+    function selectAssetVariant(variantId) {
+      recordHistory('Trocar variação do asset');
+      state.variant = variantId;
+      syncAllControls(false);
+    }
+
+    function selectAnimPreset(animId) {
+      recordHistory('Trocar animação');
+      state.animId = animId;
+      syncAllControls(false);
+    }
+
+    function setStageBg(bgClass) {
+      state.stageBg = bgClass;
+      const vp = document.getElementById('stage-viewport');
+      const mock = document.getElementById('slide-mock-card');
+      vp.classList.remove('checker-light', 'checker-dark');
+      mock.classList.add('hidden');
+
+      if (bgClass === 'slide-mock') {
+        vp.classList.add('bg-[#ECEAE3]');
+        mock.classList.remove('hidden');
+      } else {
+        vp.classList.remove('bg-[#ECEAE3]');
+        vp.classList.add(bgClass);
+      }
+
+      ['checker-light', 'checker-dark', 'slide-mock'].forEach(k => {
+        const b = document.getElementById(`bg-btn-${k}`);
+        if (b) {
+          b.className = k === bgClass
+            ? 'px-3 py-1 rounded-full font-extrabold bg-ink text-white transition'
+            : 'px-3 py-1 rounded-full font-bold glass-pill text-muted hover:text-ink transition';
+        }
+      });
+    }
+
+    function togglePlayPreview() {
+      state.playing = !state.playing;
+      document.getElementById('btn-play-pause').textContent = state.playing ? 'Pausar' : 'Tocar';
+    }
+
+    function syncStageDimensionsLabel() {
+      const meta = getActiveAssetMeta();
+      const base = Number(document.getElementById('sel-gif-size')?.value || 240);
+      const w = meta.wide ? Math.round(base * 1.75) : base;
+      const h = base;
+      document.getElementById('stage-dims-lbl').textContent = `${w}×${h} px`;
+      const c = document.getElementById('preview-canvas');
+      if (c && (c.width !== w || c.height !== h)) {
+        c.width = w;
+        c.height = h;
+      }
+    }
+
+    function handleImportCustomAsset(e) {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          state.customImage = img;
+          state.customImageName = file.name.replace(/\.[^.]+$/, '');
+          state.assetId = 'custom-upload';
+          state.category = 'Todos';
+          syncAllControls(true);
+          showToast(`"${file.name}" importado! Escolha a animação abaixo.`);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // =========================================================================
+    // MOTOR DE RENDERIZAÇÃO VETORIAL (60 ASSETS + SUB-VERSÕES + 14 ANIMAÇÕES)
+    // =========================================================================
+    function easeOutBack(x) {
+      const c1 = 1.70158, c3 = c1 + 1;
+      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+    }
+    function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
+    function easeOutBounce(x) {
+      const n1 = 7.5625, d1 = 2.75;
+      if (x < 1 / d1) return n1 * x * x;
+      if (x < 2 / d1) return n1 * (x -= 1.5 / d1) * x + 0.75;
+      if (x < 2.5 / d1) return n1 * (x -= 2.25 / d1) * x + 0.9375;
+      return n1 * (x -= 2.625 / d1) * x + 0.984375;
+    }
+
+    function drawAnimatedCheckPath(ctx, cx, cy, size, p, color, lw) {
+      const x1 = cx - size * 0.42, y1 = cy + size * 0.04;
+      const x2 = cx - size * 0.10, y2 = cy + size * 0.36;
+      const x3 = cx + size * 0.46, y3 = cy - size * 0.32;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      if (p <= 0.42) {
+        const t = p / 0.42;
+        ctx.lineTo(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t);
+      } else {
+        ctx.lineTo(x2, y2);
+        const t = Math.min(1, (p - 0.42) / 0.58);
+        ctx.lineTo(x2 + (x3 - x2) * t, y2 + (y3 - y2) * t);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawFourPointStar(ctx, cx, cy, r) {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - r);
+      ctx.quadraticCurveTo(cx, cy, cx + r, cy);
+      ctx.quadraticCurveTo(cx, cy, cx, cy + r);
+      ctx.quadraticCurveTo(cx, cy, cx - r, cy);
+      ctx.quadraticCurveTo(cx, cy, cx, cy - r);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawStarburstPolygon(ctx, cx, cy, rOut, rIn, points) {
+      ctx.beginPath();
+      for (let i = 0; i < points * 2; i++) {
+        const r = i % 2 === 0 ? rOut : rIn;
+        const a = (i * Math.PI) / points - Math.PI / 2;
+        const x = cx + Math.cos(a) * r;
+        const y = cy + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+    }
+
+    function renderAssetFrame(ctx, w, h, progress, overrideOpts = null) {
+      const id = overrideOpts?.assetId || state.assetId;
+      const variant = overrideOpts?.variant || state.variant;
+      const anim = overrideOpts?.animId || state.animId;
+      const pri = state.primaryColor;
+      const acc = state.accentColor;
+      const txtCol = state.textColor;
+      const scUser = overrideOpts?.scale ?? state.scale;
+      const lwMult = overrideOpts?.strokeScale ?? state.strokeScale;
+      const label = state.label || 'Saiba Mais';
+      const pct = state.percentValue ?? 84;
+
+      ctx.clearRect(0, 0, w, h);
+
+      let dx = 0, dy = 0, sx = 1, sy = 1, rot = 0, alpha = 1;
+      const drawP = Math.min(1, progress / 0.52);
+
+      switch (anim) {
+        case 'draw-pop': {
+          const e = easeOutBack(Math.min(1, progress / 0.42));
+          sx = sy = 0.72 + 0.28 * e;
+          break;
+        }
+        case 'elastic-pop': {
+          const e = easeOutBack(Math.min(1, progress / 0.48));
+          sx = sy = 0.2 + 0.8 * e;
+          alpha = Math.min(1, progress * 5);
+          break;
+        }
+        case 'pulse-soft': {
+          const s = 1 + Math.sin(progress * Math.PI * 2) * 0.08;
+          sx = sy = s;
+          break;
+        }
+        case 'heartbeat': {
+          const beat = Math.pow(Math.max(0, Math.sin(progress * Math.PI * 2)), 6);
+          sx = sy = 1 + beat * 0.16;
+          break;
+        }
+        case 'click-press': {
+          const press = progress > 0.35 && progress < 0.65
+            ? Math.sin(((progress - 0.35) / 0.30) * Math.PI)
+            : 0;
+          sx = sy = 1 - press * 0.12;
+          break;
+        }
+        case 'radar-wave': {
+          sx = sy = 1 + Math.sin(progress * Math.PI * 2) * 0.04;
+          break;
+        }
+        case 'float-y': {
+          dy = Math.sin(progress * Math.PI * 2) * h * 0.065;
+          break;
+        }
+        case 'bounce-y': {
+          const b = easeOutBounce(Math.min(1, progress / 0.65));
+          dy = -h * 0.18 * (1 - b);
+          break;
+        }
+        case 'nudge-x': {
+          dx = Math.sin(progress * Math.PI * 2) * w * 0.075;
+          break;
+        }
+        case 'wiggle-rot': {
+          rot = Math.sin(progress * Math.PI * 4) * 0.12 * Math.sin(progress * Math.PI);
+          break;
+        }
+        case 'twinkle': {
+          const tw = 0.86 + Math.sin(progress * Math.PI * 2) * 0.16;
+          sx = sy = tw;
+          rot = Math.sin(progress * Math.PI * 2) * 0.08;
+          break;
+        }
+        case 'spin-slow': {
+          rot = progress * Math.PI * 2;
+          break;
+        }
+        case 'slide-up': {
+          const e = easeOutCubic(Math.min(1, progress / 0.45));
+          dy = h * 0.22 * (1 - e);
+          alpha = Math.min(1, progress * 3.5);
+          break;
+        }
+        case 'shake-attn': {
+          dx = Math.sin(progress * Math.PI * 8) * w * 0.04 * (1 - progress);
+          break;
+        }
+      }
+
+      const cx = w / 2 + dx;
+      const cy = h / 2 + dy;
+      const m = Math.min(w, h) * scUser;
+      const baseLw = Math.max(2.2, m * 0.065 * lwMult);
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.translate(cx, cy);
+      if (rot) ctx.rotate(rot);
+      ctx.scale(sx * scUser, sy * scUser);
+
+      if (anim === 'radar-wave') {
+        const waveP = (progress * 1.4) % 1;
+        ctx.save();
+        ctx.strokeStyle = acc;
+        ctx.lineWidth = Math.max(2, baseLw * 0.55);
+        ctx.globalAlpha = (1 - waveP) * 0.7;
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.min(w, h) * (0.28 + waveP * 0.20), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const u = Math.min(w, h);
+
+      switch (id) {
+        case 'check-circle': {
+          const r = u * 0.38;
+          if (variant === 'bare') {
+            drawAnimatedCheckPath(ctx, 0, 0, r * 1.45, drawP, acc, baseLw * 1.45);
+          } else if (variant === 'outline') {
+            ctx.strokeStyle = pri;
+            ctx.lineWidth = baseLw;
+            ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+            drawAnimatedCheckPath(ctx, 0, 0, r * 1.15, drawP, acc, baseLw * 1.2);
+          } else if (variant === 'double') {
+            ctx.fillStyle = pri;
+            ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+            drawAnimatedCheckPath(ctx, -r * 0.16, 0, r * 0.95, drawP, acc, baseLw * 1.05);
+            drawAnimatedCheckPath(ctx, r * 0.22, 0, r * 0.95, Math.max(0, drawP - 0.15) / 0.85, txtCol, baseLw * 1.05);
+          } else {
+            ctx.fillStyle = pri;
+            ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+            drawAnimatedCheckPath(ctx, 0, 0, r * 1.18, drawP, acc, baseLw * 1.25);
+          }
+          break;
+        }
+
+        case 'check-box': {
+          const s = u * 0.72;
+          if (variant === 'bare') {
+            drawAnimatedCheckPath(ctx, 0, 0, s * 0.95, drawP, pri, baseLw * 1.4);
+          } else if (variant === 'outline') {
+            ctx.strokeStyle = pri; ctx.lineWidth = baseLw;
+            ctx.beginPath(); ctx.roundRect(-s / 2, -s / 2, s, s, s * 0.24); ctx.stroke();
+            drawAnimatedCheckPath(ctx, 0, 0, s * 0.72, drawP, acc, baseLw * 1.2);
+          } else {
+            ctx.fillStyle = pri;
+            ctx.beginPath(); ctx.roundRect(-s / 2, -s / 2, s, s, s * 0.24); ctx.fill();
+            drawAnimatedCheckPath(ctx, 0, 0, s * 0.74, drawP, acc, baseLw * 1.2);
+          }
+          break;
+        }
+
+        case 'badge-ok': {
+          const bw = w * 0.86, bh = h * 0.56;
+          ctx.fillStyle = pri;
+          ctx.beginPath(); ctx.roundRect(-bw / 2, -bh / 2, bw, bh, bh / 2); ctx.fill();
+          ctx.fillStyle = acc;
+          ctx.beginPath(); ctx.arc(-bw / 2 + bh * 0.52, 0, bh * 0.30, 0, Math.PI * 2); ctx.fill();
+          drawAnimatedCheckPath(ctx, -bw / 2 + bh * 0.52, 0, bh * 0.34, drawP, pri, Math.max(2, bh * 0.08));
+          ctx.fillStyle = txtCol;
+          ctx.font = `800 ${Math.round(bh * 0.34)}px "Plus Jakarta Sans", sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(label, bh * 0.26, 1);
+          break;
+        }
+
+        case 'checklist': {
+          const rows = [-0.26, 0, 0.26];
+          rows.forEach((ry, idx) => {
+            const y = u * ry;
+            const rp = Math.max(0, Math.min(1, (drawP - idx * 0.18) / 0.64));
+            if (variant !== 'bare') {
+              ctx.fillStyle = pri;
+              ctx.beginPath(); ctx.roundRect(-u * 0.38, y - u * 0.08, u * 0.16, u * 0.16, u * 0.04); ctx.fill();
+            }
+            drawAnimatedCheckPath(ctx, -u * 0.30, y, u * 0.14, rp, variant === 'bare' ? pri : acc, baseLw * 0.75);
+            ctx.fillStyle = pri;
+            ctx.globalAlpha = 0.22 + 0.78 * rp;
+            ctx.beginPath(); ctx.roundRect(-u * 0.14, y - u * 0.045, u * (0.50 - idx * 0.06) * Math.max(0.2, rp), u * 0.09, u * 0.045); ctx.fill();
+            ctx.globalAlpha = 1;
+          });
+          break;
+        }
+
+        case 'shield-ok': {
+          const r = u * 0.40;
+          ctx.beginPath();
+          ctx.moveTo(0, -r);
+          ctx.lineTo(r * 0.85, -r * 0.62);
+          ctx.lineTo(r * 0.85, r * 0.05);
+          ctx.quadraticCurveTo(r * 0.85, r * 0.72, 0, r);
+          ctx.quadraticCurveTo(-r * 0.85, r * 0.72, -r * 0.85, r * 0.05);
+          ctx.lineTo(-r * 0.85, -r * 0.62);
+          ctx.closePath();
+          if (variant === 'outline') {
+            ctx.strokeStyle = pri; ctx.lineWidth = baseLw; ctx.stroke();
+          } else {
+            ctx.fillStyle = pri; ctx.fill();
+          }
+          drawAnimatedCheckPath(ctx, 0, 0, r * 0.9, drawP, acc, baseLw * 1.1);
+          break;
+        }
+
+        case 'cross-alert': {
+          const r = u * 0.38, arm = r * 0.42;
+          if (variant === 'outline') {
+            ctx.strokeStyle = pri; ctx.lineWidth = baseLw;
+            ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+          } else if (variant !== 'bare') {
+            ctx.fillStyle = pri;
+            ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.strokeStyle = variant === 'bare' ? pri : acc;
+          ctx.lineWidth = baseLw * 1.25; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-arm, -arm); ctx.lineTo(arm, arm);
+          ctx.moveTo(arm, -arm); ctx.lineTo(-arm, arm);
+          ctx.stroke();
+          break;
+        }
+
+        case 'warning-tri': {
+          const r = u * 0.40;
+          ctx.beginPath();
+          ctx.moveTo(0, -r * 0.92);
+          ctx.lineTo(r * 0.95, r * 0.78);
+          ctx.lineTo(-r * 0.95, r * 0.78);
+          ctx.closePath();
+          if (variant === 'outline') {
+            ctx.strokeStyle = pri; ctx.lineWidth = baseLw; ctx.lineJoin = 'round'; ctx.stroke();
+          } else {
+            ctx.fillStyle = pri; ctx.fill();
+          }
+          ctx.fillStyle = acc;
+          ctx.beginPath(); ctx.roundRect(-baseLw * 0.45, -r * 0.25, baseLw * 0.9, r * 0.56, baseLw * 0.45); ctx.fill();
+          ctx.beginPath(); ctx.arc(0, r * 0.52, baseLw * 0.5, 0, Math.PI * 2); ctx.fill();
+          break;
+        }
+
+        case 'toggle-on': {
+          const tw = w * 0.72, th = h * 0.48;
+          ctx.fillStyle = pri;
+          ctx.beginPath(); ctx.roundRect(-tw / 2, -th / 2, tw, th, th / 2); ctx.fill();
+          const kx = (-tw / 2 + th * 0.5) + (tw - th) * easeOutBack(Math.min(1, progress / 0.5));
+          ctx.fillStyle = acc;
+          ctx.beginPath(); ctx.arc(kx, 0, th * 0.36, 0, Math.PI * 2); ctx.fill();
+          break;
+        }
+
+        case 'btn-pill':
+        case 'btn-cursor': {
+          const bw = w * 0.84, bh = h * 0.54;
+          if (variant === 'shadow') {
+            ctx.fillStyle = acc;
+            ctx.beginPath(); ctx.roundRect(-bw / 2 + 5, -bh / 2 + 5, bw, bh, bh / 2); ctx.fill();
+          }
+          ctx.beginPath(); ctx.roundRect(-bw / 2, -bh / 2, bw, bh, bh / 2);
+          if (variant === 'outline') {
+            ctx.strokeStyle = pri; ctx.lineWidth = baseLw * 0.85; ctx.stroke();
+            ctx.fillStyle = pri;
+          } else {
+            ctx.fillStyle = pri; ctx.fill();
+            ctx.fillStyle = txtCol;
+          }
+          ctx.font = `800 ${Math.round(bh * 0.35)}px "Plus Jakarta Sans", sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(label, 0, 1);
+
+          if (id === 'btn-cursor') {
+            const cxOff = bw * 0.28, cyOff = bh * 0.28;
+            ctx.save();
+            ctx.translate(cxOff, cyOff);
+            ctx.fillStyle = acc;
+            ctx.strokeStyle = pri;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(0, 0); ctx.lineTo(0, 26); ctx.lineTo(7, 20); ctx.lineTo(13, 30); ctx.lineTo(17, 28); ctx.lineTo(11, 18); ctx.lineTo(20, 18);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.restore();
+          }
+          break;
+        }
+
+        case 'btn-play': {
+          const r = u * 0.36;
+          if (variant === 'outline') {
+            ctx.strokeStyle = pri; ctx.lineWidth = baseLw;
+            ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+          } else if (variant !== 'bare') {
+            ctx.fillStyle = pri;
+            ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = variant === 'bare' ? pri : acc;
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.28, -r * 0.42);
+          ctx.lineTo(r * 0.46, 0);
+          ctx.lineTo(-r * 0.28, r * 0.42);
+          ctx.closePath(); ctx.fill();
+          break;
+        }
+
+        case 'badge-live': {
+          const bw = w * 0.78, bh = h * 0.50;
+          ctx.fillStyle = pri;
+          ctx.beginPath(); ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 12); ctx.fill();
+          const dotAlpha = 0.35 + 0.65 * Math.abs(Math.sin(progress * Math.PI * 2));
+          ctx.fillStyle = acc;
+          ctx.globalAlpha = dotAlpha;
+          ctx.beginPath(); ctx.arc(-bw / 2 + bh * 0.45, 0, bh * 0.18, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = txtCol;
+          ctx.font = `800 ${Math.round(bh * 0.36)}px "Plus Jakarta Sans", sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(label, bh * 0.18, 1);
+          break;
+        }
+
+        case 'cursor-tap': {
+          ctx.strokeStyle = acc; ctx.lineWidth = baseLw * 0.75;
+          ctx.beginPath(); ctx.arc(-u * 0.08, -u * 0.16, u * 0.16 * drawP, Math.PI * 0.9, Math.PI * 2.1); ctx.stroke();
+          ctx.fillStyle = pri;
+          ctx.beginPath();
+          ctx.moveTo(-u * 0.12, -u * 0.14); ctx.lineTo(-u * 0.12, u * 0.26);
+          ctx.lineTo(-u * 0.01, u * 0.16); ctx.lineTo(u * 0.09, u * 0.32);
+          ctx.lineTo(u * 0.16, u * 0.28); ctx.lineTo(u * 0.06, u * 0.12);
+          ctx.lineTo(u * 0.20, u * 0.12); ctx.closePath(); ctx.fill();
+          break;
+        }
+
+        case 'btn-download':
+        case 'link-pill': {
+          const bw = w * 0.84, bh = h * 0.54;
+          ctx.fillStyle = pri;
+          ctx.beginPath(); ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 16); ctx.fill();
+          ctx.fillStyle = acc;
+          ctx.font = `800 ${Math.round(bh * 0.35)}px "Plus Jakarta Sans", sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(label, 0, 1);
+          break;
+        }
+
+        case 'swipe-up': {
+          ctx.strokeStyle = pri; ctx.lineWidth = baseLw; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          [-0.14, 0.08].forEach((oy, idx) => {
+            ctx.globalAlpha = idx === 0 ? 1 : 0.45;
+            ctx.beginPath();
+            ctx.moveTo(-u * 0.20, u * (oy + 0.12));
+            ctx.lineTo(0, u * oy);
+            ctx.lineTo(u * 0.20, u * (oy + 0.12));
+            ctx.stroke();
+          });
+          ctx.globalAlpha = 1;
+          break;
+        }
+
+        case 'arrow-right': {
+          const r = u * 0.38;
+          if (variant === 'circle') {
+            ctx.fillStyle = pri;
+            ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.strokeStyle = variant === 'circle' ? acc : pri;
+          ctx.lineWidth = baseLw * (variant === 'filled' ? 1.5 : 1.15);
+          ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          const span = r * 0.65;
+          ctx.beginPath();
+          ctx.moveTo(-span, 0); ctx.lineTo(span, 0);
+          ctx.moveTo(span * 0.25, -span * 0.65); ctx.lineTo(span, 0); ctx.lineTo(span * 0.25, span * 0.65);
+          ctx.stroke();
+          break;
+        }
+
+        case 'arrow-up':
+        case 'arrow-down': {
+          const dir = id === 'arrow-up' ? -1 : 1;
+          const span = u * 0.30;
+          ctx.strokeStyle = pri; ctx.lineWidth = baseLw * 1.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, -span * dir); ctx.lineTo(0, span * dir);
+          ctx.moveTo(-span * 0.65, span * 0.25 * dir); ctx.lineTo(0, span * dir); ctx.lineTo(span * 0.65, span * 0.25 * dir);
+          ctx.stroke();
+          break;
+        }
+
+        case 'chevrons-r': {
+          [-0.24, 0, 0.24].forEach((ox, i) => {
+            const active = Math.floor(progress * 3) === i;
+            ctx.strokeStyle = active ? acc : pri;
+            ctx.lineWidth = baseLw * 1.1; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(w * ox - u * 0.08, -u * 0.20);
+            ctx.lineTo(w * ox + u * 0.08, 0);
+            ctx.lineTo(w * ox - u * 0.08, u * 0.20);
+            ctx.stroke();
+          });
+          break;
+        }
+
+        case 'curved-arrow': {
+          ctx.strokeStyle = pri; ctx.lineWidth = baseLw * 1.1; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-u * 0.28, u * 0.24);
+          ctx.quadraticCurveTo(-u * 0.25, -u * 0.22, u * 0.26, -u * 0.16);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(u * 0.10, -u * 0.28); ctx.lineTo(u * 0.28, -u * 0.16); ctx.lineTo(u * 0.12, -u * 0.02);
+          ctx.stroke();
+          break;
+        }
+
+        case 'sync-cycle': {
+          const r = u * 0.30;
+          ctx.strokeStyle = pri; ctx.lineWidth = baseLw; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(0, 0, r, 0.2, Math.PI * 1.75); ctx.stroke();
+          ctx.fillStyle = acc;
+          ctx.beginPath(); ctx.arc(r, 0, baseLw * 0.85, 0, Math.PI * 2); ctx.fill();
+          break;
+        }
+
+        case 'arrow-target':
+        case 'target-bull': {
+          const r = u * 0.36;
+          ctx.strokeStyle = pri; ctx.lineWidth = baseLw * 0.8;
+          ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 0, r * 0.58, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = acc;
+          ctx.beginPath(); ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2); ctx.fill();
+          break;
+        }
+
+        case 'flow-steps': {
+          [-0.30, 0, 0.30].forEach((ox, i) => {
+            const x = w * ox;
+            ctx.fillStyle = i === 2 ? acc : pri;
+            ctx.beginPath(); ctx.arc(x, 0, u * 0.18, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = i === 2 ? pri : txtCol;
+            ctx.font = `800 ${Math.round(u * 0.16)}px "JetBrains Mono", monospace`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(String(i + 1), x, 1);
+          });
+          break;
+        }
+
+        case 'donut-pct': {
+          const r = u * 0.34;
+          ctx.strokeStyle = 'rgba(20,20,19,0.14)'; ctx.lineWidth = baseLw * 1.35;
+          ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+          const curPct = Math.round(pct * drawP);
+          ctx.strokeStyle = pri; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(0, 0, r, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * (curPct / 100))); ctx.stroke();
+          ctx.fillStyle = pri;
+          ctx.font = `800 ${Math.round(u * 0.20)}px "JetBrains Mono", monospace`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(`${curPct}%`, 0, 1);
+          break;
+        }
+
+        case 'bar-growth': {
+          const heights = [0.24, 0.40, 0.56, 0.74];
+          heights.forEach((bh, i) => {
+            const x = -u * 0.30 + i * u * 0.16;
+            const curH = u * bh * drawP;
+            ctx.fillStyle = i === 3 ? acc : pri;
+            ctx.beginPath(); ctx.roundRect(x, u * 0.34 - curH, u * 0.11, curH, 6); ctx.fill();
+          });
+          break;
+        }
+
+        case 'line-chart': {
+          const pts = [[-0.32, 0.24], [-0.10, 0.06], [0.10, 0.14], [0.32, -0.24]];
+          ctx.strokeStyle = pri; ctx.lineWidth = baseLw * 1.15; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          ctx.beginPath();
+          pts.forEach(([px, py], i) => {
+            if (i === 0) ctx.moveTo(u * px, u * py);
+            else ctx.lineTo(u * px, u * py);
+          });
+          ctx.stroke();
+          ctx.fillStyle = acc;
+          ctx.beginPath(); ctx.arc(u * 0.32, -u * 0.24, baseLw * 1.1, 0, Math.PI * 2); ctx.fill();
+          break;
+        }
+
+        case 'kpi-card': {
+          const bw = w * 0.86, bh = h * 0.58;
+          if (variant === 'outline') {
+            ctx.strokeStyle = pri; ctx.lineWidth = baseLw * 0.85;
+            ctx.beginPath(); ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 18); ctx.stroke();
+            ctx.fillStyle = pri;
+          } else if (variant === 'bare') {
+            ctx.fillStyle = pri;
+          } else {
+            ctx.fillStyle = pri;
+            ctx.beginPath(); ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 18); ctx.fill();
+            ctx.fillStyle = acc;
+          }
+          ctx.font = `800 ${Math.round(bh * 0.38)}px "Plus Jakarta Sans", sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(label, 0, 1);
+          break;
+        }
+
+        case 'progress-bar': {
+          const bw = w * 0.84, bh = h * 0.24;
+          ctx.fillStyle = 'rgba(20,20,19,0.14)';
+          ctx.beginPath(); ctx.roundRect(-bw / 2, -bh / 2, bw, bh, bh / 2); ctx.fill();
+          ctx.fillStyle = pri;
+          ctx.beginPath(); ctx.roundRect(-bw / 2, -bh / 2, bw * (pct / 100) * drawP, bh, bh / 2); ctx.fill();
+          break;
+        }
+
+        case 'funnel-kpi': {
+          [0.72, 0.50, 0.28].forEach((fw, i) => {
+            ctx.fillStyle = i === 2 ? acc : pri;
+            ctx.beginPath(); ctx.roundRect(-u * fw / 2, -u * 0.28 + i * u * 0.20, u * fw, u * 0.14, 7); ctx.fill();
+          });
+          break;
+        }
+
+        case 'speed-gauge': {
+          const r = u * 0.36;
+          ctx.strokeStyle = 'rgba(20,20,19,0.16)'; ctx.lineWidth = baseLw * 1.3; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(0, u * 0.12, r, Math.PI, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = acc;
+          ctx.beginPath(); ctx.arc(0, u * 0.12, r, Math.PI, Math.PI + Math.PI * (pct / 100) * drawP); ctx.stroke();
+          break;
+        }
+
+        case 'coin-stack': {
+          [0.18, 0.04, -0.10].forEach((cyOff, i) => {
+            ctx.fillStyle = i === 2 ? acc : pri;
+            ctx.beginPath(); ctx.ellipse(0, u * cyOff, u * 0.28, u * 0.10, 0, 0, Math.PI * 2); ctx.fill();
+          });
+          break;
+        }
+
+        case 'highlight-ul': {
+          const span = w * 0.42;
+          ctx.strokeStyle = acc; ctx.lineWidth = baseLw * 1.6; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-span, h * 0.08);
+          ctx.quadraticCurveTo(0, -h * 0.06, -span + span * 2 * drawP, h * 0.06);
+          ctx.stroke();
+          break;
+        }
+
+        case 'hand-circle': {
+          ctx.strokeStyle = acc; ctx.lineWidth = baseLw * 1.1; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, w * 0.42, h * 0.34, -0.05, 0, Math.PI * 2 * drawP);
+          ctx.stroke();
+          break;
+        }
+
+        case 'sparkles': {
+          ctx.fillStyle = pri;
+          drawFourPointStar(ctx, -u * 0.06, 0, u * 0.28);
+          ctx.fillStyle = acc;
+          drawFourPointStar(ctx, u * 0.24, -u * 0.22, u * 0.14);
+          break;
+        }
+
+        case 'rocket': {
+          ctx.fillStyle = pri;
+          ctx.beginPath();
+          ctx.ellipse(0, -u * 0.04, u * 0.16, u * 0.32, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = acc;
+          ctx.beginPath(); ctx.arc(0, -u * 0.08, u * 0.07, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-u * 0.08, u * 0.28); ctx.lineTo(0, u * 0.44); ctx.lineTo(u * 0.08, u * 0.28); ctx.fill();
+          break;
+        }
+
+        case 'lightbulb': {
+          ctx.fillStyle = acc;
+          ctx.beginPath(); ctx.arc(0, -u * 0.08, u * 0.24, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = pri;
+          ctx.beginPath(); ctx.roundRect(-u * 0.11, u * 0.16, u * 0.22, u * 0.14, 6); ctx.fill();
+          break;
+        }
+
+        case 'stamp-new': {
+          const bw = w * 0.80, bh = h * 0.50;
+          ctx.beginPath(); ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 12);
+          if (variant === 'outline') {
+            ctx.strokeStyle = pri; ctx.lineWidth = baseLw * 0.9; ctx.stroke();
+            ctx.fillStyle = pri;
+          } else {
+            ctx.fillStyle = acc; ctx.fill();
+            ctx.fillStyle = pri;
+          }
+          ctx.font = `800 ${Math.round(bh * 0.38)}px "Plus Jakarta Sans", sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(label, 0, 1);
+          break;
+        }
+
+        case 'star-burst': {
+          drawStarburstPolygon(ctx, 0, 0, u * 0.42, u * 0.31, 12);
+          if (variant === 'outline') {
+            ctx.strokeStyle = pri; ctx.lineWidth = baseLw * 0.85; ctx.stroke();
+            ctx.fillStyle = pri;
+          } else {
+            ctx.fillStyle = pri; ctx.fill();
+            ctx.fillStyle = acc;
+          }
+          ctx.font = `800 ${Math.round(u * 0.22)}px "Plus Jakarta Sans", sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(label, 0, 1);
+          break;
+        }
+
+        case 'trophy': {
+          const r = u * 0.30;
+          ctx.beginPath();
+          ctx.moveTo(-r, -r); ctx.lineTo(r, -r); ctx.lineTo(r * 0.65, r * 0.35); ctx.lineTo(-r * 0.65, r * 0.35); ctx.closePath();
+          if (variant === 'outline') { ctx.strokeStyle = pri; ctx.lineWidth = baseLw; ctx.stroke(); }
+          else { ctx.fillStyle = acc; ctx.fill(); }
+          ctx.fillStyle = pri;
+          ctx.fillRect(-r * 0.14, r * 0.35, r * 0.28, r * 0.42);
+          ctx.beginPath(); ctx.roundRect(-r * 0.55, r * 0.72, r * 1.1, r * 0.22, 6); ctx.fill();
+          break;
+        }
+
+        case 'crown': {
+          const r = u * 0.34;
+          ctx.fillStyle = acc;
+          ctx.beginPath();
+          ctx.moveTo(-r, r * 0.55); ctx.lineTo(-r, -r * 0.35); ctx.lineTo(-r * 0.35, r * 0.10);
+          ctx.lineTo(0, -r * 0.55); ctx.lineTo(r * 0.35, r * 0.10); ctx.lineTo(r, -r * 0.35);
+          ctx.lineTo(r, r * 0.55); ctx.closePath(); ctx.fill();
+          break;
+        }
+
+        case 'diamond': {
+          const r = u * 0.36;
+          ctx.fillStyle = acc;
+          ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r * 0.82, 0); ctx.lineTo(0, r); ctx.lineTo(-r * 0.82, 0); ctx.closePath(); ctx.fill();
+          break;
+        }
+
+        case 'megaphone': {
+          ctx.fillStyle = pri;
+          ctx.beginPath(); ctx.moveTo(-u * 0.28, -u * 0.12); ctx.lineTo(u * 0.24, -u * 0.28); ctx.lineTo(u * 0.24, u * 0.24); ctx.lineTo(-u * 0.28, u * 0.08); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = acc;
+          ctx.beginPath(); ctx.roundRect(-u * 0.20, u * 0.08, u * 0.11, u * 0.22, 4); ctx.fill();
+          break;
+        }
+
+        case 'calendar-ok': {
+          const s = u * 0.66;
+          ctx.fillStyle = pri;
+          ctx.beginPath(); ctx.roundRect(-s / 2, -s / 2, s, s, 14); ctx.fill();
+          drawAnimatedCheckPath(ctx, 0, s * 0.08, s * 0.52, drawP, acc, baseLw);
+          break;
+        }
+
+        case 'clock-fast': {
+          const r = u * 0.36;
+          ctx.strokeStyle = pri; ctx.lineWidth = baseLw;
+          ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -r * 0.52); ctx.moveTo(0, 0); ctx.lineTo(r * 0.42, 0); ctx.stroke();
+          break;
+        }
+
+        case 'users-team': {
+          ctx.fillStyle = pri;
+          ctx.beginPath(); ctx.arc(0, -u * 0.14, u * 0.15, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.roundRect(-u * 0.26, u * 0.06, u * 0.52, u * 0.24, 12); ctx.fill();
+          break;
+        }
+
+        case 'briefcase': {
+          const bw = u * 0.68, bh = u * 0.48;
+          ctx.fillStyle = pri;
+          ctx.beginPath(); ctx.roundRect(-bw / 2, -bh / 2 + u * 0.05, bw, bh, 12); ctx.fill();
+          ctx.strokeStyle = acc; ctx.lineWidth = baseLw * 0.8;
+          ctx.strokeRect(-bw * 0.2, -bh / 2 - u * 0.06, bw * 0.4, u * 0.12);
+          break;
+        }
+
+        case 'heart-like': {
+          const r = u * 0.32;
+          ctx.beginPath();
+          ctx.moveTo(0, r * 0.85);
+          ctx.bezierCurveTo(-r * 1.35, 0, -r * 0.75, -r * 0.95, 0, -r * 0.30);
+          ctx.bezierCurveTo(r * 0.75, -r * 0.95, r * 1.35, 0, 0, r * 0.85);
+          if (variant === 'outline') { ctx.strokeStyle = pri; ctx.lineWidth = baseLw; ctx.stroke(); }
+          else { ctx.fillStyle = pri; ctx.fill(); }
+          break;
+        }
+
+        case 'star-fav': {
+          drawStarburstPolygon(ctx, 0, 0, u * 0.38, u * 0.17, 5);
+          if (variant === 'outline') { ctx.strokeStyle = pri; ctx.lineWidth = baseLw; ctx.stroke(); }
+          else { ctx.fillStyle = acc; ctx.fill(); }
+          break;
+        }
+
+        case 'bell-alert': {
+          ctx.fillStyle = pri;
+          ctx.beginPath(); ctx.arc(0, -u * 0.04, u * 0.24, Math.PI, Math.PI * 2);
+          ctx.lineTo(u * 0.28, u * 0.18); ctx.lineTo(-u * 0.28, u * 0.18); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = acc;
+          ctx.beginPath(); ctx.arc(0, u * 0.24, u * 0.08, 0, Math.PI * 2); ctx.fill();
+          break;
+        }
+
+        case 'chat-bubble': {
+          const bw = u * 0.68, bh = u * 0.48;
+          ctx.fillStyle = pri;
+          ctx.beginPath(); ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 14); ctx.fill();
+          ctx.fillStyle = acc;
+          [-0.14, 0, 0.14].forEach(ox => {
+            ctx.beginPath(); ctx.arc(u * ox, 0, u * 0.045, 0, Math.PI * 2); ctx.fill();
+          });
+          break;
+        }
+
+        case 'fire-hot': {
+          ctx.fillStyle = acc;
+          ctx.beginPath();
+          ctx.moveTo(0, -u * 0.38);
+          ctx.quadraticCurveTo(u * 0.36, u * 0.05, 0, u * 0.38);
+          ctx.quadraticCurveTo(-u * 0.36, u * 0.05, 0, -u * 0.38);
+          ctx.fill();
+          break;
+        }
+
+        case 'lock-secure': {
+          ctx.strokeStyle = pri; ctx.lineWidth = baseLw;
+          ctx.beginPath(); ctx.arc(0, -u * 0.12, u * 0.16, Math.PI, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = pri;
+          ctx.beginPath(); ctx.roundRect(-u * 0.24, -u * 0.08, u * 0.48, u * 0.38, 10); ctx.fill();
+          ctx.fillStyle = acc;
+          ctx.beginPath(); ctx.arc(0, u * 0.11, u * 0.06, 0, Math.PI * 2); ctx.fill();
+          break;
+        }
+
+        case 'wifi-signal': {
+          [0.14, 0.26, 0.38].forEach((rr, i) => {
+            ctx.strokeStyle = i === 2 ? acc : pri;
+            ctx.lineWidth = baseLw * 0.85; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.arc(0, u * 0.18, u * rr, Math.PI * 1.25, Math.PI * 1.75); ctx.stroke();
+          });
+          break;
+        }
+
+        case 'mic-podcast': {
+          ctx.fillStyle = pri;
+          ctx.beginPath(); ctx.roundRect(-u * 0.12, -u * 0.30, u * 0.24, u * 0.42, u * 0.12); ctx.fill();
+          ctx.strokeStyle = acc; ctx.lineWidth = baseLw * 0.8;
+          ctx.beginPath(); ctx.arc(0, -u * 0.04, u * 0.22, 0, Math.PI); ctx.stroke();
+          break;
+        }
+
+        case 'custom-upload': {
+          if (state.customImage) {
+            const img = state.customImage;
+            const fit = Math.min((w * 0.82) / (img.width || 1), (h * 0.82) / (img.height || 1));
+            const dw = img.width * fit, dh = img.height * fit;
+            ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+          } else {
+            ctx.strokeStyle = pri; ctx.lineWidth = baseLw * 0.8;
+            ctx.strokeRect(-u * 0.28, -u * 0.28, u * 0.56, u * 0.56);
+          }
+          break;
+        }
+      }
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // SINCRONIZAÇÃO DA BIBLIOTECA, MINIATURAS E LOOP DE PRÉ-VISUALIZAÇÃO
+    // =========================================================================
+    function setLibCategory(cat) {
+      state.category = cat;
+      renderAssetsLibrary();
+    }
+
+    function renderAssetsLibrary() {
+      document.getElementById('lib-categories').innerHTML = LIB_CATEGORIES.map(c => `
+        <button type="button" onclick="setLibCategory('${c}')"
+          class="px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 transition ${
+            state.category === c ? 'bg-ink text-white' : 'glass-pill text-muted hover:text-ink'
+          }">${escapeHtml(c)}</button>
+      `).join('');
+
+      const q = (document.getElementById('inp-lib-search')?.value || '').toLowerCase().trim();
+      const filtered = ASSET_LIBRARY.filter(a => {
+        if (state.category !== 'Todos' && a.cat !== state.category) return false;
+        if (q && !`${a.name} ${a.cat}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById('lib-count-badge').textContent = filtered.length;
+      document.getElementById('lib-assets-grid').innerHTML = filtered.map(a => {
+        const active = a.id === state.assetId;
+        return `
+          <button type="button" onclick="selectAsset('${a.id}')"
+            class="asset-item-btn ${active ? 'active' : ''} p-2 rounded-2xl text-left flex flex-col items-center gap-1.5">
+            <div class="w-full h-14 rounded-xl ${active ? 'bg-white/10' : 'bg-white/90 border border-black/[0.04]'} flex items-center justify-center overflow-hidden">
+              <canvas data-thumb-asset="${a.id}" width="110" height="68" class="max-w-full max-h-full block"></canvas>
+            </div>
+            <span class="text-[11px] font-display font-bold truncate w-full text-center">${escapeHtml(a.name)}</span>
+          </button>
+        `;
+      }).join('');
+
+      scheduleThumbnailRedraw(true);
+    }
+
+    let thumbRedrawTimer = null;
+    let thumbBatchRaf = null;
+
+    function scheduleThumbnailRedraw(immediate = false) {
+      clearTimeout(thumbRedrawTimer);
+      if (thumbBatchRaf) cancelAnimationFrame(thumbBatchRaf);
+      if (immediate) {
+        renderLibraryThumbnailsChunked();
+      } else {
+        thumbRedrawTimer = setTimeout(() => renderLibraryThumbnailsChunked(), 110);
+      }
+    }
+
+    function renderLibraryThumbnailsChunked() {
+      const canvases = Array.from(document.querySelectorAll('canvas[data-thumb-asset]'));
+      let idx = 0;
+      const batchSize = 8;
+
+      function step() {
+        const end = Math.min(idx + batchSize, canvases.length);
+        for (; idx < end; idx++) {
+          const c = canvases[idx];
+          const id = c.getAttribute('data-thumb-asset');
+          const meta = ASSET_LIBRARY.find(x => x.id === id);
+          if (!meta) continue;
+          const ctx = c.getContext('2d');
+          renderAssetFrame(ctx, c.width, c.height, 0.72, {
+            assetId: id,
+            variant: meta.defaultVariant || 'filled',
+            animId: 'pulse-soft',
+            scale: 0.78,
+            strokeScale: 0.9
+          });
+        }
+        if (idx < canvases.length) {
+          thumbBatchRaf = requestAnimationFrame(step);
+        } else {
+          thumbBatchRaf = null;
+        }
+      }
+
+      thumbBatchRaf = requestAnimationFrame(step);
+    }
+
+    function renderLibraryThumbnails() {
+      document.querySelectorAll('canvas[data-thumb-asset]').forEach(c => {
+        const id = c.getAttribute('data-thumb-asset');
+        const meta = ASSET_LIBRARY.find(x => x.id === id);
+        if (!meta) return;
+        const ctx = c.getContext('2d');
+        renderAssetFrame(ctx, c.width, c.height, 0.72, {
+          assetId: id,
+          variant: meta.defaultVariant || 'filled',
+          animId: 'pulse-soft',
+          scale: 0.78,
+          strokeScale: 0.9
+        });
+      });
+    }
+
+    function renderAnimPresetsStrip() {
+      document.getElementById('anim-presets-strip').innerHTML = ANIMATION_PRESETS.map(p => {
+        const active = p.id === state.animId;
+        return `
+          <button type="button" onclick="selectAnimPreset('${p.id}')"
+            class="px-3.5 py-1.5 rounded-full text-[11px] font-bold shrink-0 transition ${
+              active ? 'bg-ink text-white' : 'glass-pill hover:border-ink/40 text-ink'
+            }">${escapeHtml(p.name)}</button>
+        `;
+      }).join('');
+    }
+
+    function syncAllControls(rebuildThumbs = false) {
+      const meta = getActiveAssetMeta();
+      document.getElementById('col-primary').value = state.primaryColor;
+      document.getElementById('hex-primary').value = state.primaryColor.replace('#', '');
+      document.getElementById('col-accent').value = state.accentColor;
+      document.getElementById('hex-accent').value = state.accentColor.replace('#', '');
+      document.getElementById('col-text').value = state.textColor;
+      document.getElementById('hex-text').value = state.textColor.replace('#', '');
+
+      document.getElementById('text-props-box').classList.toggle('hidden', !meta.hasText && !meta.hasPct);
+      document.getElementById('inp-asset-label').classList.toggle('hidden', !meta.hasText);
+      document.getElementById('inp-asset-label').value = state.label;
+
+      document.getElementById('pct-slider-wrap').classList.toggle('hidden', !meta.hasPct);
+      document.getElementById('rng-asset-pct').value = state.percentValue;
+      document.getElementById('lbl-asset-pct').textContent = `${state.percentValue}%`;
+
+      document.getElementById('rng-dur').value = Math.round(state.duration * 10);
+      document.getElementById('lbl-dur').textContent = `${state.duration.toFixed(1)}s`;
+      document.getElementById('rng-scale').value = Math.round(state.scale * 100);
+      document.getElementById('lbl-scale').textContent = `${Math.round(state.scale * 100)}%`;
+      document.getElementById('rng-stroke').value = Math.round(state.strokeScale * 100);
+      document.getElementById('lbl-stroke').textContent = `${Math.round(state.strokeScale * 100)}%`;
+
+      const animMeta = ANIMATION_PRESETS.find(x => x.id === state.animId);
+      document.getElementById('active-anim-lbl').textContent = animMeta ? animMeta.name : state.animId;
+
+      const variants = ASSET_VARIANTS[state.assetId] || [];
+      const subBar = document.getElementById('sub-variants-bar');
+      subBar.classList.toggle('hidden', variants.length === 0);
+      if (variants.length > 0) {
+        document.getElementById('sub-variants-pills').innerHTML = variants.map(v => `
+          <button type="button" onclick="selectAssetVariant('${v.id}')"
+            class="px-3 py-1 rounded-full text-[10px] font-extrabold transition ${
+              state.variant === v.id ? 'bg-brandOrange text-white' : 'glass-pill hover:border-ink/40 text-ink'
+            }">${escapeHtml(v.label)}</button>
+        `).join('');
+      }
+
+      syncStageDimensionsLabel();
+      renderAnimPresetsStrip();
+      if (rebuildThumbs) renderAssetsLibrary();
+      else {
+        document.querySelectorAll('#lib-assets-grid button').forEach(btn => {
+          const id = btn.querySelector('canvas')?.getAttribute('data-thumb-asset');
+          const isAct = id === state.assetId;
+          btn.classList.toggle('active', isAct);
+          const thumbWrap = btn.querySelector('div');
+          if (thumbWrap) {
+            thumbWrap.className = `w-full h-14 rounded-xl ${isAct ? 'bg-white/10' : 'bg-white/90 border border-black/[0.04]'} flex items-center justify-center overflow-hidden`;
+          }
+        });
+      }
+    }
+
+    let animStartTs = performance.now();
+    function previewLoop(now) {
+      const canvas = document.getElementById('preview-canvas');
+      if (canvas) {
+        const durMs = Math.max(400, state.duration * 1000);
+        const progress = state.playing ? ((now - animStartTs) % durMs) / durMs : 0.72;
+        renderAssetFrame(canvas.getContext('2d'), canvas.width, canvas.height, progress);
+      }
+      requestAnimationFrame(previewLoop);
+    }
+
+    // =========================================================================
+    // ENCODER GIF89A TRANSPARENTE REAL E ULTRA-COMPACTADO (SEM DEPENDÊNCIAS)
+    // =========================================================================
+    class GifByteStream {
+      constructor(size = 65536) {
+        this.buf = new Uint8Array(size);
+        this.pos = 0;
+      }
+      ensure(n) {
+        if (this.pos + n <= this.buf.length) return;
+        const next = new Uint8Array(Math.max(this.buf.length * 2, this.pos + n + 8192));
+        next.set(this.buf.subarray(0, this.pos));
+        this.buf = next;
+      }
+      writeByte(b) { this.ensure(1); this.buf[this.pos++] = b & 0xFF; }
+      writeU16(v) { this.ensure(2); this.buf[this.pos++] = v & 0xFF; this.buf[this.pos++] = (v >> 8) & 0xFF; }
+      writeStr(s) { this.ensure(s.length); for (let i = 0; i < s.length; i++) this.buf[this.pos++] = s.charCodeAt(i); }
+      writeBytes(arr) { this.ensure(arr.length); this.buf.set(arr, this.pos); this.pos += arr.length; }
+      toUint8Array() { return this.buf.subarray(0, this.pos); }
+    }
+
+    function buildTransparentPalette(rgba, maxColors) {
+      const samples = [];
+      for (let i = 0; i < rgba.length; i += 16) {
+        if (rgba[i + 3] >= 128) samples.push([rgba[i], rgba[i + 1], rgba[i + 2]]);
+      }
+      if (!samples.length) samples.push([20, 20, 19]);
+
+      const boxes = [samples];
+      const limit = Math.max(2, maxColors - 1);
+      while (boxes.length < limit) {
+        let bestIdx = -1, bestRange = -1, bestCh = 0;
+        for (let b = 0; b < boxes.length; b++) {
+          const box = boxes[b];
+          if (box.length < 2) continue;
+          let minR = 255, maxR = 0, minG = 255, maxG = 0, minB = 255, maxB = 0;
+          for (const p of box) {
+            if (p[0] < minR) minR = p[0]; if (p[0] > maxR) maxR = p[0];
+            if (p[1] < minG) minG = p[1]; if (p[1] > maxG) maxG = p[1];
+            if (p[2] < minB) minB = p[2]; if (p[2] > maxB) maxB = p[2];
+          }
+          const rR = maxR - minR, rG = maxG - minG, rB = maxB - minB;
+          const m = Math.max(rR, rG, rB);
+          if (m > bestRange) {
+            bestRange = m; bestIdx = b;
+            bestCh = (rR >= rG && rR >= rB) ? 0 : ((rG >= rB) ? 1 : 2);
+          }
+        }
+        if (bestIdx < 0 || bestRange <= 2) break;
+        const box = boxes.splice(bestIdx, 1)[0];
+        box.sort((a, b) => a[bestCh] - b[bestCh]);
+        const mid = box.length >> 1;
+        boxes.push(box.slice(0, mid), box.slice(mid));
+      }
+
+      const pal = [[0, 0, 0]];
+      for (const box of boxes) {
+        let sr = 0, sg = 0, sb = 0;
+        for (const p of box) { sr += p[0]; sg += p[1]; sb += p[2]; }
+        pal.push([Math.round(sr / box.length), Math.round(sg / box.length), Math.round(sb / box.length)]);
+      }
+      return pal;
+    }
+
+    function mapRgbaToTransparentIndices(rgba, pal, transparent) {
+      const len = rgba.length / 4;
+      const out = new Uint8Array(len);
+      const cache = new Map();
+      for (let i = 0; i < len; i++) {
+        const o = i * 4;
+        if (transparent && rgba[o + 3] < 128) {
+          out[i] = 0;
+          continue;
+        }
+        const r = rgba[o], g = rgba[o + 1], b = rgba[o + 2];
+        const key = ((r >> 2) << 12) | ((g >> 2) << 6) | (b >> 2);
+        let idx = cache.get(key);
+        if (idx === undefined) {
+          let best = transparent ? 1 : 0, bestD = Infinity;
+          for (let c = (transparent ? 1 : 0); c < pal.length; c++) {
+            const dr = r - pal[c][0], dg = g - pal[c][1], db = b - pal[c][2];
+            const d = dr * dr + dg * dg + db * db;
+            if (d < bestD) { bestD = d; best = c; }
+          }
+          idx = best;
+          cache.set(key, idx);
+        }
+        out[i] = idx;
+      }
+      return out;
+    }
+
+    function lzwEncodeGif(indices, minCodeSize, stream) {
+      const clearCode = 1 << minCodeSize;
+      const eoiCode = clearCode + 1;
+      stream.writeByte(minCodeSize);
+
+      let sub = new Uint8Array(256);
+      let subLen = 0, bitBuf = 0, bitCount = 0;
+      const flushSub = () => {
+        if (subLen > 0) {
+          stream.writeByte(subLen);
+          stream.writeBytes(sub.subarray(0, subLen));
+          subLen = 0;
+        }
+      };
+      const writeCode = (code, sz) => {
+        bitBuf |= (code << bitCount);
+        bitCount += sz;
+        while (bitCount >= 8) {
+          sub[subLen++] = bitBuf & 0xFF;
+          if (subLen === 255) flushSub();
+          bitBuf >>= 8;
+          bitCount -= 8;
+        }
+      };
+
+      const HS = 5003;
+      const hK = new Int32Array(HS), hV = new Int16Array(HS);
+      hK.fill(-1);
+      let codeSize = minCodeSize + 1, nextCode = eoiCode + 1;
+
+      writeCode(clearCode, codeSize);
+      let prefix = indices[0];
+      for (let i = 1; i < indices.length; i++) {
+        const k = indices[i];
+        const key = (prefix << 8) | k;
+        let slot = ((key * 2654435761) >>> 0) % HS;
+        let found = -1;
+        while (hK[slot] !== -1) {
+          if (hK[slot] === key) { found = hV[slot]; break; }
+          slot = (slot + 1) % HS;
+        }
+        if (found !== -1) {
+          prefix = found;
+        } else {
+          writeCode(prefix, codeSize);
+          if (nextCode < 4096) {
+            hK[slot] = key;
+            hV[slot] = nextCode++;
+            if (nextCode > (1 << codeSize) && codeSize < 12) codeSize++;
+          } else {
+            writeCode(clearCode, codeSize);
+            hK.fill(-1);
+            codeSize = minCodeSize + 1;
+            nextCode = eoiCode + 1;
+          }
+          prefix = k;
+        }
+      }
+      writeCode(prefix, codeSize);
+      writeCode(eoiCode, codeSize);
+      if (bitCount > 0) sub[subLen++] = bitBuf & 0xFF;
+      flushSub();
+      stream.writeByte(0);
+    }
+
+    async function exportAnimatedGif() {
+      const btnTop = document.getElementById('btn-export-gif-top');
+      const btnMain = document.getElementById('btn-export-gif-main');
+      const progWrap = document.getElementById('gif-progress-wrap');
+      const progBar = document.getElementById('gif-progress-bar');
+      const progPct = document.getElementById('gif-progress-pct');
+
+      if (btnTop) btnTop.disabled = true;
+      if (btnMain) btnMain.disabled = true;
+      progWrap.classList.remove('hidden');
+
+      try {
+        const meta = getActiveAssetMeta();
+        const base = Number(document.getElementById('sel-gif-size')?.value || 240);
+        const w = meta.wide ? Math.round(base * 1.75) : base;
+        const h = base;
+
+        const qMode = document.getElementById('sel-gif-quality')?.value || 'balanced';
+        const maxColors = qMode === 'lite' ? 32 : (qMode === 'crisp' ? 128 : 64);
+        const fps = qMode === 'lite' ? 14 : (qMode === 'crisp' ? 22 : 18);
+
+        const bgMode = document.getElementById('sel-gif-bg')?.value || 'transparent';
+        const transparent = bgMode === 'transparent';
+        const solidBg = document.getElementById('col-gif-bg')?.value || '#FFFFFF';
+
+        const totalFrames = Math.max(8, Math.min(72, Math.round(state.duration * fps)));
+        const delayCs = Math.max(2, Math.round(100 / fps));
+
+        const workC = document.createElement('canvas');
+        workC.width = w; workC.height = h;
+        const workCtx = workC.getContext('2d', { willReadFrequently: true });
+
+        const stream = new GifByteStream(w * h * 2);
+        stream.writeStr('GIF89a');
+        stream.writeU16(w);
+        stream.writeU16(h);
+        stream.writeByte(0x70);
+        stream.writeByte(0);
+        stream.writeByte(0);
+
+        stream.writeBytes([0x21, 0xFF, 0x0B]);
+        stream.writeStr('NETSCAPE2.0');
+        stream.writeBytes([0x03, 0x01, 0x00, 0x00, 0x00]);
+
+        for (let i = 0; i < totalFrames; i++) {
+          const p = i / totalFrames;
+          workCtx.clearRect(0, 0, w, h);
+          if (!transparent) {
+            workCtx.fillStyle = solidBg;
+            workCtx.fillRect(0, 0, w, h);
+          }
+          renderAssetFrame(workCtx, w, h, p);
+
+          const rgba = workCtx.getImageData(0, 0, w, h).data;
+          const pal = buildTransparentPalette(rgba, maxColors);
+          const bits = Math.max(2, Math.ceil(Math.log2(Math.max(2, pal.length))));
+          const tableSize = 1 << bits;
+
+          const gceFlags = transparent ? 0x09 : 0x08;
+          stream.writeBytes([0x21, 0xF9, 0x04, gceFlags]);
+          stream.writeU16(delayCs);
+          stream.writeBytes([0x00, 0x00]);
+
+          stream.writeByte(0x2C);
+          stream.writeU16(0); stream.writeU16(0);
+          stream.writeU16(w); stream.writeU16(h);
+          stream.writeByte(0x80 | (bits - 1));
+
+          const padded = new Uint8Array(tableSize * 3);
+          for (let c = 0; c < pal.length; c++) {
+            padded[c * 3] = pal[c][0];
+            padded[c * 3 + 1] = pal[c][1];
+            padded[c * 3 + 2] = pal[c][2];
+          }
+          stream.writeBytes(padded);
+
+          const indices = mapRgbaToTransparentIndices(rgba, pal, transparent);
+          lzwEncodeGif(indices, bits, stream);
+
+          const pctDone = Math.round(((i + 1) / totalFrames) * 100);
+          progBar.style.width = `${pctDone}%`;
+          progPct.textContent = `${pctDone}%`;
+          await new Promise(r => setTimeout(r, 0));
+        }
+
+        stream.writeByte(0x3B);
+        const blob = new Blob([stream.toUint8Array()], { type: 'image/gif' });
+        const kb = (blob.size / 1024).toFixed(1);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `flowasset-${state.assetId}-${state.variant}.gif`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+        showToast(`GIF exportado (${kb} KB) — pronto para arrastar nos slides!`);
+      } catch (err) {
+        console.error(err);
+        showToast('Erro ao gerar GIF.', true);
+      } finally {
+        if (btnTop) btnTop.disabled = false;
+        if (btnMain) btnMain.disabled = false;
+        setTimeout(() => progWrap.classList.add('hidden'), 800);
+      }
+    }
+
+    // =========================================================================
+    // INICIALIZAÇÃO
+    // =========================================================================
+    window.onload = function () {
+      try {
+        if (localStorage.getItem(THEME_KEY) === 'dark') {
+          applyAssetsTheme(true);
+        }
+      } catch (_) {}
+
+      syncAllControls(true);
+      syncUndoRedoUI();
+      requestAnimationFrame(previewLoop);
+
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target?.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        const k = (e.key || '').toLowerCase();
+        if ((e.ctrlKey || e.metaKey) && k === 'z') {
+          e.preventDefault();
+          if (e.shiftKey) redoAction();
+          else undoAction();
+        } else if ((e.ctrlKey || e.metaKey) && k === 'y') {
+          e.preventDefault();
+          redoAction();
+        } else if (e.code === 'Space') {
+          e.preventDefault();
+          togglePlayPreview();
+        }
+      });
+    };
+  </script>
+</body>
+</html>

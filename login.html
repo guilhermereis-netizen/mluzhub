@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Martin Luz — Entrar no Workspace</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#ECECE8',
+            surface: '#FFFFFF',
+            surfaceMuted: '#EAE8E2',
+            ink: '#141413',
+            muted: '#6E6D68',
+            brandOrange: '#FF3B00',
+            brandRed: '#FF2400',
+            mintBg: '#E6F7ED',
+            mintText: '#15803D',
+          },
+          boxShadow: {
+            soft: '0 18px 46px -20px rgba(20, 20, 19, 0.12)',
+            card: '0 4px 16px -6px rgba(20, 20, 19, 0.08)',
+            hover: '0 24px 56px -18px rgba(20, 20, 19, 0.18)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #ECECE8;
+      background-image:
+        radial-gradient(at 10% 8%, rgba(255, 255, 255, 0.9) 0px, transparent 48%),
+        radial-gradient(at 88% 14%, rgba(226, 232, 255, 0.55) 0px, transparent 48%),
+        radial-gradient(at 52% 92%, rgba(255, 234, 222, 0.45) 0px, transparent 54%);
+      color: #141413;
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: -0.025em;
+    }
+
+    /* Orbes de aurora líquida em movimento contínuo */
+    .orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(68px);
+      pointer-events: none;
+      will-change: transform;
+    }
+    .orb-1 {
+      width: 48vw;
+      height: 48vw;
+      max-width: 640px;
+      max-height: 640px;
+      background: radial-gradient(circle, rgba(255, 59, 0, 0.34) 0%, rgba(255, 59, 0, 0.08) 65%, transparent 100%);
+      top: -18%;
+      left: -10%;
+      animation: drift1 16s ease-in-out infinite alternate;
+    }
+    .orb-2 {
+      width: 42vw;
+      height: 42vw;
+      max-width: 560px;
+      max-height: 560px;
+      background: radial-gradient(circle, rgba(249, 199, 36, 0.35) 0%, rgba(255, 115, 0, 0.1) 60%, transparent 100%);
+      bottom: -20%;
+      right: -8%;
+      animation: drift2 20s ease-in-out infinite alternate;
+    }
+    .orb-3 {
+      width: 34vw;
+      height: 34vw;
+      max-width: 460px;
+      max-height: 460px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.32) 0%, rgba(196, 181, 253, 0.14) 65%, transparent 100%);
+      top: 52%;
+      left: 55%;
+      animation: drift3 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift1 {
+      0%   { transform: translate(0, 0) scale(1); }
+      50%  { transform: translate(16vw, 10vh) scale(1.12); }
+      100% { transform: translate(8vw, 22vh) scale(0.95); }
+    }
+    @keyframes drift2 {
+      0%   { transform: translate(0, 0) scale(1); }
+      50%  { transform: translate(-14vw, -12vh) scale(1.14); }
+      100% { transform: translate(-20vw, 4vh) scale(0.94); }
+    }
+    @keyframes drift3 {
+      0%   { transform: translate(-50%, -50%) scale(1); }
+      50%  { transform: translate(-28%, -72%) scale(1.18); }
+      100% { transform: translate(-74%, -32%) scale(0.9); }
+    }
+
+    .bg-ribbon-lines {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.78;
+    }
+    .ribbon-path {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      animation: trimPathPrimary 7.5s cubic-bezier(0.45, 0.05, 0.25, 0.96) infinite;
+    }
+    .ribbon-path-alt {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      animation: trimPathSecondary 9.2s cubic-bezier(0.42, 0.04, 0.28, 0.96) infinite;
+    }
+    .ribbon-path-accent {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      animation: trimPathAccent 6.4s cubic-bezier(0.45, 0.05, 0.25, 0.96) infinite;
+    }
+    @keyframes trimPathPrimary {
+      0%   { stroke-dashoffset: 100; opacity: 0.25; }
+      18%  { opacity: 1; }
+      55%  { stroke-dashoffset: 0; opacity: 1; }
+      85%  { stroke-dashoffset: -100; opacity: 0.9; }
+      100% { stroke-dashoffset: -100; opacity: 0; }
+    }
+    @keyframes trimPathSecondary {
+      0%, 14% { stroke-dashoffset: 100; opacity: 0; }
+      28%     { opacity: 0.95; }
+      68%     { stroke-dashoffset: 0; opacity: 0.95; }
+      94%     { stroke-dashoffset: -100; opacity: 0.3; }
+      100%    { stroke-dashoffset: -100; opacity: 0; }
+    }
+    @keyframes trimPathAccent {
+      0%, 24% { stroke-dashoffset: 100; opacity: 0; }
+      38%     { opacity: 0.85; }
+      74%     { stroke-dashoffset: 0; opacity: 0.85; }
+      96%     { stroke-dashoffset: -100; opacity: 0.2; }
+      100%    { stroke-dashoffset: -100; opacity: 0; }
+    }
+    html.dark .bg-ribbon-lines { opacity: 0.5; }
+
+    .login-card {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(42px) saturate(200%);
+      -webkit-backdrop-filter: blur(42px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 28px 68px -18px rgba(20, 20, 19, 0.14),
+        0 6px 20px -6px rgba(20, 20, 19, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98);
+    }
+
+    .glass-pill-bar {
+      background: rgba(255, 255, 255, 0.66);
+      backdrop-filter: blur(24px) saturate(185%);
+      -webkit-backdrop-filter: blur(24px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow: 0 6px 18px -8px rgba(20, 20, 19, 0.08);
+    }
+
+    .google-btn {
+      background: #141413;
+      color: #FFFFFF;
+      box-shadow: 0 12px 26px -10px rgba(20, 20, 19, 0.36);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+    .google-btn:hover {
+      background: #FF3B00;
+      transform: translateY(-1px);
+      box-shadow: 0 16px 30px -10px rgba(255, 59, 0, 0.42);
+    }
+    .google-btn:active { transform: translateY(0px); }
+
+    html.dark body {
+      background-color: #0E0E11;
+      background-image:
+        radial-gradient(at 12% 8%, rgba(255, 59, 0, 0.10) 0px, transparent 46%),
+        radial-gradient(at 88% 12%, rgba(56, 189, 248, 0.08) 0px, transparent 46%),
+        radial-gradient(at 50% 92%, rgba(139, 92, 246, 0.08) 0px, transparent 52%);
+      color: #F4F3EF;
+    }
+    html.dark .login-card {
+      background: rgba(24, 24, 29, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow:
+        0 34px 80px -20px rgba(0, 0, 0, 0.68),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    html.dark .glass-pill-bar {
+      background: rgba(30, 30, 35, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #F4F3EF;
+    }
+    html.dark .google-btn {
+      background: #F4F3EF;
+      color: #141413;
+    }
+    html.dark .google-btn:hover {
+      background: #FF3B00;
+      color: #FFFFFF;
+    }
+    html.dark .text-ink { color: #F4F3EF !important; }
+    html.dark .text-muted { color: #A1A09A !important; }
+    html.dark .ml-logo-stroke { stroke: #F4F3EF; }
+  </style>
+</head>
+<body class="h-screen w-screen flex items-center justify-center relative select-none">
+
+  <button
+    type="button"
+    id="btn-theme-toggle"
+    onclick="toggleLoginTheme()"
+    aria-label="Alternar tema claro ou escuro"
+    title="Alternar tema"
+    class="fixed top-5 right-5 z-20 w-10 h-10 rounded-full glass-pill-bar flex items-center justify-center text-ink hover:scale-105 transition cursor-pointer"
+  >
+    <svg id="icon-moon" class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    </svg>
+    <svg id="icon-sun" class="hidden w-[18px] h-[18px] text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="5" />
+      <line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" />
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+      <line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" />
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+    </svg>
+  </button>
+
+  <div class="fixed inset-0 overflow-hidden pointer-events-none">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <svg class="bg-ribbon-lines" viewBox="0 0 1440 900" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path
+      class="ribbon-path"
+      pathLength="100"
+      stroke="#FF3B00"
+      stroke-opacity="0.72"
+      stroke-width="14"
+      d="M-60 760 C85 730, 110 865, 195 815 C265 772, 235 615, 340 585 C460 552, 505 705, 650 680 C795 655, 835 450, 705 385 C585 325, 485 455, 565 555 C645 655, 920 620, 1085 360 C1195 188, 1320 90, 1500 22"
+    />
+    <path
+      class="ribbon-path-alt"
+      pathLength="100"
+      stroke="#0066CC"
+      stroke-opacity="0.52"
+      stroke-width="9"
+      d="M-40 245 C140 165, 290 360, 445 265 C590 175, 540 35, 725 75 C900 112, 950 320, 1135 280 C1285 248, 1365 445, 1495 535"
+    />
+    <path
+      class="ribbon-path-accent"
+      pathLength="100"
+      stroke="#F9C724"
+      stroke-opacity="0.62"
+      stroke-width="7.5"
+      d="M840 930 C920 790, 1065 820, 1140 710 C1205 615, 1315 655, 1480 595"
+    />
+    <path
+      class="ribbon-path-alt"
+      pathLength="100"
+      stroke="#008744"
+      stroke-opacity="0.38"
+      stroke-width="6.5"
+      d="M-80 480 C95 430, 180 555, 310 495 C425 442, 465 300, 620 330"
+    />
+  </svg>
+
+  <main class="relative z-10 w-full max-w-[430px] mx-4">
+    <div class="login-card rounded-[34px] p-8 sm:p-10 text-center space-y-7">
+      <div class="flex flex-col items-center gap-3.5">
+        <div class="inline-flex items-center gap-2.5">
+          <svg class="w-7 h-7 shrink-0 text-ink" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <g class="ml-logo-stroke" transform="translate(32, 32)" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" fill="none">
+              <ellipse cx="0" cy="0" rx="10.5" ry="27.5" />
+              <ellipse cx="0" cy="0" rx="10.5" ry="27.5" transform="rotate(60)" />
+              <ellipse cx="0" cy="0" rx="10.5" ry="27.5" transform="rotate(-60)" />
+            </g>
+          </svg>
+          <span class="font-display font-extrabold text-[19px] tracking-tight text-ink uppercase">MARTIN LUZ</span>
+          <span class="px-2.5 py-1 rounded-full bg-brandRed text-white font-display font-extrabold text-[9px] tracking-[0.12em] uppercase leading-none">
+            WORKSPACE
+          </span>
+        </div>
+
+        <div class="flex items-center justify-center -space-x-2 pt-1">
+          <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&q=80" onerror="this.src='https://placehold.co/64x64/141413/FFFFFF?text=MC'" alt="MC" class="w-9 h-9 rounded-full object-cover ring-2 ring-white shadow-card" />
+          <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80" onerror="this.src='https://placehold.co/64x64/141413/FFFFFF?text=LA'" alt="LA" class="w-9 h-9 rounded-full object-cover ring-2 ring-white shadow-card" />
+          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80" onerror="this.src='https://placehold.co/64x64/141413/FFFFFF?text=CF'" alt="CF" class="w-9 h-9 rounded-full object-cover ring-2 ring-white shadow-card" />
+          <span class="w-9 h-9 rounded-full bg-ink text-white ring-2 ring-white shadow-card font-display text-[10px] font-extrabold flex items-center justify-center">+11</span>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <h1 class="font-display text-2xl sm:text-[26px] font-extrabold tracking-tight text-ink">
+          Acesso da equipe
+        </h1>
+        <p class="text-xs sm:text-sm text-muted leading-relaxed">
+          Entre exclusivamente com a sua conta Google corporativa <strong class="text-ink">@martinluz.com.br</strong>.
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <button
+          type="button"
+          id="btn-google-login"
+          onclick="handleGoogleSignIn()"
+          class="google-btn w-full h-12 rounded-full px-5 flex items-center justify-center gap-3 text-sm font-display font-bold cursor-pointer"
+        >
+          <span class="w-6 h-6 rounded-full bg-white flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+            </svg>
+          </span>
+          <span id="lbl-login-btn">Continuar com Google</span>
+        </button>
+
+        <div id="login-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-2xl px-3 py-2"></div>
+      </div>
+
+      <div class="pt-3 border-t border-black/[0.06] flex items-center justify-center gap-2 text-[11px] font-medium text-muted">
+        <span class="w-2 h-2 rounded-full bg-mintText"></span>
+        <span>16 apps ativos · Acesso restrito ao time</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const THEME_KEY = 'martinluz_theme_v1';
+    const SESSION_KEY = 'martinluz_session';
+
+    const SUPABASE_URL = 'https://mankroxobwilhaalnmfi.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_sNTGQgWGHxXpk2W2ZbmZgQ_SBsNfIDB';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    function applyLoginTheme(isDark) {
+      document.documentElement.classList.toggle('dark', !!isDark);
+      document.getElementById('icon-moon')?.classList.toggle('hidden', !!isDark);
+      document.getElementById('icon-sun')?.classList.toggle('hidden', !isDark);
+    }
+
+    function toggleLoginTheme() {
+      const next = !document.documentElement.classList.contains('dark');
+      try { localStorage.setItem(THEME_KEY, next ? 'dark' : 'light'); } catch (_) {}
+      applyLoginTheme(next);
+    }
+
+    try {
+      applyLoginTheme(localStorage.getItem(THEME_KEY) === 'dark');
+    } catch (_) {}
+
+    async function syncSessionAndRedirect(user) {
+      if (!user) return;
+      const meta = user.user_metadata || {};
+      const email = user.email || '';
+      const name = meta.full_name || meta.name || email.split('@')[0] || 'Colaborador';
+      const photo = meta.avatar_url || meta.picture || '';
+
+      try {
+        const { data: existing } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+        let role = existing?.role || 'Colaborador';
+        let access = existing?.access || 'Colaborador';
+
+        if (!existing) {
+          await sb.from('profiles').insert({
+            id: user.id,
+            email,
+            name,
+            role,
+            access,
+            photo
+          });
+        }
+
+        const sessionObj = {
+          id: user.id,
+          email,
+          name: existing?.name || name,
+          role,
+          access,
+          photo: existing?.photo || photo,
+          loggedAt: Date.now()
+        };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(sessionObj));
+        window.location.href = './index.html';
+      } catch (err) {
+        console.error(err);
+        localStorage.setItem(SESSION_KEY, JSON.stringify({
+          id: user.id,
+          email,
+          name,
+          role: 'Colaborador',
+          photo,
+          loggedAt: Date.now()
+        }));
+        window.location.href = './index.html';
+      }
+    }
+
+    // Se já estiver logado no Supabase, redireciona automaticamente para a Home
+    (async function checkExistingSession() {
+      try {
+        const { data } = await sb.auth.getSession();
+        if (data?.session?.user) {
+          await syncSessionAndRedirect(data.session.user);
+        }
+      } catch (_) {}
+    })();
+
+    async function handleGoogleSignIn() {
+      const btn = document.getElementById('btn-google-login');
+      const lbl = document.getElementById('lbl-login-btn');
+      const err = document.getElementById('login-error');
+
+      err.classList.add('hidden');
+      btn.disabled = true;
+      lbl.textContent = 'Redirecionando para o Google...';
+
+      try {
+        const redirectTo = window.location.origin + window.location.pathname.replace(/login\.html$/i, 'index.html');
+        const { error } = await sb.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo }
+        });
+        if (error) throw error;
+      } catch (e) {
+        btn.disabled = false;
+        lbl.textContent = 'Continuar com Google';
+        err.textContent = 'Não foi possível iniciar o login com Google. Verifique o provedor no Supabase.';
+        err.classList.remove('hidden');
+      }
+    }
+  </script>
+</body>
+</html>

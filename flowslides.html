@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Martin Luz — FlowSlides</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            canvas: '#ECECE8',
+            canvasBg: '#ECECE8',
+            borderSubtle: 'rgba(20, 20, 19, 0.08)',
+            ink: '#141413',
+            muted: '#6E6D68',
+            brandOrange: '#FF3B00',
+            brandRed: '#FF2400',
+            limepop: '#E2E8F0',
+            indigoAcc: '#334155',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      background-color: #ECECE8;
+      background-image:
+        radial-gradient(at 12% 8%, rgba(255, 255, 255, 0.88) 0px, transparent 48%),
+        radial-gradient(at 88% 12%, rgba(226, 232, 255, 0.45) 0px, transparent 46%),
+        radial-gradient(at 50% 90%, rgba(255, 236, 226, 0.35) 0px, transparent 52%);
+      background-attachment: fixed;
+      color: #141413;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: -0.025em;
+    }
+
+    header {
+      background: rgba(238, 238, 234, 0.48) !important;
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.72) !important;
+      box-shadow: 0 4px 24px -12px rgba(20, 20, 19, 0.06);
+    }
+
+    .surface {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 18px 44px -20px rgba(20, 20, 19, 0.07), 0 2px 10px -3px rgba(20, 20, 19, 0.03);
+    }
+    .surface-soft {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(20, 20, 19, 0.08);
+    }
+
+    .deck-card {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      border-radius: 28px;
+      box-shadow: 0 14px 34px -18px rgba(20, 20, 19, 0.08);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .deck-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(20, 20, 19, 0.16);
+      box-shadow: 0 22px 44px -18px rgba(20, 20, 19, 0.14);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #FF4D17 0%, #FF3B00 100%);
+      color: #FFFFFF;
+      box-shadow: 0 10px 22px -10px rgba(255, 59, 0, 0.5);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+    .btn-dark {
+      background: #141413;
+      color: #FFFFFF;
+      box-shadow: 0 8px 18px -8px rgba(20, 20, 19, 0.36);
+      transition: background-color 0.14s ease, transform 0.14s ease;
+    }
+    .btn-dark:hover { background: #FF3B00; transform: translateY(-1px); }
+
+    .btn-gslides {
+      background: #141413;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 10px 22px -10px rgba(20, 20, 19, 0.38);
+      transition: background-color 0.14s ease, transform 0.14s ease;
+    }
+    .btn-gslides:hover { background: #FF3B00; transform: translateY(-1px); }
+
+    /* Classes utilitárias e superfícies Liquid Glass idênticas à Home e ao FlowSocial */
+    .liquid-topbar {
+      background: rgba(238, 238, 234, 0.48);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 4px 24px -12px rgba(20, 20, 19, 0.06);
+    }
+    .bento-glass {
+      background: rgba(255, 255, 255, 0.76);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 18px 44px -20px rgba(20, 20, 19, 0.08), 0 2px 10px -3px rgba(20, 20, 19, 0.03);
+    }
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(20, 20, 19, 0.08);
+    }
+    .glass-modal {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(48px) saturate(200%);
+      -webkit-backdrop-filter: blur(48px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+    }
+    .btn-chrome {
+      background: #141413;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 8px 20px -10px rgba(20, 20, 19, 0.4);
+      transition: background-color 0.14s ease, transform 0.14s ease;
+    }
+    .btn-chrome:hover { background: #FF3B00; transform: translateY(-1px); }
+    .cat-pill.active {
+      background: #141413;
+      color: #FFFFFF;
+      border-color: #141413;
+    }
+    .folder-pill.active {
+      background: #141413;
+      color: #FFFFFF;
+      border-color: #141413;
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Iframe de capa limpa 16:9 idêntica ao slide real incorporado */
+    .embed-cover-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      pointer-events: none;
+      user-select: none;
+      background: #E7E6E1;
+      display: block;
+    }
+
+    /* Dark Mode sincronizado com a Home e o FlowSocial */
+    html.dark body {
+      background-color: #0E0E11;
+      background-image:
+        radial-gradient(at 12% 8%, rgba(255, 59, 0, 0.08) 0px, transparent 46%),
+        radial-gradient(at 88% 12%, rgba(56, 189, 248, 0.07) 0px, transparent 46%),
+        radial-gradient(at 50% 92%, rgba(139, 92, 246, 0.07) 0px, transparent 52%);
+      color: #F4F3EF;
+    }
+    html.dark header {
+      background: rgba(18, 18, 22, 0.52) !important;
+      border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    html.dark .surface,
+    html.dark .deck-card,
+    html.dark .bento-glass,
+    html.dark .glass-modal {
+      background: rgba(24, 24, 29, 0.84);
+      border-color: rgba(255, 255, 255, 0.09);
+      box-shadow: 0 20px 48px -20px rgba(0, 0, 0, 0.6);
+    }
+    html.dark .surface-soft {
+      background: rgba(34, 34, 42, 0.78);
+      border-color: rgba(255, 255, 255, 0.11);
+      color: #F4F3EF;
+    }
+    html.dark .glass-pill {
+      background: rgba(34, 34, 42, 0.78);
+      border-color: rgba(255, 255, 255, 0.11);
+      color: #F4F3EF;
+    }
+    html.dark .deck-card:hover {
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    html.dark .text-ink { color: #F4F3EF !important; }
+    html.dark .text-muted { color: #A1A09A !important; }
+    html.dark .btn-dark,
+    html.dark .btn-gslides,
+    html.dark .btn-chrome,
+    html.dark .cat-pill.active,
+    html.dark .folder-pill.active {
+      background: #F4F3EF;
+      color: #141413;
+      border-color: transparent;
+    }
+    html.dark .btn-dark:hover,
+    html.dark .btn-gslides:hover,
+    html.dark .btn-chrome:hover {
+      background: #FF3B00;
+      color: #FFFFFF;
+    }
+    html.dark select option {
+      background-color: #18181D;
+      color: #F4F3EF;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(110, 109, 104, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(110, 109, 104, 0.6); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOPBAR LIQUID GLASS -->
+  <header class="sticky top-0 z-30 liquid-topbar px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <a href="./index.html" class="glass-pill px-3 py-1.5 rounded-full text-xs font-bold text-ink inline-flex items-center gap-1.5 no-underline shrink-0 hover:border-ink/30 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/></svg>
+        <span class="hidden sm:inline">Hub</span>
+      </a>
+      <div class="flex items-center gap-2 pl-2 border-l border-borderSubtle shrink-0">
+        <div class="w-8 h-8 rounded-xl bg-[#0D0D0F] flex items-center justify-center shadow-sm border border-white/15">
+          <svg class="w-5 h-5" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="sl-metal-top" x1="12" y1="14" x2="38" y2="40" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FFFFFF"/>
+                <stop offset="0.55" stop-color="#CBD5E1"/>
+                <stop offset="1" stop-color="#64748B"/>
+              </linearGradient>
+            </defs>
+            <path d="M24 14C27.6 14 30.2 16.8 30.2 20.2C30.2 23.2 31.6 25.4 34.4 26.8C37.5 28.2 39 30.6 39 33.5C39 37.2 36.1 40 32.4 40C29.4 40 27.1 38 26.4 35.2C25.8 33.2 22.2 33.2 21.6 35.2C20.9 38 18.6 40 15.6 40C11.9 40 9 37.2 9 33.5C9 30.6 10.5 28.2 13.6 26.8C16.4 25.4 17.8 23.2 17.8 20.2C17.8 16.8 20.4 14 24 14Z" fill="url(#sl-metal-top)"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="font-display text-sm sm:text-base font-extrabold text-ink leading-tight truncate">FlowSlides</div>
+          <div class="text-[10px] font-semibold text-muted truncate hidden sm:block">Templates oficiais de decks &amp; propostas</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <button type="button" onclick="document.getElementById('inp-quick-gslides')?.focus()" class="btn-chrome px-4 py-1.5 rounded-full text-xs font-display font-bold inline-flex items-center gap-1.5">
+        <span>+ Colar Link</span>
+      </button>
+      <button type="button" onclick="toggleSlidesTheme()" title="Alternar tema"
+        class="w-9 h-9 rounded-full glass-pill flex items-center justify-center text-ink transition">
+        <svg id="sl-icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg id="sl-icon-sun" class="w-4 h-4 hidden text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-1 max-w-[1320px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 pb-20">
+
+    <!-- HERO + BUSCA & FILTROS -->
+    <section class="bento-glass rounded-[34px] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div class="space-y-2 max-w-2xl">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full glass-pill text-[10px] font-extrabold uppercase tracking-wider text-ink">
+          <span class="w-1.5 h-1.5 rounded-full bg-brandOrange"></span>
+          Biblioteca Oficial · 2026
+        </span>
+        <h1 class="font-display text-2xl sm:text-4xl font-extrabold text-ink leading-tight">
+          Apresentações prontas com a cara da <span class="text-brandOrange">Martin Luz</span>.
+        </h1>
+        <p class="text-xs sm:text-sm text-muted leading-relaxed">
+          Visualize os slides, copie o link do modelo oficial no Google Slides ou Figma e agilize suas propostas comerciais, relatórios e decks criativos.
+        </p>
+      </div>
+
+      <div class="relative flex items-center glass-pill rounded-full pl-4 pr-1.5 py-1.5 w-full lg:w-[320px] shrink-0">
+        <input id="inp-search-deck" type="text" oninput="renderDecks()" placeholder="Buscar deck, pasta ou tag..."
+          class="w-full bg-transparent text-xs sm:text-sm font-medium text-ink placeholder:text-muted/80 focus:outline-none pr-2" />
+        <span class="w-8 h-8 rounded-full btn-chrome flex items-center justify-center shrink-0">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/>
+          </svg>
+        </span>
+      </div>
+    </section>
+
+    <!-- BARRA RÁPIDA: COLE O LINK E IDENTIFICA NOME + CAPA -->
+    <form onsubmit="handleQuickGoogleLinkSubmit(event)"
+      class="bento-glass rounded-[28px] p-3 sm:p-3.5 flex flex-col md:flex-row items-stretch md:items-center gap-2.5">
+      <div class="flex items-center gap-2.5 flex-1 pl-1.5 min-w-0">
+        <span class="w-9 h-9 rounded-2xl bg-ink text-white dark:bg-white dark:text-ink flex items-center justify-center shrink-0 shadow-xs">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+        </span>
+        <input id="inp-quick-gslides" type="url" required
+          onpaste="handleAutoPasteGoogleLink(event)"
+          placeholder="Cole aqui o link do Google Slides — nome e capa 16:9 são identificados automaticamente..."
+          class="w-full bg-transparent text-xs sm:text-sm font-medium text-ink placeholder:text-muted/80 focus:outline-none min-w-0" />
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap">
+        <select id="sel-quick-gslides-cat"
+          class="glass-pill rounded-full px-3.5 py-2 text-xs font-bold text-ink focus:outline-none">
+        </select>
+
+        <button type="submit" class="btn-primary px-4 py-2 rounded-full text-xs font-display font-extrabold shrink-0">
+          + Adicionar
+        </button>
+
+        <button type="button" onclick="document.getElementById('inp-quick-pptx').click()"
+          class="glass-pill px-3.5 py-2 rounded-full text-xs font-bold text-ink hover:border-ink/40 inline-flex items-center gap-1.5 transition shrink-0">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>Subir PPTX</span>
+        </button>
+        <input id="inp-quick-pptx" type="file" accept=".ppt,.pptx" multiple class="hidden" onchange="handleQuickPptxUpload(event)" />
+      </div>
+    </form>
+
+    <!-- FILTROS DE CATEGORIA (COM BOTÃO + TAG E PASTA) -->
+    <div class="flex flex-col gap-3">
+      <div class="flex items-center gap-2 flex-wrap">
+        <div id="cat-pills" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+        <button type="button" onclick="openNewTagModal()" class="glass-pill px-3.5 py-2 rounded-full text-xs font-display font-bold text-ink hover:border-ink/40 transition shrink-0">
+          + Tag
+        </button>
+      </div>
+
+      <!-- Barra de Pastas dentro da Tag Selecionada -->
+      <div id="folder-bar" class="bento-glass rounded-[22px] px-4 py-2.5 flex items-center justify-between gap-3 flex-wrap">
+        <div class="flex items-center gap-2 overflow-x-auto pb-0.5" id="folder-pills"></div>
+        <div class="flex items-center gap-2 shrink-0">
+          <input id="inp-new-folder" type="text" placeholder="Nova pasta (ex: Cliente Aura)"
+            onkeydown="if(event.key==='Enter'){ event.preventDefault(); handleCreateFolder(); }"
+            class="glass-pill rounded-full px-3.5 py-1.5 text-xs text-ink placeholder:text-muted/75 focus:outline-none w-48 sm:w-56" />
+          <button type="button" onclick="handleCreateFolder()" class="btn-chrome px-3.5 py-1.5 rounded-full text-xs font-display font-bold">
+            + Pasta
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRADE DE DECKS -->
+    <div id="decks-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+  </main>
+
+  <!-- MODAL DE PRÉVIA INTERATIVA DO DECK -->
+  <div id="deck-preview-modal" onclick="if(event.target===this) closeDeckModal()"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-md">
+    <div class="bento-glass rounded-[32px] w-full max-w-4xl overflow-hidden shadow-2xl">
+      <!-- Header -->
+      <div class="px-6 py-4 border-b border-black/[0.06] dark:border-white/10 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="modal-deck-title" class="font-display text-base sm:text-lg font-extrabold text-ink truncate">Deck</h3>
+          <p id="modal-deck-meta" class="text-xs text-muted">Proposta · 14 slides</p>
+        </div>
+        <button type="button" onclick="closeDeckModal()" aria-label="Fechar" class="w-9 h-9 rounded-full glass-pill text-ink flex items-center justify-center shrink-0 hover:border-ink/40 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Palco do Slide 16:9 -->
+      <div class="p-5 sm:p-7 space-y-4">
+        <div id="slide-stage" class="relative w-full aspect-[16/9] rounded-[24px] overflow-hidden shadow-xl flex flex-col justify-between p-8 sm:p-12 text-white"></div>
+
+        <!-- Controles do Slide -->
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="stepSlide(-1)" class="glass-pill px-4 py-2 rounded-full text-xs font-bold text-ink hover:border-ink/40 transition">← Anterior</button>
+            <span id="slide-counter" class="font-mono text-xs font-extrabold text-muted px-2">01 / 04</span>
+            <button type="button" onclick="stepSlide(1)" class="glass-pill px-4 py-2 rounded-full text-xs font-bold text-ink hover:border-ink/40 transition">Próximo →</button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="copyDeckLink()" class="glass-pill px-4 py-2 rounded-full text-xs font-bold text-ink hover:border-ink/40 transition">
+              Copiar Link
+            </button>
+            <button type="button" onclick="useActiveDeck()" class="btn-chrome px-5 py-2 rounded-full text-xs font-display font-bold">
+              Abrir / Baixar ↗
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CRIAR NOVA TAG -->
+  <div id="new-tag-modal" onclick="if(event.target===this) closeNewTagModal()"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-md">
+    <form onsubmit="handleCreateTag(event)" class="glass-modal rounded-[28px] w-full max-w-sm p-6 space-y-4 shadow-2xl text-xs">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-base font-extrabold text-ink">Nova Tag</h3>
+        <button type="button" onclick="closeNewTagModal()" aria-label="Fechar" class="w-8 h-8 rounded-full glass-pill text-ink flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <label class="block font-bold text-muted">Nome da tag *
+        <input id="inp-create-tag-name" type="text" required maxlength="24" placeholder="Ex: Clientes VIP"
+          class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2.5 text-sm text-ink focus:outline-none" />
+      </label>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeNewTagModal()" class="glass-pill px-4 py-2 rounded-full font-bold text-ink">Cancelar</button>
+        <button type="submit" class="btn-primary px-5 py-2 rounded-full font-display font-bold">Criar Tag</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-full bg-[#141413] text-white text-xs font-semibold shadow-xl border border-white/15">
+    <span class="w-2 h-2 rounded-full bg-brandOrange"></span>
+    <span id="toast-msg">Pronto</span>
+  </div>
+
+  <script>
+    const THEME_KEY = 'martinluz_theme_v1';
+    const CUSTOM_TAGS_KEY = 'martinluz_flowslides_tags_v1';
+    const CUSTOM_DECKS_KEY = 'flowhub_flowslides_decks_v1';
+    const CUSTOM_FOLDERS_KEY = 'martinluz_flowslides_folders_v1';
+    const DEFAULT_CATEGORIES = ['Todos', 'Propostas', 'Relatórios', 'Institucional', 'Criativo'];
+    let categories = [...DEFAULT_CATEGORIES];
+    let foldersByTag = {};
+    let activeFolder = 'Todas';
+
+    const DEFAULT_DECKS = [
+      {
+        id: 'deck-proposta-comercial',
+        title: 'Proposta Comercial Performance',
+        cat: 'Propostas',
+        folder: 'Comercial Padrão',
+        slidesCount: 18,
+        format: 'Google Slides',
+        updated: 'Atualizado há 2 dias',
+        coverBg: 'linear-gradient(135deg, #0F172A 0%, #334155 100%)',
+        accent: '#CBD5E1',
+        desc: 'Estrutura pronta de diagnóstico, funil de mídia paga, escopo e investimento mensal.',
+        slides: [
+          { kicker: 'Proposta 2026', title: 'Estratégia de Crescimento & Mídia Paga', sub: 'Preparado por Martin Luz para [Nome do Cliente]' },
+          { kicker: '01 · Diagnóstico', title: 'Onde estão as maiores alavancas de receita hoje', sub: 'Análise de CAC, LTV, criativos e taxa de conversão.' },
+          { kicker: '02 · Plano de Ação', title: 'Arquitetura de campanhas Meta + Google Ads', sub: 'Distribuição de verba entre topo, meio e fundo de funil.' },
+          { kicker: '03 · Investimento', title: 'Fee mensal & cronograma de entregas', sub: 'Onboarding na Semana 1 e primeiros testes na Semana 2.' }
+        ]
+      },
+      {
+        id: 'deck-relatorio-mensal',
+        title: 'Report Mensal de Resultados',
+        cat: 'Relatórios',
+        folder: 'Mensais',
+        slidesCount: 14,
+        format: 'Figma & Slides',
+        updated: 'Atualizado nesta semana',
+        coverBg: 'linear-gradient(135deg, #1E293B 0%, #475569 65%, #94A3B8 100%)',
+        accent: '#FFFFFF',
+        desc: 'Slides limpos para apresentar KPIs de tráfego, social media, criativos campeões e próximos passos.',
+        slides: [
+          { kicker: 'Report Mensal', title: 'Resultados & Aprendizados — [Mês]', sub: 'Visão executiva de performance e social media.' },
+          { kicker: 'Resumo Executivo', title: '+34% em conversões com redução de 18% no CPA', sub: 'Comparativo direto com o mês anterior.' },
+          { kicker: 'Criativos Campeões', title: 'Os 3 anúncios com maior ROAS do período', sub: 'Aprendizados de copy, gancho visual e formato.' },
+          { kicker: 'Próximo Ciclo', title: 'Foco e testes planejados para o próximo mês', sub: 'Prioridades de mídia, landing page e produção.' }
+        ]
+      },
+      {
+        id: 'deck-institucional',
+        title: 'Apresentação Institucional ML',
+        cat: 'Institucional',
+        folder: 'Agência',
+        slidesCount: 22,
+        format: 'Google Slides',
+        updated: 'Versão Oficial 4.0',
+        coverBg: 'linear-gradient(135deg, #090A0C 0%, #1E293B 100%)',
+        accent: '#E2E8F0',
+        desc: 'Manifesto da agência, metodologia, squads, principais clientes e cases de sucesso.',
+        slides: [
+          { kicker: 'Martin Luz', title: 'Criamos marcas que vendem e permanecem.', sub: 'Estratégia, criação e performance no mesmo time.' },
+          { kicker: 'Metodologia', title: 'Do diagnóstico ao scaling contínuo', sub: 'Sprints quinzenais com foco em dados e estética.' },
+          { kicker: 'Cases', title: 'Histórias reais de crescimento', sub: 'Resultados auditados em varejo, beleza e B2B.' },
+          { kicker: 'Vamos conversar?', title: 'Pronto para o próximo capítulo da sua marca', sub: 'contato@martinluz.com.br' }
+        ]
+      },
+      {
+        id: 'deck-campanha',
+        title: 'Conceito Criativo & Campanha',
+        cat: 'Criativo',
+        folder: 'Cliente Aura',
+        slidesCount: 16,
+        format: 'Figma Slides',
+        updated: 'Atualizado há 5 dias',
+        coverBg: 'linear-gradient(135deg, #334155 0%, #0F172A 100%)',
+        accent: '#F8FAFC',
+        desc: 'Layout editorial com espaço amplo para moodboard, key visuals, desdobramentos e roteiros.',
+        slides: [
+          { kicker: 'Direção Criativa', title: 'Key Visual & Conceito de Campanha', sub: 'Lançamento sazonal [Nome da Campanha]' },
+          { kicker: 'Território Visual', title: 'Moodboard, tipografia e paleta principal', sub: 'Referências de luz, enquadramento e textura.' },
+          { kicker: 'Desdobramentos', title: 'Feed, Stories, Reels e Banners PMax', sub: 'Consistência visual em todos os pontos de contato.' },
+          { kicker: 'Cronograma', title: 'Captação, edição e entrega dos ativos', sub: 'Marcos de aprovação com o cliente.' }
+        ]
+      },
+      {
+        id: 'deck-onboarding',
+        title: 'Kickoff & Onboarding de Cliente',
+        cat: 'Institucional',
+        folder: 'Onboarding',
+        slidesCount: 12,
+        format: 'Google Slides',
+        updated: 'Atualizado há 1 semana',
+        coverBg: 'linear-gradient(135deg, #111827 0%, #374151 100%)',
+        accent: '#CBD5E1',
+        desc: 'Alinhamento inicial de acessos, rituais semanais, canais de comunicação e metas de 90 dias.',
+        slides: [
+          { kicker: 'Bem-vindo!', title: 'Kickoff de Parceria — Martin Luz', sub: 'Alinhamento inicial do projeto e apresentação do squad.' },
+          { kicker: 'Rituais', title: 'Como trabalhamos juntos toda semana', sub: 'Daily assíncrona, weekly de status e report mensal.' },
+          { kicker: 'Acessos', title: 'Checklist técnico de onboarding', sub: 'Meta BM, Google Ads, GA4, Drive e Brandbook.' },
+          { kicker: 'Primeiros 30 dias', title: 'Entregas rápidas & plano de tração', sub: 'Aprovação de KVs e subida das primeiras campanhas.' }
+        ]
+      },
+      {
+        id: 'deck-social-q1',
+        title: 'Planejamento Social Media (Q1)',
+        cat: 'Criativo',
+        folder: 'PPTs Q1',
+        slidesCount: 20,
+        format: 'Figma & Slides',
+        updated: 'Atualizado ontem',
+        coverBg: 'linear-gradient(135deg, #475569 0%, #0F172A 100%)',
+        accent: '#E2E8F0',
+        desc: 'Editorias de conteúdo, calendário mensal, referências de Reels e metas de engajamento.',
+        slides: [
+          { kicker: 'Social Strategy', title: 'Planejamento de Conteúdo — Q1', sub: 'Estratégia editorial, comunidade e conversão.' },
+          { kicker: 'Pilares', title: 'Educação, Prova Social, Produto e Cultura', sub: 'Equilíbrio ideal entre alcance e autoridade.' },
+          { kicker: 'Calendário', title: 'Grade semanal de Feed, Reels e Stories', sub: 'Cadência sustentável e foco em retenção.' },
+          { kicker: 'KPIs', title: 'Metas de alcance, salvamentos e cliques', sub: 'Acompanhamento semanal via FlowPulse.' }
+        ]
+      }
+    ];
+
+    let decks = [...DEFAULT_DECKS];
+    let activeCat = 'Todos';
+    let activeDeck = null;
+    let activeSlideIdx = 0;
+    const syncingIds = new Set();
+
+    function parseGoogleSlidesUrl(url) {
+      const raw = String(url || '').trim();
+      if (!raw) return null;
+      const match = raw.match(/\/presentation\/d\/([a-zA-Z0-9_-]{15,})/);
+      if (!match) return null;
+      const id = match[1];
+      const slideMatch = raw.match(/slide=id\.([a-zA-Z0-9_.-]+)/);
+      const slideId = slideMatch ? slideMatch[1] : null;
+      const slideQuery = slideId ? `&slide=id.${slideId}` : '';
+
+      return {
+        id,
+        slideId,
+        editUrl: `https://docs.google.com/presentation/d/${id}/edit${slideId ? `#slide=id.${slideId}` : ''}`,
+        copyUrl: `https://docs.google.com/presentation/d/${id}/copy`,
+        cleanCoverEmbedUrl: `https://docs.google.com/presentation/d/${id}/embed?rm=minimal&start=false&loop=false${slideQuery}`
+      };
+    }
+
+    async function fetchWithTimeout(url, opts = {}, timeoutMs = 4500) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...opts, signal: ctrl.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function cleanExtractedGoogleTitle(rawTitle) {
+      if (!rawTitle) return '';
+      const decoded = rawTitle
+        .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+        .replace(/\s*[-–—]\s*(Apresentações Google|Google Slides|Google Drive).*$/i, '')
+        .trim();
+      if (!decoded || /^(fazer login|sign in|contas do google|google accounts|apresentações google|google slides|erro|error)/i.test(decoded)) {
+        return '';
+      }
+      return decoded;
+    }
+
+    async function fetchGoogleSlidesRealTitle(parsed) {
+      const targetUrl = `https://docs.google.com/presentation/d/${parsed.id}/edit`;
+      try {
+        const res = await fetchWithTimeout(`https://r.jina.ai/${targetUrl}`, { headers: { 'Accept': 'text/plain' } }, 4000);
+        if (res.ok) {
+          const m = (await res.text()).match(/^Title:\s*(.+)$/m);
+          const cleaned = cleanExtractedGoogleTitle(m?.[1] || '');
+          if (cleaned) return cleaned;
+        }
+      } catch (_) {}
+
+      const proxies = [
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
+        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`
+      ];
+      for (const pUrl of proxies) {
+        try {
+          const res = await fetchWithTimeout(pUrl, {}, 4200);
+          if (!res.ok) continue;
+          const html = await res.text();
+          const m = html.match(/<meta\s+property=["']og:title["']\s+content=["']([^"']+)["']/i) || html.match(/<title>([^<]+)<\/title>/i);
+          const cleaned = cleanExtractedGoogleTitle(m?.[1] || '');
+          if (cleaned) return cleaned;
+        } catch (_) {}
+      }
+      return '';
+    }
+
+    function buildFallbackCoverDataUrl(deck) {
+      const c = document.createElement('canvas');
+      c.width = 960;
+      c.height = 540;
+      const ctx = c.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 960, 540);
+      grad.addColorStop(0, '#0F172A');
+      grad.addColorStop(0.55, '#1E293B');
+      grad.addColorStop(1, '#475569');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 960, 540);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.beginPath();
+      ctx.arc(820, 90, 170, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#E2E8F0';
+      ctx.font = '700 20px "JetBrains Mono", monospace';
+      ctx.fillText(`${deck.cat || 'Deck'} · ${deck.folder || 'Geral'}`, 56, 86);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 44px "Plus Jakarta Sans", sans-serif';
+      const title = String(deck.title || 'Apresentação');
+      ctx.fillText(title.slice(0, 42), 56, 250);
+      if (title.length > 42) {
+        ctx.fillText(title.slice(42, 84), 56, 306);
+      }
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.font = '600 22px "Inter", sans-serif';
+      ctx.fillText('MARTIN LUZ WORKSPACE', 56, 476);
+
+      return c.toDataURL('image/jpeg', 0.85);
+    }
+
+    function ensureDeckHasCover(deck) {
+      if (!deck) return;
+      if (!deck.coverUrl) {
+        deck.coverUrl = buildFallbackCoverDataUrl(deck);
+      }
+      if (!deck.folder) {
+        deck.folder = 'Geral';
+      }
+    }
+
+    function addGoogleSlidesQuick(rawUrl) {
+      const parsed = parseGoogleSlidesUrl(rawUrl);
+      if (!parsed) {
+        showToast('Cole um link válido do Google Slides.');
+        return false;
+      }
+
+      const selCat = document.getElementById('sel-quick-gslides-cat')?.value || 'Propostas';
+      const cat = activeCat !== 'Todos' ? activeCat : selCat;
+      const folder = activeFolder !== 'Todas' ? activeFolder : 'Geral';
+      const deckId = 'custom-' + Date.now();
+      const desc = 'Capa 16:9 incorporada automaticamente via Google Slides.';
+
+      const newDeck = {
+        id: deckId,
+        isCustom: true,
+        autoTitlePending: true,
+        title: 'Identificando apresentação...',
+        cat,
+        folder,
+        slidesCount: 'Link',
+        format: 'Google Slides',
+        updated: 'Adicionado agora',
+        url: parsed.editUrl,
+        embedUrl: parsed.cleanCoverEmbedUrl,
+        coverUrl: '',
+        coverBg: 'linear-gradient(135deg, #0F172A 0%, #334155 100%)',
+        accent: '#E2E8F0',
+        desc,
+        slides: [
+          { kicker: 'Google Slides', title: 'Capa da Apresentação', sub: parsed.editUrl },
+          { kicker: 'Acesso Rápido', title: 'Abrir ou duplicar template', sub: parsed.copyUrl }
+        ]
+      };
+      ensureDeckHasCover(newDeck);
+
+      decks.unshift(newDeck);
+      saveCustomDecks();
+      renderAll();
+      showToast(`Link adicionado na pasta "${folder}"!`);
+      syncGoogleSlidesDeckMeta(deckId);
+      return true;
+    }
+
+    function handleQuickPptxUpload(e) {
+      const files = Array.from(e.target.files || []);
+      e.target.value = '';
+      if (!files.length) return;
+
+      const selCat = document.getElementById('sel-quick-gslides-cat')?.value || 'Propostas';
+      const cat = activeCat !== 'Todos' ? activeCat : selCat;
+      const folder = activeFolder !== 'Todas' ? activeFolder : 'Geral';
+
+      files.forEach((file, idx) => {
+        const cleanTitle = file.name.replace(/\.(pptx?|key)$/i, '');
+        const blobUrl = URL.createObjectURL(file);
+        const newDeck = {
+          id: 'custom-ppt-' + Date.now() + '-' + idx,
+          isCustom: true,
+          title: cleanTitle,
+          cat,
+          folder,
+          slidesCount: 'PPTX',
+          format: 'PowerPoint',
+          updated: 'Adicionado agora',
+          url: blobUrl,
+          fileName: file.name,
+          embedUrl: '',
+          coverUrl: '',
+          coverBg: 'linear-gradient(135deg, #0F172A 0%, #334155 100%)',
+          accent: '#E2E8F0',
+          desc: `Arquivo ${file.name} salvo na pasta ${folder}.`,
+          slides: [
+            { kicker: `${cat} · ${folder}`, title: cleanTitle, sub: `Arquivo PowerPoint (${file.name}) pronto para abrir ou baixar.` }
+          ]
+        };
+        ensureDeckHasCover(newDeck);
+        decks.unshift(newDeck);
+      });
+
+      saveCustomDecks();
+      renderAll();
+      showToast(`${files.length} PPT(s) adicionado(s) na pasta "${folder}"!`);
+    }
+
+    function renderAll() {
+      renderCatPills();
+      renderQuickCatSelect();
+      renderFolderPills();
+      renderDecks();
+    }
+
+    function renderQuickCatSelect() {
+      const sel = document.getElementById('sel-quick-gslides-cat');
+      if (!sel) return;
+      const prev = sel.value;
+      const opts = categories.filter(c => c !== 'Todos');
+      sel.innerHTML = opts.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (activeCat !== 'Todos' && opts.includes(activeCat)) {
+        sel.value = activeCat;
+      } else if (prev && opts.includes(prev)) {
+        sel.value = prev;
+      }
+    }
+
+    function escapeJsStr(str) {
+      return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    function loadSavedSlidesData() {
+      try {
+        const savedTags = JSON.parse(localStorage.getItem(CUSTOM_TAGS_KEY) || '[]');
+        if (Array.isArray(savedTags)) {
+          categories = [...new Set([...DEFAULT_CATEGORIES, ...savedTags.filter(Boolean)])];
+        }
+        const savedFolders = JSON.parse(localStorage.getItem(CUSTOM_FOLDERS_KEY) || '{}');
+        if (savedFolders && typeof savedFolders === 'object') {
+          foldersByTag = savedFolders;
+        }
+        const savedDecks = JSON.parse(localStorage.getItem(CUSTOM_DECKS_KEY) || '[]');
+        if (Array.isArray(savedDecks) && savedDecks.length) {
+          decks = [...savedDecks, ...DEFAULT_DECKS];
+        }
+      } catch (_) {}
+      decks.forEach(ensureDeckHasCover);
+    }
+
+    function saveFoldersByTag() {
+      try { localStorage.setItem(CUSTOM_FOLDERS_KEY, JSON.stringify(foldersByTag)); } catch (_) {}
+    }
+
+    function getFoldersForActiveTag() {
+      const base = decks
+        .filter(d => activeCat === 'Todos' || d.cat === activeCat)
+        .map(d => d.folder || 'Geral');
+      const custom = activeCat === 'Todos'
+        ? Object.values(foldersByTag).flat().filter(Boolean)
+        : (Array.isArray(foldersByTag[activeCat]) ? foldersByTag[activeCat] : []);
+      return ['Todas', ...new Set([...base, ...custom])];
+    }
+
+    function renderFolderPills() {
+      const box = document.getElementById('folder-pills');
+      if (!box) return;
+      const folders = getFoldersForActiveTag();
+      if (!folders.includes(activeFolder)) activeFolder = 'Todas';
+
+      const iconAll = `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v2H4V5Zm0 6h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8Z"/></svg>`;
+      const iconFolder = `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.6a2 2 0 0 1 1.5.68L12.6 6H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/></svg>`;
+
+      box.innerHTML = folders.map(folder => `
+        <button type="button" onclick="setFolderFilter('${escapeJsStr(folder)}')"
+          class="folder-pill glass-pill px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap inline-flex items-center gap-1.5 transition ${
+            activeFolder === folder ? 'active' : 'text-muted hover:text-ink'
+          }">
+          ${folder === 'Todas' ? iconAll : iconFolder}
+          <span>${escapeHtml(folder)}</span>
+        </button>
+      `).join('');
+    }
+
+    function setFolderFilter(folder) {
+      activeFolder = folder;
+      renderFolderPills();
+      renderDecks();
+    }
+
+    function handleCreateFolder() {
+      const inp = document.getElementById('inp-new-folder');
+      const name = String(inp?.value || '').trim();
+      if (!name) return;
+      const tagKey = activeCat === 'Todos' ? 'Todos' : activeCat;
+      foldersByTag[tagKey] = [...new Set([...(foldersByTag[tagKey] || []), name])];
+      saveFoldersByTag();
+      activeFolder = name;
+      if (inp) inp.value = '';
+      renderFolderPills();
+      renderDecks();
+      showToast(`Pasta "${name}" criada!`);
+    }
+
+    function setCat(cat) {
+      activeCat = cat;
+      activeFolder = 'Todas';
+      renderAll();
+    }
+
+    function renderCatPills() {
+      const box = document.getElementById('cat-pills');
+      if (!box) return;
+      box.innerHTML = categories.map(cat => `
+        <button type="button" onclick="setCat('${escapeJsStr(cat)}')"
+          class="cat-pill px-4 py-2 rounded-full text-xs font-display font-bold whitespace-nowrap transition glass-pill ${
+            activeCat === cat ? 'active' : 'text-muted hover:text-ink'
+          }">
+          ${escapeHtml(cat)}
+        </button>
+      `).join('');
+    }
+
+    function saveCustomDecks() {
+      try {
+        const customOnly = decks.filter(d => d.isCustom);
+        localStorage.setItem(CUSTOM_DECKS_KEY, JSON.stringify(customOnly));
+      } catch (_) {}
+    }
+
+    function saveCustomTags() {
+      try {
+        const extraTags = categories.filter(c => !DEFAULT_CATEGORIES.includes(c));
+        localStorage.setItem(CUSTOM_TAGS_KEY, JSON.stringify(extraTags));
+      } catch (_) {}
+    }
+
+    function deleteCustomDeck(e, deckId) {
+      if (e) e.stopPropagation();
+      decks = decks.filter(d => d.id !== deckId);
+      saveCustomDecks();
+      renderFolderPills();
+      renderDecks();
+      showToast('Apresentação removida.');
+    }
+
+    async function syncGoogleSlidesDeckMeta(deckId) {
+      const deck = decks.find(d => d.id === deckId);
+      if (!deck || !deck.url) return;
+      const parsed = parseGoogleSlidesUrl(deck.url);
+      if (!parsed) return;
+
+      syncingIds.add(deckId);
+      renderDecks();
+
+      try {
+        const realTitle = await fetchGoogleSlidesRealTitle(parsed);
+        if (realTitle && deck.autoTitlePending) {
+          deck.title = realTitle;
+          deck.autoTitlePending = false;
+          deck.coverUrl = buildFallbackCoverDataUrl(deck);
+          saveCustomDecks();
+        }
+      } finally {
+        syncingIds.delete(deckId);
+        renderDecks();
+      }
+    }
+
+    function handleAutoPasteGoogleLink(e) {
+      const pasted = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+      if (parseGoogleSlidesUrl(pasted)) {
+        setTimeout(() => {
+          const inp = document.getElementById('inp-quick-gslides');
+          if (inp && parseGoogleSlidesUrl(inp.value)) {
+            addGoogleSlidesQuick(inp.value);
+            inp.value = '';
+          }
+        }, 40);
+      }
+    }
+
+    function handleQuickGoogleLinkSubmit(e) {
+      e.preventDefault();
+      const inp = document.getElementById('inp-quick-gslides');
+      const rawUrl = (inp?.value || '').trim();
+      if (!addGoogleSlidesQuick(rawUrl)) return;
+      if (inp) inp.value = '';
+    }
+
+    function openNewTagModal() {
+      const inp = document.getElementById('inp-create-tag-name');
+      if (inp) inp.value = '';
+      const modal = document.getElementById('new-tag-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(() => inp?.focus(), 40);
+      }
+    }
+
+    function closeNewTagModal() {
+      const modal = document.getElementById('new-tag-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function handleCreateTag(e) {
+      e.preventDefault();
+      const inp = document.getElementById('inp-create-tag-name');
+      const name = String(inp?.value || '').trim();
+      if (!name) return;
+      if (!categories.includes(name)) {
+        categories.push(name);
+        saveCustomTags();
+      }
+      activeCat = name;
+      activeFolder = 'Todas';
+      closeNewTagModal();
+      renderAll();
+      showToast(`Tag "${name}" criada!`);
+    }
+
+    function applySlidesTheme(isDark) {
+      document.documentElement.classList.toggle('dark', !!isDark);
+      document.getElementById('sl-icon-moon')?.classList.toggle('hidden', !!isDark);
+      document.getElementById('sl-icon-sun')?.classList.toggle('hidden', !isDark);
+    }
+
+    function toggleSlidesTheme() {
+      const next = !document.documentElement.classList.contains('dark');
+      try { localStorage.setItem(THEME_KEY, next ? 'dark' : 'light'); } catch (_) {}
+      applySlidesTheme(next);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      const txt = document.getElementById('toast-msg');
+      if (!el || !txt) return;
+      txt.textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderDecks() {
+      const grid = document.getElementById('decks-grid');
+      if (!grid) return;
+
+      const q = (document.getElementById('inp-search-deck')?.value || '').trim().toLowerCase();
+      const filtered = decks.filter(d => {
+        ensureDeckHasCover(d);
+        return (activeCat === 'Todos' || d.cat === activeCat) &&
+          (activeFolder === 'Todas' || (d.folder || 'Geral') === activeFolder) &&
+          (!q || d.title.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q) || d.cat.toLowerCase().includes(q) || (d.folder || '').toLowerCase().includes(q));
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="col-span-full bento-glass rounded-[28px] p-12 text-center space-y-2.5">
+            <div class="w-12 h-12 rounded-2xl bg-ink text-white mx-auto flex items-center justify-center shadow-sm">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M3 6a2 2 0 0 1 2-2h4.6a2 2 0 0 1 1.5.68L12.6 6H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/>
+              </svg>
+            </div>
+            <div class="font-display text-sm font-extrabold text-ink">Pasta vazia por aqui</div>
+            <p class="text-xs text-muted">Cole um link do Google Slides ou clique em <strong>Subir PPTX</strong> na barra acima para salvar nesta pasta.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const folderMiniSvg = `<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.6a2 2 0 0 1 1.5.68L12.6 6H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/></svg>`;
+      const closeMiniSvg = `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+
+      grid.innerHTML = filtered.map(d => {
+        const parsed = d.url ? parseGoogleSlidesUrl(d.url) : null;
+        const embedSrc = d.embedUrl || parsed?.cleanCoverEmbedUrl || '';
+        const isSyncing = syncingIds.has(d.id);
+
+        return `
+        <article class="deck-card rounded-[28px] overflow-hidden flex flex-col cursor-pointer" onclick="openDeckModal('${d.id}')">
+          <!-- Capa 16:9 sempre presente -->
+          <div class="relative aspect-[16/9] flex flex-col justify-between text-white overflow-hidden" style="background:${d.coverBg};">
+            <img src="${d.coverUrl}" alt="${escapeHtml(d.title)}" class="absolute inset-0 w-full h-full object-cover" />
+            ${embedSrc ? `<iframe src="${embedSrc}" loading="lazy" tabindex="-1" class="embed-cover-frame absolute inset-0 w-full h-full"></iframe>` : ''}
+            <div class="relative z-10 p-4 flex items-center justify-between gap-2 bg-gradient-to-b from-black/60 via-black/15 to-transparent">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-[10px] font-bold tracking-wide uppercase">${escapeHtml(d.cat)}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-[10px] font-bold inline-flex items-center gap-1">${folderMiniSvg}<span>${escapeHtml(d.folder || 'Geral')}</span></span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${isSyncing ? `<span class="px-2 py-0.5 rounded-full bg-brandOrange text-white text-[10px] font-extrabold animate-pulse">Lendo...</span>` : `<span class="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md font-mono text-[10px] text-white/90">${escapeHtml(d.slidesCount)}${typeof d.slidesCount === 'number' ? ' slides' : ''}</span>`}
+                ${d.isCustom ? `<button type="button" onclick="deleteCustomDeck(event, '${d.id}')" title="Remover" aria-label="Remover" class="w-6 h-6 rounded-full bg-black/60 hover:bg-rose-600 text-white flex items-center justify-center transition">${closeMiniSvg}</button>` : ''}
+              </div>
+            </div>
+            <div class="relative z-10 px-4 py-2.5 bg-gradient-to-t from-black/80 via-black/45 to-transparent space-y-0.5">
+              <div class="text-[9px] uppercase tracking-widest text-white/75 font-bold">Martin Luz</div>
+              <div class="font-display text-sm font-extrabold leading-snug truncate">${escapeHtml(d.title)}</div>
+            </div>
+          </div>
+
+          <!-- Corpo do Card -->
+          <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+            <div class="space-y-1.5">
+              <h2 class="font-display text-sm font-extrabold text-ink truncate">${escapeHtml(d.title)}</h2>
+              <p class="text-xs text-muted leading-relaxed line-clamp-2">${escapeHtml(d.desc)}</p>
+            </div>
+            <div class="pt-3 border-t border-black/[0.06] dark:border-white/10 flex items-center justify-between text-[11px]">
+              <span class="font-semibold text-muted">${escapeHtml(d.format)} · ${escapeHtml(d.folder || 'Geral')}</span>
+              <span class="font-display font-extrabold text-ink">Visualizar →</span>
+            </div>
+          </div>
+        </article>
+      `}).join('');
+    }
+
+    function openDeckModal(deckId) {
+      activeDeck = decks.find(d => d.id === deckId);
+      if (!activeDeck) return;
+      activeSlideIdx = 0;
+      document.getElementById('modal-deck-title').textContent = activeDeck.title;
+      document.getElementById('modal-deck-meta').textContent = `${activeDeck.cat} · ${activeDeck.format}`;
+      renderSlideStage();
+      const modal = document.getElementById('deck-preview-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function useActiveDeck() {
+      if (!activeDeck) return;
+      if (activeDeck.fileName && activeDeck.url) {
+        const a = document.createElement('a');
+        a.href = activeDeck.url;
+        a.download = activeDeck.fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast(`Baixando ${activeDeck.fileName}...`);
+      } else if (activeDeck.url) {
+        window.open(activeDeck.url, '_blank', 'noopener,noreferrer');
+      } else {
+        showToast('Abrindo cópia editável no Google Slides...');
+      }
+      closeDeckModal();
+    }
+
+    function closeDeckModal() {
+      const modal = document.getElementById('deck-preview-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function stepSlide(delta) {
+      if (!activeDeck) return;
+      const total = activeDeck.slides.length;
+      activeSlideIdx = (activeSlideIdx + delta + total) % total;
+      renderSlideStage();
+    }
+
+    function renderSlideStage() {
+      if (!activeDeck) return;
+      const stage = document.getElementById('slide-stage');
+      if (!stage) return;
+
+      const parsed = activeDeck.url ? parseGoogleSlidesUrl(activeDeck.url) : null;
+      if (parsed) {
+        stage.style.background = '#0F172A';
+        stage.className = 'relative w-full aspect-[16/9] rounded-[24px] overflow-hidden shadow-xl';
+        stage.innerHTML = `<iframe src="https://docs.google.com/presentation/d/${parsed.id}/embed?start=false&loop=false&delayms=5000" class="w-full h-full border-0 block" allowfullscreen="true"></iframe>`;
+        document.getElementById('slide-counter').textContent = 'Google Slides';
+        return;
+      }
+
+      const s = activeDeck.slides[activeSlideIdx] || activeDeck.slides[0];
+      stage.className = 'relative w-full aspect-[16/9] rounded-[24px] overflow-hidden shadow-xl flex flex-col justify-between p-8 sm:p-12 text-white';
+      stage.style.background = activeDeck.coverBg;
+      stage.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold uppercase tracking-wider">${escapeHtml(s.kicker)}</span>
+          <span class="font-display text-xs font-extrabold tracking-widest uppercase text-white/70">Martin Luz</span>
+        </div>
+        <div class="space-y-3 max-w-2xl">
+          <h2 class="font-display text-2xl sm:text-4xl font-extrabold leading-tight">${escapeHtml(s.title)}</h2>
+          <p class="text-xs sm:text-base text-white/75 leading-relaxed">${escapeHtml(s.sub)}</p>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-white/50 font-mono">
+          <span>${escapeHtml(activeDeck.title)}</span>
+          <span>${String(activeSlideIdx + 1).padStart(2, '0')}</span>
+        </div>
+      `;
+      document.getElementById('slide-counter').textContent =
+        `${String(activeSlideIdx + 1).padStart(2, '0')} / ${String(activeDeck.slides.length).padStart(2, '0')}`;
+    }
+
+    function copyDeckLink() {
+      if (!activeDeck) return;
+      const targetUrl = (activeDeck.url && /^https?:\/\//i.test(activeDeck.url))
+        ? activeDeck.url
+        : `${window.location.origin}/flowslides.html#${activeDeck.id}`;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = targetUrl;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Link copiado para a área de transferência!');
+      } catch (_) {
+        showToast('Não foi possível copiar o link.');
+      }
+    }
+
+    window.onload = function () {
+      loadSavedSlidesData();
+      try {
+        if (localStorage.getItem(THEME_KEY) === 'dark') {
+          applySlidesTheme(true);
+        }
+      } catch (_) {}
+      renderAll();
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeDeckModal();
+          closeNewTagModal();
+        }
+        if (!document.getElementById('deck-preview-modal')?.classList.contains('hidden')) {
+          if (e.key === 'ArrowLeft') stepSlide(-1);
+          if (e.key === 'ArrowRight') stepSlide(1);
+        }
+      });
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,3012 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Martin Luz — Grid Social</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            canvasBg: '#F6F1EE',
+            borderSubtle: 'rgba(20, 20, 19, 0.08)',
+            ink: '#141413',
+            muted: '#6E6866',
+            gridCoral: '#FB7185',
+            gridCoralDeep: '#E11D48',
+            gridPeach: '#FDBA74',
+            gridLime: '#D9FF1E',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      background-color: #F6F1EE;
+      background-image:
+        radial-gradient(at 10% 8%, rgba(253, 186, 116, 0.34) 0px, transparent 48%),
+        radial-gradient(at 88% 12%, rgba(251, 113, 133, 0.24) 0px, transparent 46%),
+        radial-gradient(at 50% 92%, rgba(255, 255, 255, 0.92) 0px, transparent 54%);
+      background-attachment: fixed;
+      color: #141413;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: -0.025em;
+    }
+
+    /* Liquid Glass otimizado para 60fps (sem blur nos tiles repetitivos do grid) */
+    .liquid-topbar {
+      background: rgba(246, 241, 238, 0.74);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.84);
+      box-shadow: 0 4px 20px -12px rgba(225, 29, 72, 0.1);
+    }
+    .bento-glass,
+    .surface {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(20px) saturate(170%);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow: 0 18px 42px -22px rgba(20, 20, 19, 0.1), 0 2px 10px -3px rgba(20, 20, 19, 0.03);
+    }
+    .glass-pill,
+    .surface-soft {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(251, 113, 133, 0.16);
+    }
+    .glass-modal {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(34px) saturate(190%);
+      -webkit-backdrop-filter: blur(34px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.98);
+    }
+
+    /* Logo Squircle idêntico ao da nova Home (Pêssego-Coral + Bento Mascote) */
+    .app-squircle-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #FFE4D6 0%, #FDBA74 55%, #FB7185 100%);
+      border: 1px solid rgba(251, 113, 133, 0.28);
+      box-shadow:
+        0 10px 20px -8px rgba(251, 113, 133, 0.55),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.72);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .app-squircle-logo::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 22% 14%, rgba(255, 255, 255, 0.52) 0%, transparent 56%);
+      pointer-events: none;
+    }
+    .app-squircle-logo:hover {
+      transform: scale(1.06) rotate(-3deg);
+    }
+
+    .btn-coral {
+      background: linear-gradient(135deg, #FB923C 0%, #FB7185 55%, #E11D48 100%);
+      color: #FFFFFF;
+      border: 1px solid rgba(225, 29, 72, 0.3);
+      box-shadow: 0 10px 22px -10px rgba(225, 29, 72, 0.52);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-coral:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+    .btn-coral:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-dark {
+      background: #141413;
+      color: #FFFFFF;
+      box-shadow: 0 8px 18px -8px rgba(20, 20, 19, 0.34);
+      transition: background-color 0.14s ease, transform 0.14s ease, color 0.14s ease;
+    }
+    .btn-dark:hover:not(:disabled) {
+      background: #E11D48;
+      transform: translateY(-1px);
+    }
+
+    /* Anel gradiente estilo Instagram Stories harmonizado com a paleta Coral-Pêssego */
+    .ig-story-ring {
+      background: linear-gradient(135deg, #FDBA74 0%, #FB7185 52%, #E11D48 100%);
+      padding: 2.5px;
+    }
+
+    /* Cards arrastáveis 60fps */
+    .grid-tile {
+      position: relative;
+      overflow: hidden;
+      background-color: #141413;
+      cursor: grab;
+      will-change: transform;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .grid-tile:active { cursor: grabbing; }
+    .grid-tile.tile-selected {
+      outline: 3px solid #FB7185;
+      outline-offset: -3px;
+      z-index: 5;
+    }
+    .grid-tile.tile-drag-over {
+      outline: 3px dashed #D9FF1E;
+      outline-offset: -3px;
+      transform: scale(0.97);
+    }
+
+    .story-card.tile-selected {
+      outline: 3px solid #FB7185;
+      outline-offset: 2px;
+    }
+    .story-card.tile-drag-over {
+      outline: 3px dashed #D9FF1E;
+      transform: scale(0.97);
+    }
+
+    /* Dark Mode sincronizado com a Home */
+    html.dark body {
+      background-color: #0D0A0C;
+      background-image:
+        radial-gradient(at 12% 8%, rgba(251, 113, 133, 0.15) 0px, transparent 48%),
+        radial-gradient(at 88% 12%, rgba(253, 186, 116, 0.11) 0px, transparent 46%),
+        radial-gradient(at 50% 92%, rgba(225, 29, 72, 0.08) 0px, transparent 52%);
+      color: #F4F3EF;
+    }
+    html.dark .liquid-topbar {
+      background: rgba(18, 14, 17, 0.75);
+      border-bottom-color: rgba(255, 255, 255, 0.08);
+    }
+    html.dark .bento-glass,
+    html.dark .surface,
+    html.dark .glass-modal {
+      background: rgba(24, 20, 23, 0.88);
+      border-color: rgba(251, 113, 133, 0.14);
+      box-shadow: 0 20px 48px -20px rgba(0, 0, 0, 0.68);
+    }
+    html.dark .glass-pill,
+    html.dark .surface-soft {
+      background: rgba(35, 29, 34, 0.86);
+      border-color: rgba(251, 113, 133, 0.16);
+      color: #F4F3EF;
+    }
+    html.dark .text-ink { color: #F4F3EF !important; }
+    html.dark .text-muted { color: #A8A0A4 !important; }
+    html.dark .btn-dark { background: #F4F3EF; color: #141413; }
+    html.dark .btn-dark:hover:not(:disabled) { background: #FB7185; color: #FFFFFF; }
+    html.dark .bg-white { background-color: rgba(32, 27, 31, 0.94) !important; }
+    html.dark .bg-canvasBg { background-color: rgba(255, 255, 255, 0.05) !important; }
+    html.dark .border-borderSubtle { border-color: rgba(255, 255, 255, 0.1) !important; }
+    html.dark select option { background-color: #181417; color: #F4F3EF; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(251, 113, 133, 0.32); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(251, 113, 133, 0.55); }
+  </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+
+  <!-- ===================================================================== -->
+  <!-- TOPBAR LIQUID GLASS                                                   -->
+  <!-- ===================================================================== -->
+  <header class="h-16 shrink-0 liquid-topbar px-3 sm:px-6 flex items-center justify-between gap-2 z-30">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <a href="./index.html" class="glass-pill hover:border-gridCoral/50 px-3 py-1.5 rounded-full text-xs font-bold text-ink inline-flex items-center gap-1.5 no-underline shrink-0 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/></svg>
+        <span class="hidden sm:inline">Hub</span>
+      </a>
+
+      <button type="button" id="btn-back-lobby" onclick="openProjectsLobby()" title="Trocar ou criar outro projeto"
+        class="hidden glass-pill hover:border-gridCoral/50 px-3 py-1.5 rounded-full text-xs font-bold text-ink items-center gap-1.5 shrink-0 transition">
+        <svg class="w-3.5 h-3.5 text-gridCoralDeep dark:text-gridPeach" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span class="hidden md:inline">Projetos</span>
+      </button>
+
+      <div class="flex items-center gap-2.5 pl-2 border-l border-borderSubtle min-w-0">
+        <!-- Logo Squircle idêntico ao da nova Home (Grid Social Bento Mascote) -->
+        <div class="app-squircle-logo" aria-hidden="true">
+          <svg class="w-6 h-6 relative z-10" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="8.5" y="8.5" width="14" height="14" rx="4.5" fill="#111113"/>
+            <circle cx="13.2" cy="15.5" r="1.9" fill="#FFFFFF"/>
+            <circle cx="18.2" cy="15.5" r="1.9" fill="#FFFFFF"/>
+            <rect x="25.5" y="8.5" width="14" height="14" rx="7" fill="#FFFFFF"/>
+            <rect x="8.5" y="25.5" width="14" height="14" rx="7" fill="#D9FF1E"/>
+            <rect x="25.5" y="25.5" width="14" height="14" rx="4.5" fill="#111113"/>
+          </svg>
+        </div>
+        <div class="min-w-0 flex items-center gap-2">
+          <span class="font-display font-extrabold text-sm sm:text-base tracking-tight text-ink truncate">Grid Social</span>
+          <span id="topbar-project-pill" class="hidden text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-gridCoral/15 text-gridCoralDeep dark:text-gridPeach truncate max-w-[130px] sm:max-w-[190px]">Projeto</span>
+          <span id="topbar-sync-badge" class="hidden text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0">Ao vivo</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ações centrais: Undo / Redo + Filtros + Proporção do Grid -->
+    <div id="topbar-board-controls" class="hidden items-center gap-1.5 sm:gap-2">
+      <div class="flex items-center glass-pill rounded-full p-0.5 shrink-0">
+        <button type="button" onclick="undoAction()" id="btn-undo" disabled title="Desfazer (Ctrl+Z)" aria-label="Desfazer"
+          class="w-7 h-7 rounded-full flex items-center justify-center text-ink hover:bg-black/[0.06] dark:hover:bg-white/10 disabled:opacity-30 transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+          </svg>
+        </button>
+        <button type="button" onclick="redoAction()" id="btn-redo" disabled title="Refazer (Ctrl+Y)" aria-label="Refazer"
+          class="w-7 h-7 rounded-full flex items-center justify-center text-ink hover:bg-black/[0.06] dark:hover:bg-white/10 disabled:opacity-30 transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/>
+          </svg>
+        </button>
+      </div>
+
+      <select id="sel-status-filter" onchange="setStatusFilter(this.value)" title="Filtrar por aprovação"
+        class="hidden lg:block glass-pill rounded-full px-3 py-1.5 text-xs font-bold text-ink focus:outline-none focus:border-gridCoral">
+        <option value="all">Todos os posts</option>
+        <option value="pending">Com pendências</option>
+        <option value="approved">100% Aprovados</option>
+        <option value="overdue">Com prazo atrasado</option>
+      </select>
+
+      <button type="button" onclick="toggleGridAspect()" id="btn-grid-aspect" title="Alternar proporção do Feed (4:5 ou 1:1)"
+        class="hidden md:inline-flex items-center gap-1.5 glass-pill hover:border-gridCoral/50 px-3 py-1.5 rounded-full text-[11px] font-bold text-ink transition">
+        <svg class="w-3.5 h-3.5 text-gridCoralDeep dark:text-gridPeach" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span id="lbl-grid-aspect">Feed 4:5</span>
+      </button>
+    </div>
+
+    <!-- Ações direita: Compartilhar Link, Novo Post, Backup, Importar & Tema -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <div id="topbar-board-actions" class="hidden items-center gap-1.5">
+        <button type="button" onclick="openShareModal()" title="Copiar link único deste projeto"
+          class="glass-pill hover:border-gridCoral/50 px-3 py-1.5 rounded-full text-xs font-bold text-ink inline-flex items-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5 text-gridCoralDeep dark:text-gridPeach" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+          <span class="hidden sm:inline">Compartilhar</span>
+        </button>
+
+        <button type="button" onclick="triggerUploadNewItem()"
+          class="btn-coral px-3.5 py-1.5 rounded-full text-xs font-display font-extrabold inline-flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span class="hidden sm:inline" id="lbl-top-add-btn">Novo Post</span><span class="sm:hidden">Novo</span>
+        </button>
+
+        <div class="hidden sm:flex items-center glass-pill rounded-full p-0.5">
+          <button type="button" onclick="saveProjectJson()" title="Exportar backup (.fgrid.json)" aria-label="Exportar backup"
+            class="px-2.5 py-1 rounded-full text-[11px] font-bold text-ink hover:bg-black/[0.05] dark:hover:bg-white/10 inline-flex items-center gap-1 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            <span class="hidden xl:inline">Backup</span>
+          </button>
+          <button type="button" onclick="document.getElementById('file-open-project').click()" title="Importar arquivo (.fgrid.json)" aria-label="Importar backup"
+            class="px-2.5 py-1 rounded-full text-[11px] font-bold text-gridCoralDeep dark:text-gridPeach hover:bg-black/[0.05] dark:hover:bg-white/10 inline-flex items-center gap-1 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span class="hidden xl:inline">Importar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Alternador Dark Mode -->
+      <button type="button" onclick="toggleGridTheme()" title="Alternar tema" aria-label="Alternar tema"
+        class="w-9 h-9 rounded-full glass-pill flex items-center justify-center text-ink shrink-0 transition">
+        <svg id="gr-icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg id="gr-icon-sun" class="w-4 h-4 hidden text-gridPeach" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Inputs ocultos -->
+  <input type="file" id="file-open-project" accept=".json,.fgrid.json,application/json" class="hidden" onchange="handleImportProject(event)" />
+  <input type="file" id="file-upload-posts" accept="image/*,video/mp4,video/webm,video/quicktime" multiple class="hidden" onchange="handleUploadPosts(event)" />
+  <input type="file" id="file-replace-media" accept="image/*,video/mp4,video/webm,video/quicktime" class="hidden" onchange="handleReplaceSelectedMedia(event)" />
+  <input type="file" id="file-add-carousel-slides" accept="image/*,video/mp4,video/webm,video/quicktime" multiple class="hidden" onchange="handleAddCarouselSlides(event)" />
+  <input type="file" id="file-profile-avatar" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
+  <input type="file" id="file-highlight-cover" accept="image/*" class="hidden" onchange="handleHighlightCoverUpload(event)" />
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: LOBBY DE PROJETOS (CRIAR PROJETO & LINK ÚNICO COMPARTILHÁVEL) -->
+  <!-- ===================================================================== -->
+  <div id="projects-lobby" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-6 sm:py-9">
+    <div class="max-w-4xl mx-auto space-y-6 pb-12">
+
+      <!-- Cabeçalho Bento do Lobby -->
+      <div class="bento-glass rounded-[32px] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 relative overflow-hidden">
+        <div class="pointer-events-none absolute -right-12 -top-14 w-56 h-56 rounded-full bg-gridCoral/15 blur-3xl"></div>
+
+        <div class="relative z-10 space-y-1.5">
+          <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-gridCoral/15 text-gridCoralDeep dark:text-gridPeach text-[10px] font-extrabold uppercase tracking-wider">
+            <span class="w-1.5 h-1.5 rounded-full bg-gridCoralDeep dark:bg-gridPeach"></span>
+            Colaboração por Link Único
+          </span>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
+            Projetos Grid Social
+          </h1>
+          <p class="text-xs sm:text-sm text-muted max-w-xl leading-relaxed">
+            Crie o planejamento visual de Feed, Reels e Stories por cliente e compartilhe o link exclusivo de aprovação.
+          </p>
+        </div>
+
+        <div id="lobby-cloud-pill" class="relative z-10 self-start sm:self-end px-3.5 py-1.5 rounded-full glass-pill text-[11px] font-bold text-muted shrink-0">
+          Conectando...
+        </div>
+      </div>
+
+      <!-- Grade Principal: Criar Novo Projeto + Abrir por Link/Código -->
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+
+        <!-- Card Criar Novo Projeto -->
+        <form onsubmit="handleCreateNewProject(event)" class="lg:col-span-3 bento-glass rounded-[30px] p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-display text-base font-extrabold text-ink">Criar Novo Projeto</h2>
+            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full glass-pill text-muted">Gera link único</span>
+          </div>
+
+          <div class="space-y-3">
+            <label class="block">
+              <span class="text-[11px] font-bold text-muted">Nome do Projeto *</span>
+              <input id="inp-new-proj-name" type="text" required maxlength="60" placeholder="Ex: Planejamento Janeiro — Aura Skincare"
+                class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2.5 text-sm font-bold text-ink focus:outline-none focus:border-gridCoral" />
+            </label>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="block">
+                <span class="text-[11px] font-bold text-muted">@Usuário do Perfil</span>
+                <input id="inp-new-proj-user" type="text" maxlength="32" placeholder="Ex: auraskincare.br"
+                  class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 text-xs font-semibold text-ink focus:outline-none focus:border-gridCoral" />
+              </label>
+              <label class="block">
+                <span class="text-[11px] font-bold text-muted">Modelo Inicial</span>
+                <select id="sel-new-proj-template" class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 text-xs font-bold text-ink focus:outline-none">
+                  <option value="demo">Com Posts &amp; Stories Demo</option>
+                  <option value="blank">Board em Branco</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="submit" id="btn-create-project" class="flex-1 btn-coral py-2.5 px-4 rounded-full text-xs sm:text-sm font-display font-extrabold">
+              Criar Projeto &amp; Gerar Link
+            </button>
+            <button type="button" onclick="document.getElementById('file-open-project').click()"
+              class="glass-pill hover:border-gridCoral/50 py-2.5 px-4 rounded-full text-xs font-bold text-ink inline-flex items-center gap-1.5 transition">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Importar .fgrid</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Card Abrir por Link ou Código -->
+        <div class="lg:col-span-2 bento-glass rounded-[30px] p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <div class="space-y-2.5">
+            <h2 class="font-display text-base font-extrabold text-ink">Abrir Projeto por Link</h2>
+            <p class="text-xs text-muted leading-relaxed">
+              Recebeu um link ou código de projeto de outra pessoa? Cole abaixo para abrir e editar juntos imediatamente.
+            </p>
+            <input id="inp-join-link" type="text" placeholder="Cole o link ou código (ex: aura-ab12cd)..."
+              onkeydown="if(event.key==='Enter'){event.preventDefault(); handleOpenByLinkOrCode();}"
+              class="w-full glass-pill rounded-2xl px-3.5 py-2.5 text-xs font-mono text-ink focus:outline-none focus:border-gridCoral" />
+          </div>
+          <button type="button" onclick="handleOpenByLinkOrCode()" class="w-full btn-dark py-2.5 rounded-full text-xs font-display font-extrabold">
+            Abrir Projeto Compartilhado
+          </button>
+        </div>
+      </div>
+
+      <!-- Lista de Projetos Criados -->
+      <div class="bento-glass rounded-[30px] p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2">
+            <h2 class="font-display text-sm sm:text-base font-extrabold text-ink">Projetos Disponíveis</h2>
+            <span id="lobby-projects-count" class="px-2.5 py-0.5 rounded-full bg-ink text-white text-[10px] font-mono font-bold">0</span>
+          </div>
+          <span class="text-[11px] text-muted">Cada projeto possui seu próprio link único de visualização e aprovação</span>
+        </div>
+
+        <div id="lobby-projects-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: WORKSPACE CENTRALIZADO (BOARD VISUAL ESTILO INSTAGRAM)        -->
+  <!-- ===================================================================== -->
+  <div id="board-workspace" class="hidden flex-1 min-h-0 overflow-hidden">
+
+    <main class="flex-1 min-w-0 min-h-0 overflow-y-auto overscroll-contain flex justify-center px-3 sm:px-6 py-5">
+      <div class="w-full max-w-[720px] pb-14 space-y-4">
+
+        <!-- BARRA RESUMO DE APROVAÇÃO DO PLANEJAMENTO -->
+        <div class="bento-glass rounded-[24px] px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <div class="text-xs font-display font-extrabold text-ink">Resumo do Board</div>
+            <div class="flex items-center gap-1.5 text-[11px] font-semibold">
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold" id="stat-approved">0 aprovados</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold" id="stat-pending">0 pendentes</span>
+              <span class="hidden px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300 font-bold" id="stat-overdue">0 atrasados</span>
+            </div>
+          </div>
+          <span class="text-[11px] text-muted">Clique no post para abrir · Arraste para reordenar</span>
+        </div>
+
+        <!-- MOLDURA DO PERFIL DO INSTAGRAM -->
+        <section class="bento-glass rounded-[32px] overflow-hidden">
+
+          <!-- Topo estilo App Instagram -->
+          <div class="px-5 py-3.5 border-b border-borderSubtle flex items-center justify-between">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span id="ig-topbar-username" class="font-display font-extrabold text-sm text-ink truncate">martinluz.ag</span>
+              <span id="ig-verified-badge" class="w-4 h-4 rounded-full bg-sky-500 text-white inline-flex items-center justify-center shrink-0" title="Verificado">
+                <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="openProfileModal()" class="glass-pill hover:border-gridCoral/50 px-3 py-1 rounded-full text-[11px] font-bold text-ink inline-flex items-center gap-1.5 transition">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+                <span>Editar Perfil</span>
+              </button>
+              <button type="button" onclick="triggerUploadNewItem()" class="w-7 h-7 rounded-full btn-coral flex items-center justify-center" title="Adicionar mídia" aria-label="Adicionar mídia">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- CABEÇALHO DO PERFIL (AVATAR + MÉTRICAS + BIO) -->
+          <div class="px-5 sm:px-7 pt-5 pb-4 space-y-4">
+            <div class="flex items-center gap-5 sm:gap-8">
+              <!-- Foto de Perfil com anel de Stories -->
+              <div class="relative shrink-0 group">
+                <button type="button" onclick="switchBoardTab('stories')" title="Ver Stories planejados" class="ig-story-ring rounded-full block">
+                  <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white p-0.5 overflow-hidden">
+                    <img id="ig-avatar-img" src="" alt="Avatar" class="w-full h-full object-cover rounded-full bg-canvasBg" />
+                  </div>
+                </button>
+                <button type="button" onclick="document.getElementById('file-profile-avatar').click()" title="Trocar foto de perfil" aria-label="Trocar foto de perfil"
+                  class="absolute -bottom-0.5 -right-0.5 w-7 h-7 rounded-full bg-[#141413] text-white border-2 border-white flex items-center justify-center shadow">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Métricas e Botões -->
+              <div class="flex-1 min-w-0 space-y-3">
+                <div class="grid grid-cols-3 gap-2 text-center">
+                  <div>
+                    <div id="ig-posts-count" class="font-display font-extrabold text-base text-ink leading-none">6</div>
+                    <div class="text-[11px] text-muted mt-1">publicações</div>
+                  </div>
+                  <div>
+                    <div id="ig-followers-count" class="font-display font-extrabold text-base text-ink leading-none">24,8 mil</div>
+                    <div class="text-[11px] text-muted mt-1">seguidores</div>
+                  </div>
+                  <div>
+                    <div id="ig-following-count" class="font-display font-extrabold text-base text-ink leading-none">312</div>
+                    <div class="text-[11px] text-muted mt-1">seguindo</div>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="openProfileModal()" class="flex-1 py-1.5 rounded-full glass-pill hover:border-gridCoral/50 text-xs font-bold text-ink transition">
+                    Personalizar Perfil
+                  </button>
+                  <button type="button" onclick="addNewHighlight()" class="px-3.5 py-1.5 rounded-full glass-pill hover:border-gridCoral/50 text-xs font-bold text-ink transition">
+                    + Destaque
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Nome, Categoria, Bio e Link -->
+            <div class="space-y-0.5 text-xs">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="ig-display-name" class="font-display font-extrabold text-ink text-sm">Martin Luz Studio</span>
+                <span id="ig-category-lbl" class="text-[11px] text-muted">Agência de Design</span>
+              </div>
+              <p id="ig-bio-text" class="text-ink whitespace-pre-line leading-relaxed"></p>
+              <div id="ig-link-text" class="text-gridCoralDeep dark:text-gridPeach font-semibold pt-0.5"></div>
+            </div>
+
+            <!-- DESTAQUES (HIGHLIGHTS) ARRASTÁVEIS E EDITÁVEIS -->
+            <div class="pt-1">
+              <div id="highlights-strip" class="flex items-start gap-4 overflow-x-auto no-scrollbar pb-2"></div>
+            </div>
+          </div>
+
+          <!-- ABAS DO INSTAGRAM: FEED GRID | REELS | STORIES -->
+          <div class="border-t border-borderSubtle grid grid-cols-3">
+            <button type="button" onclick="switchBoardTab('feed')" id="btab-feed"
+              class="py-3 text-xs font-display font-extrabold border-b-2 border-ink text-ink flex items-center justify-center gap-1.5 transition">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+              <span>FEED</span>
+            </button>
+            <button type="button" onclick="switchBoardTab('reels')" id="btab-reels"
+              class="py-3 text-xs font-display font-bold border-b-2 border-transparent text-muted hover:text-ink flex items-center justify-center gap-1.5 transition">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+              <span>REELS</span>
+            </button>
+            <button type="button" onclick="switchBoardTab('stories')" id="btab-stories"
+              class="py-3 text-xs font-display font-bold border-b-2 border-transparent text-muted hover:text-ink flex items-center justify-center gap-1.5 transition">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
+              <span>STORIES</span>
+              <span id="stories-tab-count" class="px-1.5 py-0.2 rounded-full glass-pill text-[10px] font-mono">0</span>
+            </button>
+          </div>
+
+          <!-- CONTEÚDO DA ABA FEED / REELS (GRID 3 COLUNAS ESTILO INSTAGRAM) -->
+          <div id="view-feed-grid">
+            <div id="ig-feed-grid" class="grid grid-cols-3 gap-[2px] bg-black/10 dark:bg-white/10 p-[2px]"></div>
+
+            <!-- Dropzone discreto abaixo do grid -->
+            <div
+              ondragover="event.preventDefault(); this.classList.add('border-gridCoral','bg-gridCoral/10')"
+              ondragleave="this.classList.remove('border-gridCoral','bg-gridCoral/10')"
+              ondrop="handleDropFilesToBoard(event, 'feed')"
+              onclick="triggerUploadNewItem('feed')"
+              class="m-4 p-5 rounded-2xl border-2 border-dashed border-gridCoral/30 hover:border-gridCoral cursor-pointer text-center transition">
+              <div class="text-xs font-display font-extrabold text-ink">+ Arraste PNGs, JPGs ou Vídeos aqui para adicionar ao Feed</div>
+              <div class="text-[11px] text-muted mt-0.5">Suba vários arquivos de uma vez e arraste os cards para testar a harmonia do grid.</div>
+            </div>
+          </div>
+
+          <!-- CONTEÚDO DA ABA STORIES (CARDS 9:16 ARRASTÁVEIS) -->
+          <div id="view-stories-board" class="hidden p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <div class="text-xs font-display font-extrabold text-ink">Sequência de Stories (9:16)</div>
+                <p class="text-[11px] text-muted">Arraste para ordenar os stories do dia. Clique para editar texto, tasks e data.</p>
+              </div>
+              <button type="button" onclick="triggerUploadNewItem('story')" class="btn-coral px-3.5 py-1.5 rounded-full text-xs font-display font-extrabold">
+                + Novo Story
+              </button>
+            </div>
+
+            <div id="ig-stories-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+
+            <div
+              ondragover="event.preventDefault(); this.classList.add('border-gridCoral','bg-gridCoral/10')"
+              ondragleave="this.classList.remove('border-gridCoral','bg-gridCoral/10')"
+              ondrop="handleDropFilesToBoard(event, 'story')"
+              onclick="triggerUploadNewItem('story')"
+              class="p-5 rounded-2xl border-2 border-dashed border-gridCoral/30 hover:border-gridCoral glass-pill cursor-pointer text-center transition">
+              <div class="text-xs font-bold text-ink">+ Arraste imagens ou vídeos 9:16 para a fila de Stories</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- POPUP ESTILO INSTAGRAM WEB (MÍDIA/CARROSSEL À ESQ + SPECS À DIR)      -->
+  <!-- ===================================================================== -->
+  <div id="detail-modal" onclick="if(event.target===this) closeDetailModal()" class="fixed inset-0 z-40 hidden items-center justify-center p-2 sm:p-5 bg-black/70 backdrop-blur-sm">
+    <div class="glass-modal rounded-[28px] sm:rounded-[32px] w-full max-w-[1080px] h-[94vh] sm:h-[88vh] flex flex-col lg:flex-row overflow-hidden shadow-2xl">
+
+      <!-- LADO ESQUERDO: VISUALIZADOR DO POST / CARROSSEL / STORY / DESTAQUE -->
+      <div class="w-full lg:w-[54%] h-[38vh] lg:h-full bg-[#111113] relative flex flex-col shrink-0 select-none overflow-hidden">
+
+        <!-- Topo flutuante na área da mídia -->
+        <div class="absolute top-3.5 left-3.5 right-3.5 z-20 flex items-center justify-between gap-2 pointer-events-none">
+          <div class="flex items-center gap-1.5 pointer-events-auto">
+            <span id="insp-media-type-pill" class="px-2.5 py-1 rounded-full bg-black/75 border border-white/15 text-white text-[10px] font-extrabold uppercase">IMAGEM</span>
+            <span id="carousel-counter-pill" class="hidden px-2.5 py-1 rounded-full bg-black/75 border border-white/15 text-gridLime text-[10px] font-mono font-extrabold">1 / 1</span>
+          </div>
+          <div id="media-stage-actions" class="flex items-center gap-1.5 pointer-events-auto">
+            <button type="button" onclick="document.getElementById('file-replace-media').click()"
+              class="px-3 py-1 rounded-full bg-black/75 hover:bg-black border border-white/20 text-white text-[10px] font-bold inline-flex items-center gap-1 transition">
+              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              <span>Trocar</span>
+            </button>
+            <button type="button" onclick="document.getElementById('file-add-carousel-slides').click()"
+              class="px-3 py-1 rounded-full btn-coral text-[10px] font-extrabold">
+              + Slide Carrossel
+            </button>
+          </div>
+        </div>
+
+        <!-- Palco central da mídia (Post / Story) -->
+        <div id="modal-media-stage" class="flex-1 min-h-0 relative flex items-center justify-center p-4 sm:p-6">
+          <img id="insp-media-img" src="" alt="Preview" class="hidden max-w-full max-h-full object-contain rounded-xl" />
+          <video id="insp-media-vid" controls playsinline loop class="hidden max-w-full max-h-full object-contain rounded-xl"></video>
+
+          <!-- Setas de navegação do Carrossel -->
+          <button type="button" id="btn-carousel-prev" onclick="stepCarouselSlide(-1)" title="Slide anterior" aria-label="Slide anterior"
+            class="hidden absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-[#141413] items-center justify-center shadow-lg transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button type="button" id="btn-carousel-next" onclick="stepCarouselSlide(1)" title="Próximo slide" aria-label="Próximo slide"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-[#141413] items-center justify-center shadow-lg transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+
+        <!-- Palco central para Destaque (Highlight) -->
+        <div id="modal-highlight-stage" class="hidden flex-1 min-h-0 flex-col items-center justify-center gap-4 p-6 text-center">
+          <div class="w-40 h-40 rounded-full border-4 border-white/25 overflow-hidden flex items-center justify-center shadow-2xl" id="hl-preview-circle">
+            <img id="hl-cover-img" src="" alt="" class="hidden w-full h-full object-cover" />
+            <span id="hl-cover-icon" class="font-display font-extrabold text-4xl text-white">ML</span>
+          </div>
+          <div id="hl-stage-name" class="font-display text-lg font-extrabold text-white">Destaque</div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="document.getElementById('file-highlight-cover').click()" class="btn-coral px-4 py-1.5 rounded-full text-xs font-extrabold">
+              Subir Capa
+            </button>
+            <button type="button" onclick="removeHighlightCover()" class="px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition">
+              Usar Sigla / Cor
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra inferior do Carrossel -->
+        <div id="carousel-strip-bar" class="hidden shrink-0 bg-black/60 border-t border-white/10 px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div id="carousel-thumbs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1"></div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="moveCurrentSlide(-1)" title="Mover slide para esquerda" aria-label="Mover slide para esquerda" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button type="button" onclick="moveCurrentSlide(1)" title="Mover slide para direita" aria-label="Mover slide para direita" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <button type="button" onclick="removeCurrentSlide()" title="Remover este slide" aria-label="Remover este slide" class="w-7 h-7 rounded-full bg-rose-500/80 hover:bg-rose-500 text-white flex items-center justify-center">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LADO DIREITO: ESPECIFICAÇÕES DO POST (ESTILO INSTAGRAM WEB) -->
+      <div class="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden">
+
+        <!-- Cabeçalho estilo Instagram -->
+        <div class="px-4 py-3 border-b border-borderSubtle flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img id="modal-ig-avatar" src="" alt="" class="w-8 h-8 rounded-full object-cover border border-borderSubtle shrink-0 bg-canvasBg" />
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span id="modal-ig-username" class="font-display text-xs font-extrabold text-ink truncate">martinluz.ag</span>
+                <span id="insp-kind-badge" class="px-2 py-0.5 rounded-full bg-gridCoral/15 text-gridCoralDeep dark:text-gridPeach text-[9px] font-extrabold uppercase shrink-0">Feed</span>
+              </div>
+              <div id="insp-title" class="text-[11px] text-muted truncate">Título do post</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="navigateModalItem(-1)" title="Item anterior no board" aria-label="Item anterior" class="w-7 h-7 rounded-full glass-pill hover:border-gridCoral flex items-center justify-center text-ink transition">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button type="button" onclick="navigateModalItem(1)" title="Próximo item no board" aria-label="Próximo item" class="w-7 h-7 rounded-full glass-pill hover:border-gridCoral flex items-center justify-center text-ink transition">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <button type="button" onclick="moveSelectedItemOrder(-1)" title="Mover posição para trás no grid" aria-label="Mover para trás" class="w-7 h-7 rounded-full glass-pill hover:border-gridCoral flex items-center justify-center text-ink text-[11px] font-bold transition">←</button>
+            <button type="button" onclick="moveSelectedItemOrder(1)" title="Mover posição para frente no grid" aria-label="Mover para frente" class="w-7 h-7 rounded-full glass-pill hover:border-gridCoral flex items-center justify-center text-ink text-[11px] font-bold transition">→</button>
+            <button type="button" onclick="duplicateSelectedItem()" title="Duplicar" aria-label="Duplicar" class="w-7 h-7 rounded-full glass-pill hover:border-gridCoral flex items-center justify-center text-ink transition">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+            <button type="button" onclick="deleteSelectedItem()" title="Excluir" aria-label="Excluir" class="w-7 h-7 rounded-full bg-rose-500/15 text-rose-600 hover:bg-rose-500/25 flex items-center justify-center transition">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            </button>
+            <button type="button" onclick="closeDetailModal()" title="Fechar (Esc)" aria-label="Fechar" class="w-7 h-7 rounded-full bg-ink text-white flex items-center justify-center ml-1">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Corpo Rolável das Especificações -->
+        <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-4">
+
+          <!-- EDITOR DE POST / STORY -->
+          <div id="insp-item-editor" class="space-y-4">
+
+            <!-- Título interno + Data de Publicação & Status -->
+            <div class="glass-pill rounded-2xl p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-display font-extrabold uppercase tracking-wider text-ink">Publicação &amp; Formato</span>
+                <span id="insp-approval-pill" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/15 text-amber-700 dark:text-amber-300">0/3 aprovadas</span>
+              </div>
+
+              <input id="insp-item-title" type="text" placeholder="Nome interno do post (ex: Lançamento Coleção)"
+                oninput="updateSelectedItemField('title', this.value, 'insp-title-edit')"
+                class="w-full bg-white border border-borderSubtle rounded-xl px-3 py-1.5 text-xs font-bold text-ink focus:outline-none focus:border-gridCoral" />
+
+              <div class="grid grid-cols-2 gap-2">
+                <label class="text-[10px] font-bold text-muted">Data de Publicação
+                  <input id="insp-pub-date" type="date" onchange="updateSelectedItemField('publishDate', this.value)"
+                    class="mt-1 w-full bg-white border border-borderSubtle rounded-xl px-2.5 py-1.5 text-xs font-mono font-bold text-ink focus:outline-none focus:border-gridCoral" />
+                </label>
+                <label class="text-[10px] font-bold text-muted">Horário
+                  <input id="insp-pub-time" type="time" onchange="updateSelectedItemField('publishTime', this.value)"
+                    class="mt-1 w-full bg-white border border-borderSubtle rounded-xl px-2.5 py-1.5 text-xs font-mono font-bold text-ink focus:outline-none focus:border-gridCoral" />
+                </label>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <label class="text-[10px] font-bold text-muted">Formato
+                  <select id="insp-item-format" onchange="updateSelectedItemField('format', this.value)"
+                    class="mt-1 w-full bg-white border border-borderSubtle rounded-xl px-2.5 py-1.5 text-xs font-bold text-ink focus:outline-none">
+                    <option value="post">Post Único (Feed)</option>
+                    <option value="carousel">Carrossel (Slides)</option>
+                    <option value="reels">Reels / Vídeo</option>
+                    <option value="story">Story (9:16)</option>
+                  </select>
+                </label>
+                <label class="text-[10px] font-bold text-muted">Status Geral
+                  <select id="insp-item-status" onchange="updateSelectedItemField('status', this.value)"
+                    class="mt-1 w-full bg-white border border-borderSubtle rounded-xl px-2.5 py-1.5 text-xs font-bold text-ink focus:outline-none">
+                    <option value="auto">Automático (tasks)</option>
+                    <option value="draft">Rascunho</option>
+                    <option value="review">Em Aprovação</option>
+                    <option value="approved">Aprovado</option>
+                    <option value="scheduled">Agendado</option>
+                    <option value="published">Publicado</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <!-- BRIEFING DO POST -->
+            <div class="glass-pill rounded-2xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-display font-extrabold uppercase tracking-wider text-gridCoralDeep dark:text-gridPeach">Briefing do Post</span>
+                <span class="text-[10px] text-muted">Objetivo &amp; referências</span>
+              </div>
+              <textarea id="insp-briefing" rows="3" placeholder="Descreva o objetivo do post, público, referências visuais, CTA ou orientações para criação..."
+                oninput="updateSelectedItemField('briefing', this.value, 'briefing-edit')"
+                class="w-full min-h-[76px] resize-y bg-white border border-borderSubtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-gridCoral leading-relaxed"></textarea>
+            </div>
+
+            <!-- EDITOR DE LEGENDA / NOTAS DO STORY -->
+            <div class="glass-pill rounded-2xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span id="insp-caption-label" class="text-[11px] font-display font-extrabold uppercase tracking-wider text-ink">Legenda do Post</span>
+                <div class="flex items-center gap-2">
+                  <span id="insp-caption-chars" class="text-[10px] font-mono text-muted">0 / 2200</span>
+                  <button type="button" onclick="copySelectedCaption()" class="px-2.5 py-0.5 rounded-full bg-white border border-borderSubtle hover:border-gridCoral text-[10px] font-bold text-ink transition">Copiar</button>
+                </div>
+              </div>
+              <textarea id="insp-caption" rows="4" placeholder="Escreva a legenda, chamada para ação e hashtags aqui..."
+                oninput="updateSelectedItemField('caption', this.value, 'caption-edit')"
+                class="w-full min-h-[96px] resize-y bg-white border border-borderSubtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-gridCoral leading-relaxed"></textarea>
+            </div>
+
+            <!-- CHECKLIST DE TASKS DE APROVAÇÃO -->
+            <div class="glass-pill rounded-2xl p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-display font-extrabold uppercase tracking-wider text-ink">Tasks de Aprovação</span>
+                <button type="button" onclick="approveAllTasksOnSelected()" class="text-[10px] font-extrabold text-gridCoralDeep dark:text-gridPeach hover:underline">Aprovar todas</button>
+              </div>
+
+              <div class="w-full h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                <div id="insp-tasks-progress" class="h-full bg-emerald-500 transition-all duration-150" style="width:0%"></div>
+              </div>
+
+              <div id="insp-tasks-list" class="space-y-2"></div>
+
+              <!-- Adicionar nova task com responsável -->
+              <div class="bg-white border border-borderSubtle rounded-xl p-2">
+                <div class="flex items-center gap-1.5">
+                  <input id="inp-new-task-title" type="text" placeholder="Nova task (ex: Revisão cliente)..."
+                    onkeydown="if(event.key==='Enter'){event.preventDefault(); addTaskToSelected();}"
+                    class="flex-1 bg-canvasBg border border-borderSubtle rounded-lg px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-gridCoral" />
+                  <input id="inp-new-task-assignee" type="text" placeholder="Responsável"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault(); addTaskToSelected();}"
+                    class="w-28 bg-canvasBg border border-borderSubtle rounded-lg px-2 py-1.5 text-xs text-ink focus:outline-none focus:border-gridCoral" />
+                  <button type="button" onclick="addTaskToSelected()" class="px-3 py-1.5 rounded-lg btn-coral text-xs font-extrabold shrink-0">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- EDITOR DE DESTAQUE (HIGHLIGHT) -->
+          <div id="insp-highlight-editor" class="hidden space-y-4">
+            <div class="glass-pill rounded-2xl p-3.5 space-y-3">
+              <label class="block text-[10px] font-bold text-muted">Nome do Destaque
+                <input id="hl-name-inp" type="text" maxlength="20" oninput="updateSelectedHighlight('name', this.value, 'hl-name')"
+                  class="mt-1 w-full bg-white border border-borderSubtle rounded-xl px-3 py-1.5 text-xs font-bold text-ink focus:outline-none" />
+              </label>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="text-[10px] font-bold text-muted">Sigla / Símbolo
+                  <input id="hl-icon-inp" type="text" maxlength="4" oninput="updateSelectedHighlight('icon', this.value)"
+                    class="mt-1 w-full bg-white border border-borderSubtle rounded-xl px-2.5 py-1.5 text-xs text-center font-bold text-ink focus:outline-none" />
+                </label>
+                <label class="text-[10px] font-bold text-muted">Cor de Fundo
+                  <input id="hl-bg-inp" type="color" oninput="updateSelectedHighlight('bgColor', this.value)"
+                    class="mt-1 w-full h-8 bg-white border border-borderSubtle rounded-xl p-0.5 cursor-pointer" />
+                </label>
+              </div>
+            </div>
+
+            <div class="glass-pill rounded-2xl p-3.5 space-y-2">
+              <div class="text-[11px] font-display font-extrabold uppercase tracking-wider text-gridCoralDeep dark:text-gridPeach">Briefing / Roteiro do Destaque</div>
+              <textarea id="hl-notes-inp" rows="4" placeholder="Anote quais stories entram neste destaque, links e observações..."
+                oninput="updateSelectedHighlight('notes', this.value, 'hl-notes')"
+                class="w-full bg-white border border-borderSubtle rounded-xl px-3 py-2 text-xs text-ink leading-relaxed focus:outline-none"></textarea>
+            </div>
+
+            <div class="glass-pill rounded-2xl p-3.5 space-y-2.5">
+              <div class="text-[11px] font-display font-extrabold uppercase tracking-wider text-ink">Aprovação do Destaque</div>
+              <div id="hl-tasks-list" class="space-y-2"></div>
+              <div class="flex items-center gap-1.5">
+                <input id="inp-new-hl-task" type="text" placeholder="Nova task..."
+                  onkeydown="if(event.key==='Enter'){event.preventDefault(); addTaskToSelected();}"
+                  class="flex-1 bg-white border border-borderSubtle rounded-xl px-2.5 py-1.5 text-xs text-ink focus:outline-none" />
+                <input id="inp-new-hl-assignee" type="text" placeholder="Responsável"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault(); addTaskToSelected();}"
+                  class="w-28 bg-white border border-borderSubtle rounded-xl px-2 py-1.5 text-xs text-ink focus:outline-none" />
+                <button type="button" onclick="addTaskToSelected()" class="px-3 py-1.5 rounded-xl btn-coral text-xs font-extrabold">+</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL DE PERSONALIZAÇÃO DO PERFIL                                     -->
+  <!-- ===================================================================== -->
+  <div id="profile-modal" onclick="if(event.target===this) closeProfileModal()" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-sm">
+    <div class="glass-modal rounded-[30px] max-w-md w-full p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-base font-extrabold text-ink">Personalizar Perfil do Instagram</h3>
+        <button type="button" onclick="closeProfileModal()" aria-label="Fechar" class="w-8 h-8 rounded-full glass-pill text-ink flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3.5 glass-pill rounded-2xl p-3.5">
+        <img id="modal-avatar-preview" src="" alt="Avatar" class="w-14 h-14 rounded-full object-cover border border-borderSubtle bg-white shrink-0" />
+        <div class="space-y-1">
+          <div class="text-xs font-bold text-ink">Foto de Perfil</div>
+          <button type="button" onclick="document.getElementById('file-profile-avatar').click()" class="btn-dark px-3.5 py-1.5 rounded-full text-[11px] font-bold">
+            Subir Nova Foto
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="font-semibold text-muted">@Usuário
+            <input id="pf-username" type="text" class="mt-1 w-full glass-pill rounded-xl px-3 py-2 font-bold text-ink focus:outline-none" />
+          </label>
+          <label class="font-semibold text-muted">Nome do Perfil
+            <input id="pf-name" type="text" class="mt-1 w-full glass-pill rounded-xl px-3 py-2 font-bold text-ink focus:outline-none" />
+          </label>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="font-semibold text-muted">Categoria
+            <input id="pf-category" type="text" class="mt-1 w-full glass-pill rounded-xl px-3 py-2 text-ink focus:outline-none" />
+          </label>
+          <label class="font-semibold text-muted">Link na Bio
+            <input id="pf-link" type="text" class="mt-1 w-full glass-pill rounded-xl px-3 py-2 text-gridCoralDeep dark:text-gridPeach font-semibold focus:outline-none" />
+          </label>
+        </div>
+        <label class="block font-semibold text-muted">Bio
+          <textarea id="pf-bio" rows="3" class="mt-1 w-full glass-pill rounded-xl px-3 py-2 text-ink leading-relaxed focus:outline-none resize-none"></textarea>
+        </label>
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="font-semibold text-muted">Seguidores
+            <input id="pf-followers" type="text" class="mt-1 w-full glass-pill rounded-xl px-3 py-2 font-mono font-bold text-ink focus:outline-none" />
+          </label>
+          <label class="font-semibold text-muted">Seguindo
+            <input id="pf-following" type="text" class="mt-1 w-full glass-pill rounded-xl px-3 py-2 font-mono font-bold text-ink focus:outline-none" />
+          </label>
+        </div>
+        <label class="flex items-center gap-2 pt-1 cursor-pointer">
+          <input id="pf-verified" type="checkbox" class="w-4 h-4 accent-[#E11D48]" />
+          <span class="font-bold text-ink">Exibir selo verificado</span>
+        </label>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-borderSubtle">
+        <button type="button" onclick="closeProfileModal()" class="glass-pill px-4 py-2 rounded-full text-xs font-semibold text-muted">Cancelar</button>
+        <button type="button" onclick="saveProfileModal()" class="btn-coral px-5 py-2 rounded-full text-xs font-display font-extrabold">Salvar Perfil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL DE COMPARTILHAMENTO (LINK ÚNICO DO PROJETO)                     -->
+  <!-- ===================================================================== -->
+  <div id="share-modal" onclick="if(event.target===this) closeShareModal()" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-sm">
+    <div class="glass-modal rounded-[30px] max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-2xl btn-coral flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          </span>
+          <div>
+            <h3 class="font-display text-base font-extrabold text-ink">Compartilhar Projeto</h3>
+            <p class="text-[11px] text-muted">Qualquer pessoa com este link pode visualizar e aprovar este board</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeShareModal()" aria-label="Fechar" class="w-8 h-8 rounded-full glass-pill text-ink flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Renomear Projeto -->
+      <div class="glass-pill rounded-2xl p-3.5 space-y-1.5">
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-muted">Nome deste Projeto</label>
+        <div class="flex items-center gap-2">
+          <input id="share-project-name" type="text" maxlength="60"
+            class="flex-1 bg-white border border-borderSubtle rounded-full px-3.5 py-1.5 text-xs font-display font-extrabold text-ink focus:outline-none focus:border-gridCoral" />
+          <button type="button" onclick="renameCurrentProject()" class="btn-dark px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0">Salvar Nome</button>
+        </div>
+      </div>
+
+      <!-- Link Único -->
+      <div class="glass-pill rounded-2xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-gridCoralDeep dark:text-gridPeach">Link Único do Projeto</span>
+          <span id="share-project-code-badge" class="text-[10px] font-mono font-bold text-muted">Código: —</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="share-project-url" type="text" readonly
+            onclick="this.select()"
+            class="flex-1 bg-white border border-borderSubtle rounded-full px-3.5 py-2 text-xs font-mono text-ink focus:outline-none" />
+          <button type="button" onclick="copyCurrentProjectLink()" class="btn-coral px-4 py-2 rounded-full text-xs font-display font-extrabold shrink-0">
+            Copiar Link
+          </button>
+        </div>
+        <p class="text-[10px] text-muted leading-relaxed">
+          Envie este link para sua equipe ou cliente. Todas as edições feitas no grid, legendas, briefings e aprovações são salvas neste projeto.
+        </p>
+      </div>
+
+      <div class="flex items-center justify-between pt-1">
+        <button type="button" onclick="copyCurrentProjectCode()" class="glass-pill hover:border-gridCoral/50 px-3.5 py-1.5 rounded-full text-xs font-bold text-ink transition">
+          Copiar só o Código
+        </button>
+        <button type="button" onclick="closeShareModal()" class="btn-dark px-5 py-1.5 rounded-full text-xs font-bold">
+          Concluir
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- MÓDULO DE SINCRONIZAÇÃO EM TEMPO REAL NA NUVEM (LINK ÚNICO)           -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'flowgrid-default';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let cloudEnabled = false;
+
+    const COL_NAME = 'flowgrid_projects';
+
+    async function initCloud() {
+      if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+        cloudEnabled = false;
+        return { enabled: false, userId: null };
+      }
+      try {
+        const firebaseConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        cloudEnabled = true;
+        return { enabled: true, userId: currentUser?.uid || null };
+      } catch (err) {
+        console.error('Erro ao inicializar sincronização:', err);
+        cloudEnabled = false;
+        return { enabled: false, userId: null };
+      }
+    }
+
+    function projectsCollectionRef() {
+      return collection(db, 'artifacts', appId, 'public', 'data', COL_NAME);
+    }
+
+    function projectDocRef(projectId) {
+      return doc(db, 'artifacts', appId, 'public', 'data', COL_NAME, projectId);
+    }
+
+    window.FlowGridCloud = {
+      init: initCloud,
+      isEnabled: () => cloudEnabled && !!currentUser,
+      getUserId: () => currentUser?.uid || null,
+
+      subscribeProjectsList(onData, onError) {
+        if (!cloudEnabled || !currentUser) return () => {};
+        return onSnapshot(
+          projectsCollectionRef(),
+          (snap) => {
+            const list = [];
+            snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+            list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+            onData(list);
+          },
+          (err) => {
+            console.error('Erro ao listar projetos:', err);
+            if (onError) onError(err);
+          }
+        );
+      },
+
+      subscribeProject(projectId, onData, onError) {
+        if (!cloudEnabled || !currentUser || !projectId) return () => {};
+        return onSnapshot(
+          projectDocRef(projectId),
+          (snap) => {
+            if (snap.exists()) onData({ id: snap.id, ...snap.data() });
+            else onData(null);
+          },
+          (err) => {
+            console.error('Erro ao sincronizar projeto:', err);
+            if (onError) onError(err);
+          }
+        );
+      },
+
+      async getProjectOnce(projectId) {
+        if (!cloudEnabled || !currentUser || !projectId) return null;
+        const snap = await getDoc(projectDocRef(projectId));
+        return snap.exists() ? { id: snap.id, ...snap.data() } : null;
+      },
+
+      async saveProject(projectId, payload) {
+        if (!cloudEnabled || !currentUser || !projectId) return false;
+        await setDoc(projectDocRef(projectId), payload);
+        return true;
+      },
+
+      async deleteProject(projectId) {
+        if (!cloudEnabled || !currentUser || !projectId) return false;
+        await deleteDoc(projectDocRef(projectId));
+        return true;
+      },
+    };
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- SCRIPT PRINCIPAL                                                      -->
+  <!-- ===================================================================== -->
+  <script>
+    const THEME_KEY = 'martinluz_theme_v1';
+    const LOCAL_PROJECTS_KEY = 'flowhub_flowgrid_projects_v1';
+
+    function applyGridTheme(isDark) {
+      document.documentElement.classList.toggle('dark', !!isDark);
+      document.getElementById('gr-icon-moon')?.classList.toggle('hidden', !!isDark);
+      document.getElementById('gr-icon-sun')?.classList.toggle('hidden', !isDark);
+    }
+
+    function toggleGridTheme() {
+      const next = !document.documentElement.classList.contains('dark');
+      try { localStorage.setItem(THEME_KEY, next ? 'dark' : 'light'); } catch (_) {}
+      applyGridTheme(next);
+    }
+
+    // =========================================================================
+    // 1. UTILITÁRIOS & GERADOR DE IMAGENS DEMO LOCAIS (ZERO CORS)
+    // =========================================================================
+    function makeDemoImage(w, h, bg1, bg2, accent, tag, headline) {
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, bg1); g.addColorStop(1, bg2);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+
+      const rg = ctx.createRadialGradient(w * 0.78, h * 0.24, 10, w * 0.78, h * 0.24, Math.max(w, h) * 0.45);
+      rg.addColorStop(0, accent + '66'); rg.addColorStop(1, accent + '00');
+      ctx.fillStyle = rg; ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = accent;
+      ctx.beginPath(); ctx.roundRect(w * 0.08, h * 0.1, Math.min(w * 0.52, 230), 40, 20); ctx.fill();
+      ctx.fillStyle = '#141413';
+      ctx.font = '800 18px "Plus Jakarta Sans", sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(tag, w * 0.08 + 18, h * 0.1 + 21);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `800 ${Math.round(w * 0.092)}px "Plus Jakarta Sans", sans-serif`;
+      const lines = headline.split('\n');
+      lines.forEach((ln, i) => {
+        ctx.fillText(ln, w * 0.08, h * 0.56 + i * Math.round(w * 0.11));
+      });
+
+      return c.toDataURL('image/jpeg', 0.8);
+    }
+
+    function makeDemoAvatar() {
+      const c = document.createElement('canvas');
+      c.width = 240; c.height = 240;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 240, 240);
+      g.addColorStop(0, '#FFE4D6');
+      g.addColorStop(0.55, '#FDBA74');
+      g.addColorStop(1, '#FB7185');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 240, 240);
+
+      ctx.fillStyle = '#141413';
+      ctx.beginPath();
+      ctx.roundRect(54, 54, 132, 132, 34);
+      ctx.fill();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 50px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('ML', 120, 124);
+      return c.toDataURL('image/jpeg', 0.85);
+    }
+
+    function addDaysIso(offsetDays) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function createDefaultTasks(baseOffsetDays = 2) {
+      return [
+        { id: 't-' + Math.random().toString(36).slice(2, 8), title: 'Arte aprovada',    done: false, assignee: 'Design',  deadline: addDaysIso(baseOffsetDays - 1) },
+        { id: 't-' + Math.random().toString(36).slice(2, 8), title: 'Texto aprovado',   done: false, assignee: 'Redação', deadline: addDaysIso(baseOffsetDays - 1) },
+        { id: 't-' + Math.random().toString(36).slice(2, 8), title: 'Legenda aprovada', done: false, assignee: 'Social',  deadline: addDaysIso(baseOffsetDays) },
+      ];
+    }
+
+    function getItemSlides(item) {
+      if (!item) return [];
+      if (Array.isArray(item.slides) && item.slides.length > 0) return item.slides;
+      if (item.mediaUrl) {
+        item.slides = [{ mediaType: item.mediaType || 'image', mediaUrl: item.mediaUrl }];
+        return item.slides;
+      }
+      return [];
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function isDateOverdue(dateStr) {
+      if (!dateStr) return false;
+      const today = new Date().toISOString().slice(0, 10);
+      return dateStr < today;
+    }
+
+    function formatShortDate(dateStr) {
+      if (!dateStr) return 'Sem data';
+      const parts = String(dateStr).split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}/${parts[1]}`;
+    }
+
+    function showToast(msg, isErr = false) {
+      const box = document.getElementById('toast-container');
+      if (!box) return;
+      const el = document.createElement('div');
+      el.className = 'bg-[#141413] text-white border border-gridCoral/30 px-4 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2 shadow-xl transition-opacity duration-200';
+      el.innerHTML = `<span class="w-2 h-2 rounded-full ${isErr ? 'bg-rose-500' : 'bg-gridCoral'}"></span><span>${escapeHtml(msg)}</span>`;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 2500);
+    }
+
+    function copyTextSafe(text, okMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(okMsg || 'Copiado!');
+      } catch (_) {
+        showToast('Não foi possível copiar automaticamente.', true);
+      }
+    }
+
+    // =========================================================================
+    // 2. ESTADO DO BOARD, PROJETO ATIVO & HISTÓRICO UNDO / REDO
+    // =========================================================================
+    const CLIENT_SESSION_ID = 'sess-' + Math.random().toString(36).slice(2, 10);
+
+    const projectSession = {
+      mode: 'lobby',
+      id: null,
+      name: '',
+      cloudReady: false,
+      unsubProject: null,
+      unsubList: null,
+      saveTimer: null,
+      localProjectsCache: [],
+      lastRemoteUpdatedAt: 0,
+    };
+
+    const board = {
+      profile: {
+        username: 'martinluz.ag',
+        displayName: 'Martin Luz Studio',
+        category: 'Agência de Design & Performance',
+        bio: 'Identidade visual, social media e motion.\nPlanejamento visual feito no Grid Social.',
+        link: 'martinluz.com.br',
+        followers: '24,8 mil',
+        following: '312',
+        verified: true,
+        avatarUrl: '',
+      },
+      highlights: [],
+      posts: [],
+      stories: [],
+    };
+
+    const ui = {
+      activeTab: 'feed',
+      gridAspect: '4:5',
+      statusFilter: 'all',
+      selectedKind: 'post',
+      selectedId: null,
+      modalOpen: false,
+      activeSlideIndex: 0,
+      uploadTarget: 'feed',
+      dragItem: null,
+    };
+
+    const historyStack = { past: [], future: [], lastKey: null, lastTs: 0 };
+
+    function persistLocalProjectsCache() {
+      try {
+        localStorage.setItem(LOCAL_PROJECTS_KEY, JSON.stringify(projectSession.localProjectsCache.slice(0, 12)));
+      } catch (_) {}
+    }
+
+    function snapshotBoard() {
+      return JSON.stringify({
+        profile: board.profile,
+        highlights: board.highlights,
+        posts: board.posts,
+        stories: board.stories,
+        selectedKind: ui.selectedKind,
+        selectedId: ui.selectedId,
+      });
+    }
+
+    function recordHistory(label = 'Alteração', coalesceKey = null) {
+      const now = Date.now();
+      if (coalesceKey && historyStack.lastKey === coalesceKey && (now - historyStack.lastTs) < 850) {
+        historyStack.lastTs = now;
+        return;
+      }
+      historyStack.lastKey = coalesceKey;
+      historyStack.lastTs = now;
+      historyStack.past.push({ label, snap: snapshotBoard() });
+      if (historyStack.past.length > 50) historyStack.past.shift();
+      historyStack.future = [];
+      updateUndoRedoButtons();
+      scheduleCloudSave();
+    }
+
+    function applySnapshot(snapStr) {
+      const data = JSON.parse(snapStr);
+      board.profile = data.profile;
+      board.highlights = data.highlights || [];
+      board.posts = data.posts || [];
+      board.stories = data.stories || [];
+      ui.selectedKind = data.selectedKind || 'post';
+      ui.selectedId = data.selectedId || null;
+      syncAllUI();
+      scheduleCloudSave();
+    }
+
+    function undoAction() {
+      if (!historyStack.past.length) return;
+      const entry = historyStack.past.pop();
+      historyStack.lastKey = null;
+      historyStack.future.push({ label: entry.label, snap: snapshotBoard() });
+      applySnapshot(entry.snap);
+      updateUndoRedoButtons();
+      showToast(`Desfeito: ${entry.label}`);
+    }
+
+    function redoAction() {
+      if (!historyStack.future.length) return;
+      const entry = historyStack.future.pop();
+      historyStack.lastKey = null;
+      historyStack.past.push({ label: entry.label, snap: snapshotBoard() });
+      applySnapshot(entry.snap);
+      updateUndoRedoButtons();
+      showToast(`Refeito: ${entry.label}`);
+    }
+
+    function updateUndoRedoButtons() {
+      const u = document.getElementById('btn-undo');
+      const r = document.getElementById('btn-redo');
+      if (u) {
+        u.disabled = historyStack.past.length === 0;
+        const top = historyStack.past[historyStack.past.length - 1];
+        u.title = top ? `Desfazer: ${top.label} (Ctrl+Z)` : 'Desfazer (Ctrl+Z)';
+      }
+      if (r) {
+        r.disabled = historyStack.future.length === 0;
+        const top = historyStack.future[historyStack.future.length - 1];
+        r.title = top ? `Refazer: ${top.label} (Ctrl+Y)` : 'Refazer (Ctrl+Y)';
+      }
+    }
+
+    // =========================================================================
+    // 2B. SISTEMA DE PROJETOS, LINK ÚNICO & SINCRONIZAÇÃO EM TEMPO REAL
+    // =========================================================================
+    function generateUniqueProjectId(name) {
+      const slug = String(name || 'projeto')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 22) || 'projeto';
+      const rand = Math.random().toString(36).slice(2, 8);
+      return `${slug}-${rand}`;
+    }
+
+    function buildProjectShareUrl(projectId) {
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.set('projeto', projectId);
+        return u.toString();
+      } catch (_) {
+        const base = window.location.href.split('?')[0];
+        return `${base}?projeto=${encodeURIComponent(projectId)}`;
+      }
+    }
+
+    function updateBrowserProjectParam(projectId) {
+      try {
+        const u = new URL(window.location.href);
+        if (projectId) u.searchParams.set('projeto', projectId);
+        else u.searchParams.delete('projeto');
+        window.history.replaceState({}, '', u.toString());
+      } catch (_) {}
+    }
+
+    function extractProjectIdFromInput(raw) {
+      const val = String(raw || '').trim();
+      if (!val) return '';
+      try {
+        if (/^https?:\/\//i.test(val) || val.includes('?')) {
+          const u = new URL(val, window.location.href);
+          const p = u.searchParams.get('projeto') || u.searchParams.get('project') || u.searchParams.get('id');
+          if (p) return p.trim();
+        }
+      } catch (_) {}
+      return val.replace(/^.*[?&](?:projeto|project|id)=/i, '').split('&')[0].trim();
+    }
+
+    function setSyncStatus(stateKind) {
+      const pill = document.getElementById('topbar-sync-badge');
+      if (!pill) return;
+      if (!projectSession.id) {
+        pill.classList.add('hidden');
+        return;
+      }
+      pill.classList.remove('hidden');
+      if (!projectSession.cloudReady) {
+        pill.textContent = 'Salvo local';
+        pill.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full glass-pill text-muted shrink-0';
+        return;
+      }
+      if (stateKind === 'saving') {
+        pill.textContent = 'Salvando...';
+        pill.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 shrink-0';
+      } else if (stateKind === 'error') {
+        pill.textContent = 'Limite/Erro';
+        pill.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300 shrink-0';
+      } else {
+        pill.textContent = 'Ao vivo';
+        pill.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0';
+      }
+    }
+
+    function setWorkspaceMode(mode) {
+      projectSession.mode = mode;
+      const isBoard = mode === 'board';
+      document.getElementById('projects-lobby').classList.toggle('hidden', isBoard);
+      const ws = document.getElementById('board-workspace');
+      ws.classList.toggle('hidden', !isBoard);
+      ws.classList.toggle('flex', isBoard);
+
+      const backBtn = document.getElementById('btn-back-lobby');
+      backBtn.classList.toggle('hidden', !isBoard);
+      backBtn.classList.toggle('inline-flex', isBoard);
+
+      const topCtrl = document.getElementById('topbar-board-controls');
+      topCtrl.classList.toggle('hidden', !isBoard);
+      topCtrl.classList.toggle('flex', isBoard);
+
+      const topAct = document.getElementById('topbar-board-actions');
+      topAct.classList.toggle('hidden', !isBoard);
+      topAct.classList.toggle('flex', isBoard);
+
+      const projPill = document.getElementById('topbar-project-pill');
+      projPill.classList.toggle('hidden', !isBoard);
+      if (isBoard) projPill.textContent = projectSession.name || 'Projeto';
+
+      setSyncStatus('synced');
+    }
+
+    function buildProjectPayload() {
+      return {
+        id: projectSession.id,
+        name: projectSession.name || 'Projeto sem nome',
+        gridAspect: ui.gridAspect,
+        profile: board.profile,
+        highlights: board.highlights,
+        posts: board.posts,
+        stories: board.stories,
+        postsCount: board.posts.length,
+        storiesCount: board.stories.length,
+        updatedAt: Date.now(),
+        lastSessionId: CLIENT_SESSION_ID,
+      };
+    }
+
+    function scheduleCloudSave(immediate = false) {
+      if (projectSession.mode !== 'board' || !projectSession.id) return;
+      if (projectSession.saveTimer) clearTimeout(projectSession.saveTimer);
+
+      const doSave = async () => {
+        projectSession.saveTimer = null;
+        const payload = buildProjectPayload();
+
+        const idx = projectSession.localProjectsCache.findIndex(p => p.id === payload.id);
+        if (idx >= 0) projectSession.localProjectsCache[idx] = payload;
+        else projectSession.localProjectsCache.unshift(payload);
+        persistLocalProjectsCache();
+
+        if (!projectSession.cloudReady || !window.FlowGridCloud?.isEnabled()) {
+          setSyncStatus('local');
+          return;
+        }
+
+        const byteSize = new Blob([JSON.stringify(payload)]).size;
+        if (byteSize > 940 * 1024) {
+          setSyncStatus('error');
+          showToast('Projeto muito pesado para sincronizar na nuvem (>940 KB). Exporte em .fgrid.json.', true);
+          return;
+        }
+
+        setSyncStatus('saving');
+        try {
+          await window.FlowGridCloud.saveProject(projectSession.id, payload);
+          setSyncStatus('synced');
+        } catch (err) {
+          console.error(err);
+          setSyncStatus('error');
+          showToast('Não foi possível sincronizar esta alteração.', true);
+        }
+      };
+
+      if (immediate) doSave();
+      else {
+        setSyncStatus('saving');
+        projectSession.saveTimer = setTimeout(doSave, 450);
+      }
+    }
+
+    function applyRemoteProjectData(data) {
+      if (!data) return;
+      if (data.lastSessionId === CLIENT_SESSION_ID && projectSession.lastRemoteUpdatedAt >= (data.updatedAt || 0)) {
+        return;
+      }
+      projectSession.lastRemoteUpdatedAt = data.updatedAt || Date.now();
+      projectSession.name = data.name || projectSession.name;
+      if (data.profile) board.profile = data.profile;
+      board.highlights = Array.isArray(data.highlights) ? data.highlights : [];
+      board.posts = Array.isArray(data.posts) ? data.posts : [];
+      board.stories = Array.isArray(data.stories) ? data.stories : [];
+      if (data.gridAspect) {
+        ui.gridAspect = data.gridAspect;
+        const lbl = document.getElementById('lbl-grid-aspect');
+        if (lbl) lbl.textContent = `Feed ${ui.gridAspect}`;
+      }
+      const pill = document.getElementById('topbar-project-pill');
+      if (pill) pill.textContent = projectSession.name;
+
+      const activeTag = (document.activeElement?.tagName || '').toLowerCase();
+      if (activeTag === 'input' || activeTag === 'textarea') {
+        renderProfileHeader();
+        renderHighlights();
+        renderFeedGrid();
+        renderStoriesGrid();
+        renderSummaryStats();
+      } else {
+        syncAllUI();
+      }
+    }
+
+    function initBlankBoard(username, displayName) {
+      board.profile = {
+        username: (username || 'minhamarca').replace(/^@/, ''),
+        displayName: displayName || 'Minha Marca',
+        category: 'Planejamento Social',
+        bio: 'Novo planejamento visual criado no Grid Social.',
+        link: '',
+        followers: '0',
+        following: '0',
+        verified: false,
+        avatarUrl: makeDemoAvatar(),
+      };
+      board.highlights = [
+        { id: 'hl-' + Date.now(), name: 'Destaques', icon: '01', bgColor: '#141413', coverUrl: null, notes: '', tasks: [{ id: 'ht-1', title: 'Capa aprovada', done: false, assignee: 'Design', deadline: addDaysIso(2) }] },
+      ];
+      board.posts = [];
+      board.stories = [];
+      ui.selectedKind = 'post';
+      ui.selectedId = null;
+      ui.modalOpen = false;
+      historyStack.past = [];
+      historyStack.future = [];
+      updateUndoRedoButtons();
+    }
+
+    async function handleCreateNewProject(e) {
+      e.preventDefault();
+      const nameInp = document.getElementById('inp-new-proj-name');
+      const userInp = document.getElementById('inp-new-proj-user');
+      const tplSel = document.getElementById('sel-new-proj-template');
+      const name = (nameInp.value || '').trim();
+      if (!name) return showToast('Digite um nome para o projeto.', true);
+
+      const userClean = (userInp.value || '').trim().replace(/^@/, '');
+      const template = tplSel.value || 'demo';
+      const newId = generateUniqueProjectId(name);
+
+      if (template === 'blank') {
+        initBlankBoard(userClean || name.toLowerCase().replace(/[^a-z0-9]+/g, ''), name);
+      } else {
+        initDemoBoard();
+        if (userClean) board.profile.username = userClean;
+        board.profile.displayName = name;
+      }
+
+      projectSession.id = newId;
+      projectSession.name = name;
+      updateBrowserProjectParam(newId);
+      setWorkspaceMode('board');
+      syncAllUI();
+
+      await scheduleCloudSave(true);
+      attachProjectRealtimeListener(newId);
+
+      nameInp.value = '';
+      userInp.value = '';
+      openShareModal();
+      showToast(`Projeto "${name}" criado com link único!`);
+    }
+
+    function attachProjectRealtimeListener(projectId) {
+      if (projectSession.unsubProject) {
+        projectSession.unsubProject();
+        projectSession.unsubProject = null;
+      }
+      if (!projectSession.cloudReady || !window.FlowGridCloud?.isEnabled()) return;
+      projectSession.unsubProject = window.FlowGridCloud.subscribeProject(
+        projectId,
+        (remoteData) => {
+          if (!remoteData) return;
+          applyRemoteProjectData(remoteData);
+          setSyncStatus('synced');
+        },
+        () => setSyncStatus('error')
+      );
+    }
+
+    async function openProjectById(projectId) {
+      const cleanId = String(projectId || '').trim();
+      if (!cleanId) return;
+
+      let found = projectSession.localProjectsCache.find(p => p.id === cleanId) || null;
+      if (projectSession.cloudReady && window.FlowGridCloud?.isEnabled()) {
+        try {
+          const remote = await window.FlowGridCloud.getProjectOnce(cleanId);
+          if (remote) found = remote;
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      if (!found) {
+        showToast(`Projeto "${cleanId}" não encontrado. Verifique o link ou crie um novo.`, true);
+        openProjectsLobby();
+        return;
+      }
+
+      projectSession.id = found.id;
+      projectSession.name = found.name || 'Projeto Compartilhado';
+      projectSession.lastRemoteUpdatedAt = 0;
+      historyStack.past = [];
+      historyStack.future = [];
+      updateUndoRedoButtons();
+
+      applyRemoteProjectData(found);
+      updateBrowserProjectParam(found.id);
+      setWorkspaceMode('board');
+      attachProjectRealtimeListener(found.id);
+      showToast(`Projeto "${projectSession.name}" aberto!`);
+    }
+
+    function handleOpenByLinkOrCode() {
+      const inp = document.getElementById('inp-join-link');
+      const id = extractProjectIdFromInput(inp.value);
+      if (!id) return showToast('Cole um link ou código de projeto válido.', true);
+      inp.value = '';
+      openProjectById(id);
+    }
+
+    function openProjectsLobby() {
+      closeDetailModal();
+      closeProfileModal();
+      closeShareModal();
+      if (projectSession.unsubProject) {
+        projectSession.unsubProject();
+        projectSession.unsubProject = null;
+      }
+      projectSession.id = null;
+      projectSession.name = '';
+      updateBrowserProjectParam(null);
+      setWorkspaceMode('lobby');
+      renderLobbyProjectsList();
+    }
+
+    async function deleteProjectFromLobby(projectId, projectName) {
+      projectSession.localProjectsCache = projectSession.localProjectsCache.filter(p => p.id !== projectId);
+      persistLocalProjectsCache();
+      if (projectSession.cloudReady && window.FlowGridCloud?.isEnabled()) {
+        try {
+          await window.FlowGridCloud.deleteProject(projectId);
+        } catch (err) {
+          console.error(err);
+          showToast('Erro ao remover projeto.', true);
+          return;
+        }
+      }
+      renderLobbyProjectsList();
+      showToast(`Projeto "${projectName}" removido.`);
+    }
+
+    function copyProjectLinkById(projectId) {
+      copyTextSafe(buildProjectShareUrl(projectId), 'Link único copiado!');
+    }
+
+    function renderLobbyProjectsList() {
+      const listEl = document.getElementById('lobby-projects-list');
+      const countEl = document.getElementById('lobby-projects-count');
+      const list = projectSession.localProjectsCache || [];
+      if (countEl) countEl.textContent = list.length;
+      if (!listEl) return;
+
+      if (!list.length) {
+        listEl.innerHTML = `
+          <div class="col-span-full glass-pill border-dashed rounded-3xl p-10 text-center space-y-2">
+            <div class="w-11 h-11 rounded-2xl bg-gridCoral/15 text-gridCoralDeep dark:text-gridPeach mx-auto flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            </div>
+            <div class="text-sm font-display font-extrabold text-ink">Nenhum projeto criado ainda</div>
+            <p class="text-xs text-muted">Crie seu primeiro projeto acima para montar o grid e gerar o link único.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = list.map(p => {
+        const dt = p.updatedAt ? new Date(p.updatedAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+        const postsCount = Array.isArray(p.posts) ? p.posts.length : (p.postsCount || 0);
+        const storiesCount = Array.isArray(p.stories) ? p.stories.length : (p.storiesCount || 0);
+        const avatar = p.profile?.avatarUrl || makeDemoAvatar();
+        const username = p.profile?.username || 'perfil';
+        return `
+          <div class="glass-pill hover:border-gridCoral/50 rounded-2xl p-4 flex flex-col justify-between gap-3 transition">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <img src="${avatar}" alt="" class="w-10 h-10 rounded-full object-cover border border-borderSubtle bg-white shrink-0" />
+                <div class="min-w-0">
+                  <div class="font-display text-sm font-extrabold text-ink truncate">${escapeHtml(p.name || 'Sem nome')}</div>
+                  <div class="text-[11px] text-muted truncate">@${escapeHtml(username)} · ${postsCount} posts · ${storiesCount} stories</div>
+                </div>
+              </div>
+              <button type="button" onclick="deleteProjectFromLobby('${escapeHtml(p.id)}', '${escapeHtml(p.name || '')}')" title="Excluir projeto" aria-label="Excluir projeto"
+                class="w-7 h-7 rounded-full text-muted hover:text-rose-600 hover:bg-rose-500/10 flex items-center justify-center shrink-0 transition">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-borderSubtle">
+              <span class="text-[10px] font-mono text-muted truncate">${dt ? 'Atualizado ' + dt : escapeHtml(p.id)}</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="copyProjectLinkById('${escapeHtml(p.id)}')" class="bg-white border border-borderSubtle hover:border-gridCoral px-3 py-1 rounded-full text-[11px] font-bold text-ink transition">
+                  Copiar Link
+                </button>
+                <button type="button" onclick="openProjectById('${escapeHtml(p.id)}')" class="btn-coral px-3.5 py-1 rounded-full text-[11px] font-display font-extrabold">
+                  Abrir
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openShareModal() {
+      if (!projectSession.id) return;
+      document.getElementById('share-project-name').value = projectSession.name || '';
+      document.getElementById('share-project-url').value = buildProjectShareUrl(projectSession.id);
+      document.getElementById('share-project-code-badge').textContent = `Código: ${projectSession.id}`;
+      const m = document.getElementById('share-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeShareModal() {
+      const m = document.getElementById('share-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function renameCurrentProject() {
+      const val = (document.getElementById('share-project-name').value || '').trim();
+      if (!val) return showToast('Digite um nome válido.', true);
+      projectSession.name = val;
+      document.getElementById('topbar-project-pill').textContent = val;
+      scheduleCloudSave(true);
+      showToast('Nome do projeto atualizado!');
+    }
+
+    function copyCurrentProjectLink() {
+      if (!projectSession.id) return;
+      copyProjectLinkById(projectSession.id);
+    }
+
+    function copyCurrentProjectCode() {
+      if (!projectSession.id) return;
+      copyTextSafe(projectSession.id, `Código "${projectSession.id}" copiado!`);
+    }
+
+    // =========================================================================
+    // 3. DADOS INICIAIS DE DEMONSTRAÇÃO (PALETA CORAL + PÊSSEGO + LIMA)
+    // =========================================================================
+    function initDemoBoard() {
+      board.profile.avatarUrl = makeDemoAvatar();
+
+      board.highlights = [
+        { id: 'hl-1', name: 'Campanhas', icon: 'CA', bgColor: '#141413', coverUrl: null, notes: 'Reunir os melhores cases e entregas do mês.', tasks: [{ id: 'ht1', title: 'Capa aprovada', done: true, assignee: 'Design', deadline: addDaysIso(0) }, { id: 'ht2', title: 'Sequência revisada', done: true, assignee: 'Social', deadline: addDaysIso(1) }] },
+        { id: 'hl-2', name: 'Bastidores', icon: 'BS', bgColor: '#E11D48', coverUrl: null, notes: 'Stories do dia a dia da equipe criativa.', tasks: [{ id: 'ht3', title: 'Capa aprovada', done: true, assignee: 'Design', deadline: addDaysIso(1) }, { id: 'ht4', title: 'Vídeos selecionados', done: false, assignee: 'Motion', deadline: addDaysIso(2) }] },
+        { id: 'hl-3', name: 'Clientes',   icon: 'CL', bgColor: '#FB923C', coverUrl: null, notes: 'Depoimentos e resultados comprovados.', tasks: [{ id: 'ht5', title: 'Autorização cliente', done: false, assignee: 'Atendimento', deadline: addDaysIso(3) }] },
+        { id: 'hl-4', name: 'Serviços',   icon: 'SV', bgColor: '#1E293B', coverUrl: null, notes: 'Explicação rápida dos planos e contato.', tasks: [{ id: 'ht6', title: 'Texto atualizado', done: true, assignee: 'Redação', deadline: addDaysIso(0) }] },
+      ];
+
+      board.posts = [
+        {
+          id: 'p-1', title: 'Lançamento Coleção 2027', format: 'post', mediaType: 'image',
+          mediaUrl: makeDemoImage(600, 750, '#141413', '#3F1D2B', '#FDBA74', 'LANÇAMENTO', 'Nova Era\nVisual.'),
+          briefing: 'Anunciar a nova identidade visual da marca com estética clean e foco em salvamentos.',
+          caption: 'A nova identidade chegou para transformar a presença digital da sua marca.\n\nSalve este post para acompanhar os bastidores!\n#design #branding #socialmedia',
+          publishDate: addDaysIso(1), publishTime: '18:00', status: 'auto',
+          tasks: [
+            { id: 't1', title: 'Arte aprovada', done: true, assignee: 'Mariana', deadline: addDaysIso(0) },
+            { id: 't2', title: 'Texto aprovado', done: true, assignee: 'Camila', deadline: addDaysIso(0) },
+            { id: 't3', title: 'Legenda aprovada', done: true, assignee: 'Cliente', deadline: addDaysIso(1) },
+          ],
+        },
+        {
+          id: 'p-2', title: 'Carrossel: 5 Dicas de Grid', format: 'carousel', mediaType: 'image',
+          mediaUrl: makeDemoImage(600, 750, '#18181B', '#27272A', '#FB7185', 'SLIDE 1/3', '5 Dicas de\nGrid Limpo.'),
+          slides: [
+            { mediaType: 'image', mediaUrl: makeDemoImage(600, 750, '#18181B', '#27272A', '#FB7185', 'SLIDE 1/3', '5 Dicas de\nGrid Limpo.') },
+            { mediaType: 'image', mediaUrl: makeDemoImage(600, 750, '#4C1D3D', '#881337', '#FDBA74', 'SLIDE 2/3', 'Mantenha\nPaleta Fixa.') },
+            { mediaType: 'image', mediaUrl: makeDemoImage(600, 750, '#141413', '#292524', '#D9FF1E', 'SLIDE 3/3', 'Planeje no\nGrid Social!') },
+          ],
+          briefing: 'Carrossel educativo de 3 lâminas para gerar compartilhamentos e mostrar autoridade em design.',
+          caption: 'Arraste para o lado e veja como deixar o feed harmônico sem perder agilidade na produção diária.',
+          publishDate: addDaysIso(2), publishTime: '12:00', status: 'auto',
+          tasks: [
+            { id: 't4', title: 'Arte aprovada', done: true, assignee: 'Mariana', deadline: addDaysIso(1) },
+            { id: 't5', title: 'Texto aprovado', done: false, assignee: 'Camila', deadline: addDaysIso(1) },
+            { id: 't6', title: 'Legenda aprovada', done: false, assignee: 'Beatriz', deadline: addDaysIso(2) },
+          ],
+        },
+        {
+          id: 'p-3', title: 'Reels: Bastidores do Estúdio', format: 'reels', mediaType: 'image',
+          mediaUrl: makeDemoImage(600, 750, '#7C2D12', '#E11D48', '#FFE4D6', 'REELS 9:16', 'Bastidores\ndo Motion.'),
+          briefing: 'Vídeo rápido de 15s mostrando a transformação de um PSD em animação com música energética.',
+          caption: 'Do PSD estático à animação pronta em minutos. Comente "EU QUERO" para receber o link!',
+          publishDate: addDaysIso(3), publishTime: '19:30', status: 'auto',
+          tasks: [
+            { id: 't7', title: 'Arte aprovada', done: true, assignee: 'Rafael', deadline: addDaysIso(-1) },
+            { id: 't8', title: 'Texto aprovado', done: false, assignee: 'Camila', deadline: addDaysIso(-1) },
+            { id: 't9', title: 'Legenda aprovada', done: false, assignee: 'Cliente', deadline: addDaysIso(2) },
+          ],
+        },
+        {
+          id: 'p-4', title: 'Case de Sucesso — Cliente', format: 'post', mediaType: 'image',
+          mediaUrl: makeDemoImage(600, 750, '#0F172A', '#1E293B', '#D9FF1E', 'RESULTADOS', '+180% em\nCliques.'),
+          briefing: 'Destacar o resultado de cliques da última campanha com foco em prova social.',
+          caption: 'Resultados reais com consistência visual e planejamento semanal bem estruturado.',
+          publishDate: addDaysIso(5), publishTime: '11:00', status: 'auto',
+          tasks: createDefaultTasks(5),
+        },
+        {
+          id: 'p-5', title: 'Frase Editorial da Semana', format: 'post', mediaType: 'image',
+          mediaUrl: makeDemoImage(600, 750, '#18181B', '#141413', '#FB7185', 'EDITORIAL', 'Menos ruído.\nMais foco.'),
+          briefing: 'Post minimalista de respiro visual no meio da grade.',
+          caption: 'A clareza visual é o que faz o público parar o scroll. Qual estilo combina mais com sua marca?',
+          publishDate: addDaysIso(6), publishTime: '17:00', status: 'auto',
+          tasks: [
+            { id: 't10', title: 'Arte aprovada', done: true, assignee: 'Design', deadline: addDaysIso(4) },
+            { id: 't11', title: 'Texto aprovado', done: true, assignee: 'Redação', deadline: addDaysIso(4) },
+            { id: 't12', title: 'Legenda aprovada', done: true, assignee: 'Social', deadline: addDaysIso(5) },
+          ],
+        },
+        {
+          id: 'p-6', title: 'Convite Live / Oferta', format: 'post', mediaType: 'image',
+          mediaUrl: makeDemoImage(600, 750, '#881337', '#EA580C', '#FDBA74', 'AO VIVO', 'Quinta às\n19h no IG.'),
+          briefing: 'Gerar inscritos e lembretes para a live de quinta-feira.',
+          caption: 'Ative o lembrete! Vamos mostrar o passo a passo completo do nosso fluxo criativo.',
+          publishDate: addDaysIso(8), publishTime: '09:00', status: 'auto',
+          tasks: createDefaultTasks(8),
+        },
+      ];
+
+      board.stories = [
+        {
+          id: 'st-1', title: 'Story 01 — Bom dia / Gancho', format: 'story', mediaType: 'image',
+          mediaUrl: makeDemoImage(540, 960, '#141413', '#881337', '#FDBA74', 'STORY 01', 'Novidade\nhoje às\n18h!'),
+          briefing: 'Aquecer a audiência pela manhã para o lançamento das 18h.',
+          caption: 'Inserir figurinha de contagem regressiva para o lançamento de hoje.',
+          publishDate: addDaysIso(1), publishTime: '09:30', status: 'auto',
+          tasks: [
+            { id: 'st-t1', title: 'Arte aprovada', done: true, assignee: 'Design', deadline: addDaysIso(0) },
+            { id: 'st-t2', title: 'Texto aprovado', done: true, assignee: 'Redação', deadline: addDaysIso(0) },
+            { id: 'st-t3', title: 'Link/Sticker definido', done: true, assignee: 'Social', deadline: addDaysIso(1) },
+          ],
+        },
+        {
+          id: 'st-2', title: 'Story 02 — Enquete Interativa', format: 'story', mediaType: 'image',
+          mediaUrl: makeDemoImage(540, 960, '#18181B', '#3F3F46', '#FB7185', 'ENQUETE', 'Qual paleta\nvocê prefere?'),
+          briefing: 'Engajar seguidores com enquete rápida sobre a paleta.',
+          caption: 'Colocar enquete: "Coral & Pêssego" vs "Obsidian & Lima".',
+          publishDate: addDaysIso(1), publishTime: '13:00', status: 'auto',
+          tasks: createDefaultTasks(1),
+        },
+        {
+          id: 'st-3', title: 'Story 03 — Link do Post', format: 'story', mediaType: 'image',
+          mediaUrl: makeDemoImage(540, 960, '#7C2D12', '#E11D48', '#D9FF1E', 'LINK BIO', 'Post novo\nno feed!'),
+          briefing: 'Direcionar tráfego dos stories para o post de lançamento no feed.',
+          caption: 'Repostar o card de lançamento com CTA "Toque para ver".',
+          publishDate: addDaysIso(1), publishTime: '18:05', status: 'auto',
+          tasks: createDefaultTasks(1),
+        },
+      ];
+
+      ui.selectedKind = 'post';
+      ui.selectedId = null;
+      ui.modalOpen = false;
+      historyStack.past = [];
+      historyStack.future = [];
+      updateUndoRedoButtons();
+      syncAllUI();
+    }
+
+    // =========================================================================
+    // 4. CÁLCULO DE STATUS DE APROVAÇÃO & POPUP DE DETALHES (ESTILO IG WEB)
+    // =========================================================================
+    function getItemApprovalState(item) {
+      const tasks = item.tasks || [];
+      const total = tasks.length;
+      const done = tasks.filter(t => t.done).length;
+      const overdue = tasks.some(t => !t.done && isDateOverdue(t.deadline));
+      const allDone = total > 0 && done === total;
+
+      let effectiveStatus = item.status && item.status !== 'auto' ? item.status : (allDone ? 'approved' : (done > 0 ? 'review' : 'draft'));
+      return { total, done, overdue, allDone, effectiveStatus };
+    }
+
+    function getSelectedEntity() {
+      if (ui.selectedKind === 'post') return board.posts.find(p => p.id === ui.selectedId) || null;
+      if (ui.selectedKind === 'story') return board.stories.find(s => s.id === ui.selectedId) || null;
+      if (ui.selectedKind === 'highlight') return board.highlights.find(h => h.id === ui.selectedId) || null;
+      return null;
+    }
+
+    function selectEntity(kind, id) {
+      ui.selectedKind = kind;
+      ui.selectedId = id;
+      ui.activeSlideIndex = 0;
+      ui.modalOpen = true;
+      const m = document.getElementById('detail-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      renderHighlights();
+      renderFeedGrid();
+      renderStoriesGrid();
+      syncInspectorUI();
+    }
+
+    function closeDetailModal() {
+      ui.modalOpen = false;
+      const vid = document.getElementById('insp-media-vid');
+      if (vid && !vid.paused) vid.pause();
+      const m = document.getElementById('detail-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      renderHighlights();
+      renderFeedGrid();
+      renderStoriesGrid();
+    }
+
+    function navigateModalItem(delta) {
+      const arr = ui.selectedKind === 'post' ? board.posts : (ui.selectedKind === 'story' ? board.stories : board.highlights);
+      const idx = arr.findIndex(x => x.id === ui.selectedId);
+      if (idx < 0 || arr.length <= 1) return;
+      const next = (idx + delta + arr.length) % arr.length;
+      ui.selectedId = arr[next].id;
+      ui.activeSlideIndex = 0;
+      syncAllUI();
+    }
+
+    // =========================================================================
+    // 5. RENDERIZAÇÃO DO PERFIL, DESTAQUES, FEED E STORIES
+    // =========================================================================
+    function syncAllUI() {
+      renderProfileHeader();
+      renderHighlights();
+      renderFeedGrid();
+      renderStoriesGrid();
+      renderSummaryStats();
+      syncInspectorUI();
+    }
+
+    function renderProfileHeader() {
+      const p = board.profile;
+      document.getElementById('ig-topbar-username').textContent = p.username || 'usuario';
+      document.getElementById('ig-verified-badge').classList.toggle('hidden', !p.verified);
+      document.getElementById('ig-avatar-img').src = p.avatarUrl || makeDemoAvatar();
+      document.getElementById('ig-posts-count').textContent = board.posts.length;
+      document.getElementById('ig-followers-count').textContent = p.followers || '0';
+      document.getElementById('ig-following-count').textContent = p.following || '0';
+      document.getElementById('ig-display-name').textContent = p.displayName || '';
+      document.getElementById('ig-category-lbl').textContent = p.category || '';
+      document.getElementById('ig-bio-text').textContent = p.bio || '';
+      document.getElementById('ig-link-text').textContent = p.link || '';
+      document.getElementById('stories-tab-count').textContent = board.stories.length;
+    }
+
+    function renderSummaryStats() {
+      const all = [...board.posts, ...board.stories];
+      let approved = 0, pending = 0, overdue = 0;
+      for (const it of all) {
+        const st = getItemApprovalState(it);
+        if (st.allDone || st.effectiveStatus === 'approved' || st.effectiveStatus === 'published') approved++;
+        else pending++;
+        if (st.overdue) overdue++;
+      }
+      document.getElementById('stat-approved').textContent = `${approved} aprovado(s)`;
+      document.getElementById('stat-pending').textContent = `${pending} pendente(s)`;
+      const ovEl = document.getElementById('stat-overdue');
+      ovEl.textContent = `${overdue} atrasado(s)`;
+      ovEl.classList.toggle('hidden', overdue === 0);
+    }
+
+    function renderHighlights() {
+      const box = document.getElementById('highlights-strip');
+      const itemsHtml = board.highlights.map(hl => {
+        const sel = ui.selectedKind === 'highlight' && ui.selectedId === hl.id;
+        const st = getItemApprovalState(hl);
+        return `
+          <div
+            draggable="true"
+            ondragstart="onDragStartItem(event, 'highlight', '${hl.id}')"
+            ondragover="onDragOverTile(event)"
+            ondragleave="event.currentTarget.classList.remove('scale-95')"
+            ondrop="onDropItem(event, 'highlight', '${hl.id}')"
+            onclick="selectEntity('highlight', '${hl.id}')"
+            class="flex flex-col items-center gap-1.5 shrink-0 w-16 cursor-pointer group select-none">
+            <div class="relative w-16 h-16 rounded-full p-0.5 border-2 ${sel ? 'border-gridCoral ring-2 ring-gridCoral/30' : 'border-borderSubtle group-hover:border-gridCoral'} transition">
+              <div class="w-full h-full rounded-full overflow-hidden flex items-center justify-center text-white font-display font-extrabold text-sm" style="background:${escapeHtml(hl.bgColor || '#141413')}">
+                ${hl.coverUrl
+                  ? `<img src="${hl.coverUrl}" alt="" class="w-full h-full object-cover" />`
+                  : `<span>${escapeHtml(hl.icon || 'ML')}</span>`}
+              </div>
+              <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full border-2 border-white text-[8px] font-extrabold flex items-center justify-center ${st.allDone ? 'bg-emerald-500 text-white' : 'bg-amber-400 text-[#141413]'}">
+                ${st.allDone ? '✓' : st.done}
+              </span>
+            </div>
+            <span class="text-[11px] font-semibold text-ink truncate w-full text-center">${escapeHtml(hl.name)}</span>
+          </div>
+        `;
+      }).join('');
+
+      const addBtnHtml = `
+        <button type="button" onclick="addNewHighlight()" class="flex flex-col items-center gap-1.5 shrink-0 w-16 cursor-pointer group">
+          <div class="w-16 h-16 rounded-full border-2 border-dashed border-gridCoral/35 group-hover:border-gridCoral flex items-center justify-center text-xl text-muted group-hover:text-ink glass-pill transition">
+            +
+          </div>
+          <span class="text-[11px] font-semibold text-muted group-hover:text-ink">Novo</span>
+        </button>
+      `;
+
+      box.innerHTML = itemsHtml + addBtnHtml;
+    }
+
+    function matchesFilter(item) {
+      if (ui.statusFilter === 'all') return true;
+      const st = getItemApprovalState(item);
+      if (ui.statusFilter === 'approved') return st.allDone || st.effectiveStatus === 'approved' || st.effectiveStatus === 'published';
+      if (ui.statusFilter === 'pending') return !st.allDone && st.effectiveStatus !== 'approved' && st.effectiveStatus !== 'published';
+      if (ui.statusFilter === 'overdue') return st.overdue;
+      return true;
+    }
+
+    function renderFeedGrid() {
+      const grid = document.getElementById('ig-feed-grid');
+      const aspectClass = ui.gridAspect === '4:5' ? 'aspect-[4/5]' : 'aspect-square';
+      const list = board.posts.filter(p => {
+        if (ui.activeTab === 'reels' && p.format !== 'reels' && p.mediaType !== 'video') return false;
+        return matchesFilter(p);
+      });
+
+      if (!list.length) {
+        grid.innerHTML = `
+          <div class="col-span-3 py-14 text-center space-y-2">
+            <div class="w-11 h-11 rounded-2xl bg-gridCoral/15 text-gridCoralDeep dark:text-gridPeach mx-auto flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            </div>
+            <div class="text-xs font-display font-extrabold text-ink">Nenhum post neste filtro</div>
+            <p class="text-[11px] text-muted">Adicione imagens PNG/JPG ou vídeos MP4 para montar seu grid.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = list.map((p) => {
+        const sel = ui.modalOpen && ui.selectedKind === 'post' && ui.selectedId === p.id;
+        const st = getItemApprovalState(p);
+        const slides = getItemSlides(p);
+        const firstSlide = slides[0] || { mediaType: p.mediaType, mediaUrl: p.mediaUrl };
+        const isCarousel = slides.length > 1 || p.format === 'carousel';
+        const statusDot = st.overdue
+          ? 'bg-rose-500 text-white'
+          : (st.allDone || st.effectiveStatus === 'approved' || st.effectiveStatus === 'published')
+            ? 'bg-emerald-500 text-white'
+            : 'bg-amber-400 text-[#141413]';
+
+        const formatIcon = isCarousel
+          ? (slides.length > 1 ? `⧉ ${slides.length}` : '⧉')
+          : (firstSlide.mediaType === 'video' || p.format === 'reels' ? '▶' : '');
+
+        return `
+          <div
+            draggable="true"
+            ondragstart="onDragStartItem(event, 'post', '${p.id}')"
+            ondragover="onDragOverTile(event)"
+            ondragleave="event.currentTarget.classList.remove('tile-drag-over')"
+            ondrop="onDropItem(event, 'post', '${p.id}')"
+            onclick="selectEntity('post', '${p.id}')"
+            class="grid-tile ${aspectClass} ${sel ? 'tile-selected' : ''} group select-none">
+            ${firstSlide.mediaType === 'video'
+              ? `<video src="${firstSlide.mediaUrl}" muted playsinline class="w-full h-full object-cover pointer-events-none"></video>`
+              : `<img src="${firstSlide.mediaUrl}" alt="${escapeHtml(p.title)}" class="w-full h-full object-cover pointer-events-none" />`
+            }
+
+            <div class="absolute top-1.5 left-1.5 right-1.5 flex items-center justify-between gap-1 pointer-events-none">
+              <span class="px-1.5 py-0.5 rounded-full text-[9px] font-mono font-extrabold shadow ${statusDot}">
+                ${st.allDone ? 'OK' : `${st.done}/${st.total}`}
+              </span>
+              ${formatIcon ? `<span class="px-1.5 h-5 rounded-full bg-black/75 text-white text-[9px] font-extrabold flex items-center justify-center">${formatIcon}</span>` : ''}
+            </div>
+
+            <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-2 pt-5 pb-1.5 flex items-center justify-between gap-1 pointer-events-none">
+              <span class="text-[9px] font-mono font-bold text-white/95 truncate">${formatShortDate(p.publishDate)}</span>
+              ${st.overdue ? `<span class="text-[8px] font-extrabold px-1.5 py-0.2 rounded-full bg-rose-500 text-white">ATRASO</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderStoriesGrid() {
+      const grid = document.getElementById('ig-stories-grid');
+      const list = board.stories.filter(matchesFilter);
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full glass-pill rounded-2xl py-10 text-center text-xs text-muted">Nenhum story neste filtro. Clique em "+ Novo Story" para planejar.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((s, idx) => {
+        const sel = ui.selectedKind === 'story' && ui.selectedId === s.id;
+        const st = getItemApprovalState(s);
+        const badgeCls = st.overdue ? 'bg-rose-500 text-white' : st.allDone ? 'bg-emerald-500 text-white' : 'bg-amber-400 text-[#141413]';
+        return `
+          <div
+            draggable="true"
+            ondragstart="onDragStartItem(event, 'story', '${s.id}')"
+            ondragover="onDragOverTile(event)"
+            ondragleave="event.currentTarget.classList.remove('tile-drag-over')"
+            ondrop="onDropItem(event, 'story', '${s.id}')"
+            onclick="selectEntity('story', '${s.id}')"
+            class="story-card aspect-[9/16] rounded-2xl overflow-hidden bg-[#141413] relative cursor-grab shadow-sm ${sel ? 'tile-selected' : ''} select-none">
+            ${s.mediaType === 'video'
+              ? `<video src="${s.mediaUrl}" muted playsinline class="w-full h-full object-cover pointer-events-none"></video>`
+              : `<img src="${s.mediaUrl}" alt="${escapeHtml(s.title)}" class="w-full h-full object-cover pointer-events-none" />`
+            }
+            <div class="absolute top-2 left-2 right-2 flex items-center justify-between pointer-events-none">
+              <span class="px-2 py-0.5 rounded-full bg-black/75 text-white text-[9px] font-extrabold">#${idx + 1}</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[9px] font-mono font-extrabold ${badgeCls}">
+                ${st.allDone ? 'OK' : `${st.done}/${st.total}`}
+              </span>
+            </div>
+            <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-2.5 space-y-0.5 pointer-events-none">
+              <div class="text-[11px] font-display font-bold text-white truncate">${escapeHtml(s.title)}</div>
+              <div class="text-[9px] font-mono text-gridPeach">${formatShortDate(s.publishDate)} · ${s.publishTime || '12:00'}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. DRAG & DROP PARA REORDENAR POSTS, STORIES E DESTAQUES NO BOARD
+    // =========================================================================
+    function onDragStartItem(e, kind, id) {
+      ui.dragItem = { kind, id };
+      e.dataTransfer.effectAllowed = 'move';
+    }
+
+    function onDragOverTile(e) {
+      e.preventDefault();
+      if (!ui.dragItem) return;
+      if (ui.dragItem.kind === 'highlight') e.currentTarget.classList.add('scale-95');
+      else e.currentTarget.classList.add('tile-drag-over');
+    }
+
+    function onDropItem(e, targetKind, targetId) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('tile-drag-over', 'scale-95');
+      const drag = ui.dragItem;
+      ui.dragItem = null;
+      if (!drag || drag.kind !== targetKind || drag.id === targetId) return;
+
+      const arr = targetKind === 'post' ? board.posts : (targetKind === 'story' ? board.stories : board.highlights);
+      const fromIdx = arr.findIndex(x => x.id === drag.id);
+      const toIdx = arr.findIndex(x => x.id === targetId);
+      if (fromIdx < 0 || toIdx < 0) return;
+
+      recordHistory(`Reordenar ${targetKind}`);
+      const [moved] = arr.splice(fromIdx, 1);
+      arr.splice(toIdx, 0, moved);
+      syncAllUI();
+      showToast('Ordem atualizada no board!');
+    }
+
+    function moveSelectedItemOrder(delta) {
+      const arr = ui.selectedKind === 'post' ? board.posts : (ui.selectedKind === 'story' ? board.stories : board.highlights);
+      const idx = arr.findIndex(x => x.id === ui.selectedId);
+      if (idx < 0) return;
+      const next = idx + delta;
+      if (next < 0 || next >= arr.length) return;
+      recordHistory('Mover posição no board');
+      const [item] = arr.splice(idx, 1);
+      arr.splice(next, 0, item);
+      syncAllUI();
+    }
+
+    // =========================================================================
+    // 7. POPUP: CARROSSEL, BRIEFING, LEGENDA, DATA & TASKS COM RESPONSÁVEL
+    // =========================================================================
+    function syncInspectorUI() {
+      const entity = getSelectedEntity();
+      if (!entity) {
+        if (ui.modalOpen) closeDetailModal();
+        return;
+      }
+
+      document.getElementById('modal-ig-avatar').src = board.profile.avatarUrl || makeDemoAvatar();
+      document.getElementById('modal-ig-username').textContent = board.profile.username || 'usuario';
+
+      const itemEd = document.getElementById('insp-item-editor');
+      const hlEd = document.getElementById('insp-highlight-editor');
+      const mediaStage = document.getElementById('modal-media-stage');
+      const hlStage = document.getElementById('modal-highlight-stage');
+      const mediaActions = document.getElementById('media-stage-actions');
+      const carouselBar = document.getElementById('carousel-strip-bar');
+
+      if (ui.selectedKind === 'highlight') {
+        itemEd.classList.add('hidden');
+        hlEd.classList.remove('hidden');
+        mediaStage.classList.add('hidden');
+        mediaActions.classList.add('hidden');
+        carouselBar.classList.add('hidden');
+        document.getElementById('carousel-counter-pill').classList.add('hidden');
+        document.getElementById('insp-media-type-pill').textContent = 'DESTAQUE';
+        hlStage.classList.remove('hidden');
+        hlStage.classList.add('flex');
+
+        document.getElementById('insp-kind-badge').textContent = 'Destaque';
+        document.getElementById('insp-title').textContent = entity.name;
+        document.getElementById('hl-stage-name').textContent = entity.name || 'Destaque';
+
+        const cImg = document.getElementById('hl-cover-img');
+        const cIcon = document.getElementById('hl-cover-icon');
+        document.getElementById('hl-preview-circle').style.background = entity.bgColor || '#141413';
+        if (entity.coverUrl) {
+          cImg.src = entity.coverUrl; cImg.classList.remove('hidden'); cIcon.classList.add('hidden');
+        } else {
+          cImg.classList.add('hidden'); cIcon.classList.remove('hidden'); cIcon.textContent = entity.icon || 'ML';
+        }
+        document.getElementById('hl-name-inp').value = entity.name || '';
+        document.getElementById('hl-icon-inp').value = entity.icon || '';
+        document.getElementById('hl-bg-inp').value = entity.bgColor || '#141413';
+        document.getElementById('hl-notes-inp').value = entity.notes || '';
+        renderTasksList('hl-tasks-list', entity);
+        return;
+      }
+
+      hlEd.classList.add('hidden');
+      hlStage.classList.add('hidden');
+      hlStage.classList.remove('flex');
+      itemEd.classList.remove('hidden');
+      mediaStage.classList.remove('hidden');
+      mediaActions.classList.remove('hidden');
+
+      const slides = getItemSlides(entity);
+      ui.activeSlideIndex = Math.max(0, Math.min(slides.length - 1, ui.activeSlideIndex));
+      const curSlide = slides[ui.activeSlideIndex] || { mediaType: entity.mediaType || 'image', mediaUrl: entity.mediaUrl };
+
+      const isStory = ui.selectedKind === 'story';
+      const isMulti = slides.length > 1;
+      document.getElementById('insp-kind-badge').textContent = isStory
+        ? 'Story 9:16'
+        : (isMulti || entity.format === 'carousel' ? 'Carrossel' : (entity.format === 'reels' ? 'Reels' : 'Feed'));
+      document.getElementById('insp-title').textContent = entity.title || 'Sem título';
+
+      const imgEl = document.getElementById('insp-media-img');
+      const vidEl = document.getElementById('insp-media-vid');
+      if (curSlide.mediaType === 'video') {
+        imgEl.classList.add('hidden');
+        vidEl.classList.remove('hidden');
+        if (vidEl.src !== curSlide.mediaUrl) vidEl.src = curSlide.mediaUrl;
+        document.getElementById('insp-media-type-pill').textContent = 'VÍDEO';
+      } else {
+        vidEl.pause();
+        vidEl.classList.add('hidden');
+        imgEl.classList.remove('hidden');
+        imgEl.src = curSlide.mediaUrl;
+        document.getElementById('insp-media-type-pill').textContent = isMulti ? 'CARROSSEL' : 'IMAGEM';
+      }
+
+      const counterPill = document.getElementById('carousel-counter-pill');
+      const prevBtn = document.getElementById('btn-carousel-prev');
+      const nextBtn = document.getElementById('btn-carousel-next');
+      counterPill.classList.toggle('hidden', !isMulti);
+      counterPill.textContent = `${ui.activeSlideIndex + 1} / ${slides.length}`;
+      prevBtn.classList.toggle('hidden', !isMulti);
+      prevBtn.classList.toggle('flex', isMulti);
+      nextBtn.classList.toggle('hidden', !isMulti);
+      nextBtn.classList.toggle('flex', isMulti);
+      carouselBar.classList.toggle('hidden', !isMulti);
+
+      if (isMulti) {
+        document.getElementById('carousel-thumbs').innerHTML = slides.map((sl, i) => `
+          <button type="button" onclick="goToCarouselSlide(${i})"
+            class="w-10 h-10 rounded-lg overflow-hidden shrink-0 border-2 ${i === ui.activeSlideIndex ? 'border-gridCoral' : 'border-white/20 opacity-65 hover:opacity-100'} bg-black relative">
+            ${sl.mediaType === 'video'
+              ? `<span class="text-white text-[10px] font-bold">▶</span>`
+              : `<img src="${sl.mediaUrl}" class="w-full h-full object-cover" />`
+            }
+            <span class="absolute bottom-0 right-0 bg-black/75 text-white text-[8px] font-mono px-1">${i + 1}</span>
+          </button>
+        `).join('');
+      }
+
+      document.getElementById('insp-item-title').value = entity.title || '';
+      document.getElementById('insp-pub-date').value = entity.publishDate || '';
+      document.getElementById('insp-pub-time').value = entity.publishTime || '18:00';
+      document.getElementById('insp-item-format').value = entity.format || (isStory ? 'story' : (isMulti ? 'carousel' : 'post'));
+      document.getElementById('insp-item-status').value = entity.status || 'auto';
+      document.getElementById('insp-briefing').value = entity.briefing || '';
+      document.getElementById('insp-caption-label').textContent = isStory ? 'Texto / Stickers do Story' : 'Legenda do Post';
+      document.getElementById('insp-caption').value = entity.caption || '';
+      document.getElementById('insp-caption-chars').textContent = `${(entity.caption || '').length} / 2200`;
+
+      const st = getItemApprovalState(entity);
+      const pill = document.getElementById('insp-approval-pill');
+      pill.textContent = st.allDone ? '100% Aprovado' : `${st.done}/${st.total} aprovadas`;
+      pill.className = st.overdue
+        ? 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/15 text-rose-700 dark:text-rose-300'
+        : st.allDone
+          ? 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+          : 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/15 text-amber-700 dark:text-amber-300';
+
+      const pct = st.total > 0 ? Math.round((st.done / st.total) * 100) : 0;
+      document.getElementById('insp-tasks-progress').style.width = pct + '%';
+
+      renderTasksList('insp-tasks-list', entity);
+    }
+
+    function stepCarouselSlide(delta) {
+      const entity = getSelectedEntity();
+      const slides = getItemSlides(entity);
+      if (slides.length <= 1) return;
+      ui.activeSlideIndex = (ui.activeSlideIndex + delta + slides.length) % slides.length;
+      syncInspectorUI();
+    }
+
+    function goToCarouselSlide(idx) {
+      ui.activeSlideIndex = idx;
+      syncInspectorUI();
+    }
+
+    async function handleAddCarouselSlides(e) {
+      const files = [...(e.target.files || [])];
+      e.target.value = '';
+      if (!files.length) return;
+      const entity = getSelectedEntity();
+      if (!entity || ui.selectedKind === 'highlight') return;
+
+      const slides = getItemSlides(entity);
+      recordHistory('Adicionar slides ao carrossel');
+      for (const file of files) {
+        const isVideo = file.type.startsWith('video/');
+        const url = isVideo
+          ? (file.size > 600 * 1024 ? URL.createObjectURL(file) : await readFileAsDataUrl(file))
+          : await compressImageFileToDataUrl(file);
+        slides.push({ mediaType: isVideo ? 'video' : 'image', mediaUrl: url });
+      }
+      entity.slides = slides;
+      if (ui.selectedKind === 'post' && slides.length > 1) entity.format = 'carousel';
+      ui.activeSlideIndex = slides.length - 1;
+      syncAllUI();
+      showToast(`${files.length} slide(s) adicionado(s) ao carrossel!`);
+    }
+
+    function moveCurrentSlide(delta) {
+      const entity = getSelectedEntity();
+      const slides = getItemSlides(entity);
+      const next = ui.activeSlideIndex + delta;
+      if (next < 0 || next >= slides.length) return;
+      recordHistory('Reordenar carrossel');
+      const [moved] = slides.splice(ui.activeSlideIndex, 1);
+      slides.splice(next, 0, moved);
+      entity.mediaUrl = slides[0].mediaUrl;
+      entity.mediaType = slides[0].mediaType;
+      ui.activeSlideIndex = next;
+      syncAllUI();
+    }
+
+    function removeCurrentSlide() {
+      const entity = getSelectedEntity();
+      const slides = getItemSlides(entity);
+      if (slides.length <= 1) return showToast('O post precisa manter pelo menos 1 mídia.', true);
+      recordHistory('Remover slide do carrossel');
+      slides.splice(ui.activeSlideIndex, 1);
+      ui.activeSlideIndex = Math.max(0, ui.activeSlideIndex - 1);
+      entity.mediaUrl = slides[0].mediaUrl;
+      entity.mediaType = slides[0].mediaType;
+      if (slides.length === 1 && entity.format === 'carousel') entity.format = 'post';
+      syncAllUI();
+      showToast('Slide removido.');
+    }
+
+    function renderTasksList(containerId, entity) {
+      const box = document.getElementById(containerId);
+      const tasks = entity.tasks || [];
+      if (!tasks.length) {
+        box.innerHTML = `<p class="text-[11px] text-muted text-center py-2">Nenhuma task de aprovação.</p>`;
+        return;
+      }
+
+      box.innerHTML = tasks.map(t => {
+        const overdue = !t.done && isDateOverdue(t.deadline);
+        return `
+          <div class="bg-white border ${overdue ? 'border-rose-400/60' : t.done ? 'border-emerald-400/50' : 'border-borderSubtle'} rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer">
+                <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTaskDone('${t.id}', this.checked)"
+                  class="w-4 h-4 accent-emerald-600 rounded shrink-0 cursor-pointer" />
+                <input type="text" value="${escapeHtml(t.title)}" onchange="updateTaskField('${t.id}', 'title', this.value)"
+                  class="w-full bg-transparent text-xs font-bold ${t.done ? 'line-through text-muted' : 'text-ink'} focus:outline-none focus:bg-canvasBg rounded px-1" />
+              </label>
+              <button type="button" onclick="removeTask('${t.id}')" title="Remover task" aria-label="Remover task" class="text-muted hover:text-rose-600 text-xs font-bold px-1">✕</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pl-6">
+              <div class="flex items-center gap-1.5 bg-canvasBg border border-borderSubtle rounded-lg px-2 py-0.5">
+                <svg class="w-3 h-3 text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <input type="text" value="${escapeHtml(t.assignee || '')}" placeholder="Responsável"
+                  onchange="updateTaskField('${t.id}', 'assignee', this.value)"
+                  class="w-full bg-transparent text-[10px] font-bold text-ink focus:outline-none" />
+              </div>
+              <div class="flex items-center justify-end gap-1">
+                <input type="date" value="${escapeHtml(t.deadline || '')}" onchange="updateTaskField('${t.id}', 'deadline', this.value)"
+                  class="bg-canvasBg border ${overdue ? 'border-rose-400 text-rose-600' : 'border-borderSubtle text-ink'} rounded-lg px-1.5 py-0.5 text-[10px] font-mono font-bold focus:outline-none" />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateSelectedItemField(field, val, coalesceKey = null) {
+      const entity = getSelectedEntity();
+      if (!entity) return;
+      recordHistory(`Editar ${field}`, coalesceKey ? `${coalesceKey}:${entity.id}` : null);
+      entity[field] = val;
+      if (field === 'caption') {
+        document.getElementById('insp-caption-chars').textContent = `${val.length} / 2200`;
+        return;
+      }
+      if (field === 'briefing') return;
+      if (field === 'title') {
+        document.getElementById('insp-title').textContent = val || 'Sem título';
+        renderStoriesGrid();
+        return;
+      }
+      syncAllUI();
+    }
+
+    function toggleTaskDone(taskId, checked) {
+      const entity = getSelectedEntity();
+      if (!entity) return;
+      const t = (entity.tasks || []).find(x => x.id === taskId);
+      if (!t) return;
+      recordHistory(checked ? `Aprovar: ${t.title}` : `Reabrir: ${t.title}`);
+      t.done = !!checked;
+      syncAllUI();
+    }
+
+    function updateTaskField(taskId, field, val) {
+      const entity = getSelectedEntity();
+      if (!entity) return;
+      const t = (entity.tasks || []).find(x => x.id === taskId);
+      if (!t) return;
+      recordHistory(`Editar task (${field})`);
+      t[field] = val;
+      syncAllUI();
+    }
+
+    function addTaskToSelected() {
+      const entity = getSelectedEntity();
+      if (!entity) return;
+      const inpId = ui.selectedKind === 'highlight' ? 'inp-new-hl-task' : 'inp-new-task-title';
+      const assId = ui.selectedKind === 'highlight' ? 'inp-new-hl-assignee' : 'inp-new-task-assignee';
+      const inp = document.getElementById(inpId);
+      const assInp = document.getElementById(assId);
+      const title = (inp?.value || '').trim();
+      if (!title) return;
+      recordHistory(`Adicionar task: ${title}`);
+      if (!entity.tasks) entity.tasks = [];
+      entity.tasks.push({
+        id: 't-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+        title,
+        assignee: (assInp?.value || '').trim() || 'Equipe',
+        done: false,
+        deadline: entity.publishDate || addDaysIso(2),
+      });
+      inp.value = '';
+      if (assInp) assInp.value = '';
+      syncAllUI();
+    }
+
+    function removeTask(taskId) {
+      const entity = getSelectedEntity();
+      if (!entity || !entity.tasks) return;
+      recordHistory('Remover task');
+      entity.tasks = entity.tasks.filter(t => t.id !== taskId);
+      syncAllUI();
+    }
+
+    function approveAllTasksOnSelected() {
+      const entity = getSelectedEntity();
+      if (!entity || !entity.tasks?.length) return;
+      recordHistory('Aprovar todas as tasks');
+      entity.tasks.forEach(t => { t.done = true; });
+      syncAllUI();
+      showToast('Todas as tasks deste item foram aprovadas!');
+    }
+
+    function copySelectedCaption() {
+      const entity = getSelectedEntity();
+      if (!entity || !entity.caption) return showToast('Legenda vazia.', true);
+      copyTextSafe(entity.caption, 'Legenda copiada!');
+    }
+
+    // =========================================================================
+    // 8. UPLOAD DE POSTS, STORIES, MÍDIA E DESTAQUES
+    // =========================================================================
+    function switchBoardTab(tab) {
+      ui.activeTab = tab;
+      const isStories = tab === 'stories';
+      document.getElementById('view-feed-grid').classList.toggle('hidden', isStories);
+      document.getElementById('view-stories-board').classList.toggle('hidden', !isStories);
+      document.getElementById('lbl-top-add-btn').textContent = isStories ? 'Novo Story' : 'Novo Post';
+
+      ['feed', 'reels', 'stories'].forEach(t => {
+        const btn = document.getElementById(`btab-${t}`);
+        btn.className = t === tab
+          ? 'py-3 text-xs font-display font-extrabold border-b-2 border-ink text-ink flex items-center justify-center gap-1.5 transition'
+          : 'py-3 text-xs font-display font-bold border-b-2 border-transparent text-muted hover:text-ink flex items-center justify-center gap-1.5 transition';
+      });
+      renderFeedGrid();
+      renderStoriesGrid();
+    }
+
+    function toggleGridAspect() {
+      ui.gridAspect = ui.gridAspect === '4:5' ? '1:1' : '4:5';
+      document.getElementById('lbl-grid-aspect').textContent = `Feed ${ui.gridAspect}`;
+      renderFeedGrid();
+    }
+
+    function setStatusFilter(val) {
+      ui.statusFilter = val;
+      renderFeedGrid();
+      renderStoriesGrid();
+    }
+
+    function triggerUploadNewItem(forceTarget = null) {
+      ui.uploadTarget = forceTarget || (ui.activeTab === 'stories' ? 'story' : 'feed');
+      document.getElementById('file-upload-posts').click();
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = ev => res(ev.target.result);
+        r.onerror = rej;
+        r.readAsDataURL(file);
+      });
+    }
+
+    async function compressImageFileToDataUrl(file, maxDim = 760, quality = 0.78) {
+      if (!file.type.startsWith('image/')) return readFileAsDataUrl(file);
+      try {
+        const rawUrl = URL.createObjectURL(file);
+        const img = await new Promise((res, rej) => {
+          const el = new Image();
+          el.onload = () => res(el);
+          el.onerror = rej;
+          el.src = rawUrl;
+        });
+        URL.revokeObjectURL(rawUrl);
+        const sc = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+        const w = Math.max(1, Math.round((img.naturalWidth || 600) * sc));
+        const h = Math.max(1, Math.round((img.naturalHeight || 600) * sc));
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const webp = c.toDataURL('image/webp', quality);
+        if (webp && webp.startsWith('data:image/webp')) return webp;
+        return c.toDataURL('image/jpeg', quality);
+      } catch (_) {
+        return readFileAsDataUrl(file);
+      }
+    }
+
+    async function addFilesAsItems(files, target) {
+      if (!files.length) return;
+      recordHistory(target === 'story' ? 'Adicionar Story' : 'Adicionar Post');
+      let lastAdded = null;
+
+      for (const file of files) {
+        const isVideo = file.type.startsWith('video/');
+        let mediaUrl = '';
+        if (isVideo && file.size > 600 * 1024) {
+          mediaUrl = URL.createObjectURL(file);
+          showToast(`Vídeo "${file.name}" carregado nesta sessão.`);
+        } else if (isVideo) {
+          mediaUrl = await readFileAsDataUrl(file);
+        } else {
+          mediaUrl = await compressImageFileToDataUrl(file);
+        }
+
+        const cleanTitle = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
+        const newItem = {
+          id: (target === 'story' ? 'st-' : 'p-') + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          title: cleanTitle || (target === 'story' ? 'Novo Story' : 'Novo Post'),
+          format: target === 'story' ? 'story' : (isVideo ? 'reels' : 'post'),
+          mediaType: isVideo ? 'video' : 'image',
+          mediaUrl,
+          slides: [{ mediaType: isVideo ? 'video' : 'image', mediaUrl }],
+          briefing: '',
+          caption: '',
+          publishDate: addDaysIso(2),
+          publishTime: '18:00',
+          status: 'auto',
+          tasks: createDefaultTasks(2),
+        };
+
+        if (target === 'story') board.stories.push(newItem);
+        else board.posts.unshift(newItem);
+        lastAdded = newItem;
+      }
+
+      if (lastAdded) {
+        selectEntity(target === 'story' ? 'story' : 'post', lastAdded.id);
+      } else {
+        syncAllUI();
+      }
+      showToast(files.length === 1 ? 'Mídia adicionada ao board!' : `${files.length} mídias adicionadas ao board!`);
+    }
+
+    async function handleUploadPosts(e) {
+      const files = [...(e.target.files || [])];
+      e.target.value = '';
+      await addFilesAsItems(files, ui.uploadTarget);
+    }
+
+    async function handleDropFilesToBoard(e, target) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('border-gridCoral', 'bg-gridCoral/10');
+      const files = [...(e.dataTransfer?.files || [])].filter(f => f.type.startsWith('image/') || f.type.startsWith('video/'));
+      if (!files.length) return;
+      await addFilesAsItems(files, target);
+    }
+
+    async function handleReplaceSelectedMedia(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      e.target.value = '';
+      const entity = getSelectedEntity();
+      if (!entity || ui.selectedKind === 'highlight') return;
+
+      const isVideo = file.type.startsWith('video/');
+      const url = isVideo
+        ? (file.size > 600 * 1024 ? URL.createObjectURL(file) : await readFileAsDataUrl(file))
+        : await compressImageFileToDataUrl(file);
+      recordHistory('Trocar mídia');
+
+      const slides = getItemSlides(entity);
+      if (slides.length > 0) {
+        slides[ui.activeSlideIndex] = { mediaType: isVideo ? 'video' : 'image', mediaUrl: url };
+        entity.slides = slides;
+      } else {
+        entity.slides = [{ mediaType: isVideo ? 'video' : 'image', mediaUrl: url }];
+      }
+      if (ui.activeSlideIndex === 0) {
+        entity.mediaType = isVideo ? 'video' : 'image';
+        entity.mediaUrl = url;
+      }
+      if (isVideo && entity.format === 'post' && entity.slides.length === 1) entity.format = 'reels';
+      syncAllUI();
+      showToast('Mídia atualizada!');
+    }
+
+    function duplicateSelectedItem() {
+      const entity = getSelectedEntity();
+      if (!entity) return;
+      recordHistory('Duplicar item');
+      const copy = JSON.parse(JSON.stringify(entity));
+      copy.id = ui.selectedKind + '-' + Date.now();
+      copy.title = (copy.title || copy.name || 'Cópia') + ' (Cópia)';
+      if (copy.name) copy.name = copy.name.slice(0, 14) + ' 2';
+
+      if (ui.selectedKind === 'post') board.posts.unshift(copy);
+      else if (ui.selectedKind === 'story') board.stories.push(copy);
+      else board.highlights.push(copy);
+
+      ui.selectedId = copy.id;
+      syncAllUI();
+      showToast('Item duplicado!');
+    }
+
+    function deleteSelectedItem() {
+      const entity = getSelectedEntity();
+      if (!entity) return;
+      recordHistory('Excluir item');
+      if (ui.selectedKind === 'post') {
+        board.posts = board.posts.filter(x => x.id !== entity.id);
+        ui.selectedId = board.posts[0]?.id || null;
+      } else if (ui.selectedKind === 'story') {
+        board.stories = board.stories.filter(x => x.id !== entity.id);
+        ui.selectedId = board.stories[0]?.id || null;
+      } else {
+        board.highlights = board.highlights.filter(x => x.id !== entity.id);
+        ui.selectedId = board.highlights[0]?.id || null;
+      }
+      if (!ui.selectedId) closeDetailModal();
+      syncAllUI();
+      showToast('Item removido.');
+    }
+
+    // --- Destaques ---
+    function addNewHighlight() {
+      recordHistory('Novo Destaque');
+      const hl = {
+        id: 'hl-' + Date.now(),
+        name: 'Destaque',
+        icon: 'NV',
+        bgColor: '#E11D48',
+        coverUrl: null,
+        notes: '',
+        tasks: [
+          { id: 'ht-' + Date.now(), title: 'Capa aprovada', done: false, assignee: 'Design', deadline: addDaysIso(2) },
+          { id: 'ht-' + (Date.now() + 1), title: 'Stories selecionados', done: false, assignee: 'Social', deadline: addDaysIso(3) },
+        ],
+      };
+      board.highlights.push(hl);
+      selectEntity('highlight', hl.id);
+      showToast('Destaque criado! Personalize no painel à direita.');
+    }
+
+    function updateSelectedHighlight(field, val, coalesceKey = null) {
+      if (ui.selectedKind !== 'highlight') return;
+      const hl = getSelectedEntity();
+      if (!hl) return;
+      recordHistory('Editar destaque', coalesceKey ? `${coalesceKey}:${hl.id}` : null);
+      hl[field] = val;
+      renderHighlights();
+      if (field === 'name') {
+        document.getElementById('insp-title').textContent = val || 'Destaque';
+        document.getElementById('hl-stage-name').textContent = val || 'Destaque';
+      }
+      if (field === 'icon' || field === 'bgColor') syncInspectorUI();
+    }
+
+    async function handleHighlightCoverUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file || ui.selectedKind !== 'highlight') return;
+      e.target.value = '';
+      const hl = getSelectedEntity();
+      if (!hl) return;
+      const url = await compressImageFileToDataUrl(file, 360, 0.8);
+      recordHistory('Capa do destaque');
+      hl.coverUrl = url;
+      syncAllUI();
+      showToast('Capa do destaque atualizada!');
+    }
+
+    function removeHighlightCover() {
+      const hl = getSelectedEntity();
+      if (!hl || ui.selectedKind !== 'highlight') return;
+      recordHistory('Remover capa do destaque');
+      hl.coverUrl = null;
+      syncAllUI();
+    }
+
+    // =========================================================================
+    // 9. PERSONALIZAÇÃO DO PERFIL
+    // =========================================================================
+    function openProfileModal() {
+      const p = board.profile;
+      document.getElementById('modal-avatar-preview').src = p.avatarUrl || makeDemoAvatar();
+      document.getElementById('pf-username').value = p.username || '';
+      document.getElementById('pf-name').value = p.displayName || '';
+      document.getElementById('pf-category').value = p.category || '';
+      document.getElementById('pf-link').value = p.link || '';
+      document.getElementById('pf-bio').value = p.bio || '';
+      document.getElementById('pf-followers').value = p.followers || '';
+      document.getElementById('pf-following').value = p.following || '';
+      document.getElementById('pf-verified').checked = !!p.verified;
+
+      const m = document.getElementById('profile-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeProfileModal() {
+      const m = document.getElementById('profile-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function saveProfileModal() {
+      recordHistory('Personalizar perfil');
+      board.profile.username = document.getElementById('pf-username').value.trim().replace(/^@/, '') || 'empresa';
+      board.profile.displayName = document.getElementById('pf-name').value.trim();
+      board.profile.category = document.getElementById('pf-category').value.trim();
+      board.profile.link = document.getElementById('pf-link').value.trim();
+      board.profile.bio = document.getElementById('pf-bio').value;
+      board.profile.followers = document.getElementById('pf-followers').value.trim();
+      board.profile.following = document.getElementById('pf-following').value.trim();
+      board.profile.verified = document.getElementById('pf-verified').checked;
+      closeProfileModal();
+      renderProfileHeader();
+      showToast('Perfil atualizado!');
+    }
+
+    async function handleAvatarUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      e.target.value = '';
+      const url = await compressImageFileToDataUrl(file, 320, 0.82);
+      recordHistory('Trocar foto de perfil');
+      board.profile.avatarUrl = url;
+      document.getElementById('modal-avatar-preview').src = url;
+      renderProfileHeader();
+      showToast('Foto de perfil atualizada!');
+    }
+
+    // =========================================================================
+    // 10. SALVAR & IMPORTAR PROJETO (.fgrid.json)
+    // =========================================================================
+    function saveProjectJson() {
+      const safeUser = (projectSession.name || board.profile.username || 'board-social').replace(/[^a-zA-Z0-9_-]+/g, '-');
+      const payload = {
+        format: 'flowgrid-project',
+        version: 2,
+        name: projectSession.name || board.profile.displayName || 'Projeto Grid Social',
+        savedAt: new Date().toISOString(),
+        gridAspect: ui.gridAspect,
+        profile: board.profile,
+        highlights: board.highlights,
+        posts: board.posts,
+        stories: board.stories,
+      };
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `flowgrid-${safeUser}.fgrid.json`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      showToast(`Backup salvo em flowgrid-${safeUser}.fgrid.json!`);
+    }
+
+    async function handleImportProject(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      e.target.value = '';
+      try {
+        const data = JSON.parse(await file.text());
+        if (!data || !data.profile || !Array.isArray(data.posts)) {
+          throw new Error('INVALID');
+        }
+        const importedName = data.name || data.profile.displayName || file.name.replace(/\.fgrid\.json$|\.json$/i, '');
+        if (!projectSession.id) {
+          projectSession.id = generateUniqueProjectId(importedName);
+          projectSession.name = importedName;
+          updateBrowserProjectParam(projectSession.id);
+          setWorkspaceMode('board');
+        }
+        recordHistory('Importar projeto');
+        board.profile = data.profile;
+        board.highlights = data.highlights || [];
+        board.posts = data.posts || [];
+        board.stories = data.stories || [];
+        if (data.gridAspect) {
+          ui.gridAspect = data.gridAspect;
+          document.getElementById('lbl-grid-aspect').textContent = `Feed ${ui.gridAspect}`;
+        }
+        ui.selectedKind = 'post';
+        ui.selectedId = null;
+        ui.modalOpen = false;
+        syncAllUI();
+        await scheduleCloudSave(true);
+        attachProjectRealtimeListener(projectSession.id);
+        showToast(`Projeto "${importedName}" importado e pronto para compartilhar!`);
+      } catch (_) {
+        showToast('Arquivo inválido. Selecione um arquivo .fgrid.json salvo no Grid Social.', true);
+      }
+    }
+
+    // =========================================================================
+    // 11. INICIALIZAÇÃO & ATALHOS DE TECLADO
+    // =========================================================================
+    window.onload = async function () {
+      try {
+        if (localStorage.getItem(THEME_KEY) === 'dark') applyGridTheme(true);
+        const savedLocal = JSON.parse(localStorage.getItem(LOCAL_PROJECTS_KEY) || 'null');
+        if (Array.isArray(savedLocal) && savedLocal.length) {
+          projectSession.localProjectsCache = savedLocal;
+        }
+      } catch (_) {}
+
+      const lobbyPill = document.getElementById('lobby-cloud-pill');
+      if (window.FlowGridCloud) {
+        const res = await window.FlowGridCloud.init();
+        projectSession.cloudReady = !!res.enabled;
+        if (lobbyPill) {
+          lobbyPill.textContent = res.enabled ? 'Sincronização em tempo real ativa' : 'Modo local rápido';
+          lobbyPill.className = res.enabled
+            ? 'relative z-10 self-start sm:self-end px-3.5 py-1.5 rounded-full bg-emerald-500/15 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 shrink-0'
+            : 'relative z-10 self-start sm:self-end px-3.5 py-1.5 rounded-full glass-pill text-[11px] font-bold text-muted shrink-0';
+        }
+        if (res.enabled) {
+          projectSession.unsubList = window.FlowGridCloud.subscribeProjectsList(
+            (list) => {
+              projectSession.localProjectsCache = list;
+              persistLocalProjectsCache();
+              if (projectSession.mode === 'lobby') renderLobbyProjectsList();
+            },
+            () => {}
+          );
+        }
+      }
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const paramProjId = urlParams.get('projeto') || urlParams.get('project');
+      if (paramProjId) {
+        await openProjectById(paramProjId);
+      } else {
+        setWorkspaceMode('lobby');
+        renderLobbyProjectsList();
+      }
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (ui.modalOpen) closeDetailModal();
+          closeProfileModal();
+          closeShareModal();
+          return;
+        }
+        const tag = (e.target?.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if (projectSession.mode !== 'board') return;
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          if (e.shiftKey) redoAction(); else undoAction();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+          e.preventDefault();
+          redoAction();
+        }
+      });
+    };
+  </script>
+</body>
+</html>

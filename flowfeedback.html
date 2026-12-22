@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Martin Luz — Feedback</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            canvasBg: '#EDF4F9',
+            borderSubtle: 'rgba(20, 20, 19, 0.08)',
+            ink: '#141413',
+            muted: '#626C77',
+            fbSky: '#38BDF8',
+            fbSkyDeep: '#0284C7',
+            fbSkyLight: '#7DD3FC',
+            brandOrange: '#FF3B00',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      background-color: #EDF4F9;
+      background-image:
+        radial-gradient(at 10% 8%, rgba(125, 211, 252, 0.38) 0px, transparent 48%),
+        radial-gradient(at 88% 12%, rgba(56, 189, 248, 0.22) 0px, transparent 46%),
+        radial-gradient(at 50% 92%, rgba(255, 255, 255, 0.94) 0px, transparent 54%);
+      background-attachment: fixed;
+      color: #141413;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: -0.025em;
+    }
+
+    /* Superfícies Liquid Glass leves e fluidas (60fps) */
+    .liquid-topbar {
+      background: rgba(237, 244, 249, 0.72);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.84);
+      box-shadow: 0 4px 20px -12px rgba(2, 132, 199, 0.14);
+    }
+    .bento-glass,
+    .surface {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(20px) saturate(170%);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 18px 42px -22px rgba(15, 23, 42, 0.1), 0 2px 10px -3px rgba(15, 23, 42, 0.03);
+    }
+    .glass-pill,
+    .surface-soft {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(2, 132, 199, 0.13);
+    }
+    .glass-modal {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(36px) saturate(190%);
+      -webkit-backdrop-filter: blur(36px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.98);
+    }
+
+    /* Logo Squircle idêntico ao da nova Home (Balão Mascote em Azul Celeste) */
+    .app-squircle-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #E0F2FE 0%, #7DD3FC 58%, #38BDF8 100%);
+      border: 1px solid rgba(2, 132, 199, 0.18);
+      box-shadow:
+        0 10px 20px -8px rgba(56, 189, 248, 0.55),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.72);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .app-squircle-logo::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 22% 14%, rgba(255, 255, 255, 0.55) 0%, transparent 56%);
+      pointer-events: none;
+    }
+    .app-squircle-logo:hover {
+      transform: scale(1.06) rotate(-3deg);
+    }
+
+    .btn-sky {
+      background: linear-gradient(135deg, #38BDF8 0%, #0284C7 100%);
+      color: #FFFFFF;
+      border: 1px solid rgba(2, 132, 199, 0.35);
+      box-shadow: 0 10px 22px -10px rgba(2, 132, 199, 0.55);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-sky:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-dark {
+      background: #141413;
+      color: #FFFFFF;
+      box-shadow: 0 8px 18px -8px rgba(20, 20, 19, 0.34);
+      transition: background-color 0.14s ease, transform 0.14s ease, color 0.14s ease;
+    }
+    .btn-dark:hover:not(:disabled) {
+      background: #0284C7;
+      transform: translateY(-1px);
+    }
+
+    /* Balões de feedback recebido */
+    .fb-card-private {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid rgba(20, 20, 19, 0.08);
+      border-radius: 8px 26px 26px 26px;
+      box-shadow: 0 12px 28px -18px rgba(15, 23, 42, 0.12);
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .fb-card-private:hover {
+      transform: translateY(-1px);
+      border-color: rgba(20, 20, 19, 0.18);
+    }
+    .fb-card-public {
+      background: linear-gradient(145deg, rgba(224, 242, 254, 0.85) 0%, rgba(255, 255, 255, 0.94) 65%);
+      border: 1.5px solid rgba(56, 189, 248, 0.42);
+      border-radius: 8px 26px 26px 26px;
+      box-shadow: 0 14px 30px -18px rgba(2, 132, 199, 0.22);
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .fb-card-public:hover {
+      transform: translateY(-1px);
+      border-color: rgba(2, 132, 199, 0.65);
+    }
+
+    /* Dark Mode sincronizado com a Home */
+    html.dark body {
+      background-color: #090D14;
+      background-image:
+        radial-gradient(at 12% 8%, rgba(56, 189, 248, 0.16) 0px, transparent 48%),
+        radial-gradient(at 88% 12%, rgba(2, 132, 199, 0.12) 0px, transparent 46%),
+        radial-gradient(at 50% 92%, rgba(125, 211, 252, 0.06) 0px, transparent 52%);
+      color: #F4F3EF;
+    }
+    html.dark .liquid-topbar {
+      background: rgba(12, 17, 26, 0.74);
+      border-bottom-color: rgba(255, 255, 255, 0.08);
+    }
+    html.dark .bento-glass,
+    html.dark .surface,
+    html.dark .glass-modal {
+      background: rgba(18, 24, 36, 0.88);
+      border-color: rgba(125, 211, 252, 0.13);
+      box-shadow: 0 20px 48px -20px rgba(0, 0, 0, 0.68);
+    }
+    html.dark .glass-pill,
+    html.dark .surface-soft {
+      background: rgba(27, 36, 52, 0.86);
+      border-color: rgba(125, 211, 252, 0.15);
+      color: #F4F3EF;
+    }
+    html.dark .fb-card-private {
+      background: rgba(24, 32, 46, 0.9);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    html.dark .fb-card-public {
+      background: linear-gradient(145deg, rgba(12, 74, 110, 0.42) 0%, rgba(24, 32, 46, 0.92) 70%);
+      border-color: rgba(56, 189, 248, 0.38);
+    }
+    html.dark .text-ink { color: #F4F3EF !important; }
+    html.dark .text-muted { color: #94A3B8 !important; }
+    html.dark .btn-dark { background: #F4F3EF; color: #0F172A; }
+    html.dark .btn-dark:hover:not(:disabled) { background: #38BDF8; color: #090D14; }
+    html.dark .bg-white { background-color: rgba(27, 36, 52, 0.94) !important; }
+    html.dark .bg-canvasBg { background-color: rgba(255, 255, 255, 0.06) !important; }
+    html.dark .border-borderSubtle { border-color: rgba(255, 255, 255, 0.1) !important; }
+    html.dark select option { background-color: #121824; color: #F4F3EF; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.32); border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- TOPBAR LIQUID GLASS (ALTERNADOR COLABORADOR vs PAINEL GESTOR)         -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 liquid-topbar px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <a href="./index.html" class="glass-pill hover:border-fbSkyDeep/45 px-3 py-1.5 rounded-full text-xs font-bold text-ink inline-flex items-center gap-1.5 no-underline shrink-0 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/></svg>
+        <span class="hidden sm:inline">Hub</span>
+      </a>
+
+      <div class="flex items-center gap-2.5 pl-2 border-l border-borderSubtle min-w-0">
+        <!-- Logo Squircle idêntico ao da nova Home (Mascote Balão) -->
+        <div class="app-squircle-logo" aria-hidden="true">
+          <svg class="w-6 h-6 relative z-10" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9 17.5C9 12.3 13.3 8 18.5 8H29.5C34.7 8 39 12.3 39 17.5V25C39 30.2 34.7 34.5 29.5 34.5H20L11.5 40.5V33.6C9.9 31.8 9 29.5 9 27V17.5Z" fill="#111113"/>
+            <ellipse cx="19.5" cy="20.5" rx="2.6" ry="3.6" fill="#FFFFFF"/>
+            <ellipse cx="28.5" cy="20.5" rx="2.6" ry="3.6" fill="#FFFFFF"/>
+            <path d="M20.5 27.2C22.2 29.2 25.8 29.2 27.5 27.2" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="font-display font-extrabold text-sm sm:text-base tracking-tight text-ink truncate">Feedback</span>
+            <span id="role-mode-pill" class="hidden md:inline-block px-2.5 py-0.5 rounded-full glass-pill text-[10px] font-extrabold text-muted leading-none">Recebidos</span>
+          </div>
+          <div class="text-[10px] font-semibold text-muted hidden lg:block">Martin Luz · Liderança &amp; Desenvolvimento</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alternador Central: Visão Colaborador vs Visão Gestor -->
+    <div class="flex items-center glass-pill rounded-full p-1 shrink-0">
+      <button type="button" id="tab-view-collab" onclick="switchFeedbackView('collaborator')"
+        class="px-3.5 py-1.5 rounded-full text-xs font-display font-extrabold bg-ink text-white inline-flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span>Colaborador</span>
+        <span id="collab-unread-pill" class="hidden px-1.5 rounded-full bg-fbSky text-[#090D14] text-[10px] font-mono font-extrabold">0</span>
+      </button>
+
+      <button type="button" id="tab-view-manager" onclick="switchFeedbackView('manager')"
+        class="px-3.5 py-1.5 rounded-full text-xs font-display font-bold text-muted hover:text-ink inline-flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>
+        </svg>
+        <span>Painel Gestor</span>
+      </button>
+    </div>
+
+    <!-- Direita: Atalho FlowSocial + Sino + Tema -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <a href="./flowsocial.html" class="glass-pill hover:border-fbSkyDeep/50 px-3.5 py-1.5 rounded-full text-xs font-bold text-ink no-underline hidden sm:inline-flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5 text-fbSkyDeep dark:text-fbSky" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <span>Ver no Social</span>
+      </a>
+
+      <!-- Sino de Notificações -->
+      <div class="relative shrink-0">
+        <button type="button" id="btn-fb-notif" onclick="toggleFbNotifications()"
+          class="w-9 h-9 rounded-full glass-pill hover:border-fbSkyDeep/50 flex items-center justify-center relative transition"
+          title="Notificações de Feedback" aria-label="Notificações de Feedback">
+          <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span id="fb-notif-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-fbSkyDeep text-white font-mono text-[9px] font-extrabold flex items-center justify-center shadow">0</span>
+        </button>
+
+        <div id="fb-notif-popover" class="hidden absolute right-0 mt-2 w-80 glass-modal rounded-[26px] shadow-2xl overflow-hidden z-50">
+          <div class="px-4 py-3 border-b border-borderSubtle flex items-center justify-between">
+            <span class="font-display text-xs font-extrabold text-ink">Notificações</span>
+            <button type="button" onclick="markAllFbNotificationsRead()" class="text-[11px] font-bold text-fbSkyDeep dark:text-fbSky hover:underline">
+              Marcar como lidas
+            </button>
+          </div>
+          <div id="fb-notif-list" class="max-h-72 overflow-y-auto divide-y divide-borderSubtle"></div>
+        </div>
+      </div>
+
+      <!-- Alternador Dark Mode -->
+      <button type="button" onclick="toggleFeedbackTheme()" title="Alternar tema" aria-label="Alternar tema"
+        class="w-9 h-9 rounded-full glass-pill flex items-center justify-center text-ink shrink-0 transition">
+        <svg id="fb-icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg id="fb-icon-sun" class="w-4 h-4 hidden text-fbSky" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- VISÃO 1: COLABORADOR (SOMENTE RECEBIMENTO DE FEEDBACKS DA GESTÃO)     -->
+  <!-- ===================================================================== -->
+  <main id="view-collaborator" class="flex-1 max-w-[1040px] w-full mx-auto px-4 sm:px-6 py-7 space-y-6 pb-20">
+
+    <!-- Hero Bento do Colaborador -->
+    <section class="bento-glass rounded-[32px] p-5 sm:p-7 space-y-5 relative overflow-hidden">
+      <div class="pointer-events-none absolute -right-14 -top-16 w-64 h-64 rounded-full bg-fbSky/20 blur-3xl"></div>
+
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div id="collab-hero-avatar" class="shrink-0"></div>
+          <div class="space-y-1 min-w-0">
+            <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-fbSky/20 text-sky-800 dark:text-fbSkyLight text-[10px] font-extrabold uppercase tracking-wider">
+              <span class="w-1.5 h-1.5 rounded-full bg-fbSkyDeep dark:bg-fbSky"></span>
+              Meus Feedbacks Recebidos
+            </span>
+            <h1 class="font-display text-xl sm:text-2xl font-extrabold text-ink tracking-tight truncate">
+              Caixa de <span id="lbl-inbox-owner">Mariana Costa</span>
+            </h1>
+            <p class="text-xs text-muted leading-relaxed">
+              Acompanhe os alinhamentos individuais (1:1) e os reconhecimentos públicos enviados pela liderança.
+            </p>
+          </div>
+        </div>
+
+        <!-- Seletor de Colaborador (para visualizar caixa) -->
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="text-[11px] font-bold text-muted hidden sm:inline">Visualizando:</span>
+          <select id="sel-fb-viewer" onchange="selectViewer(this.value)"
+            class="glass-pill rounded-full px-4 py-2 text-xs font-display font-extrabold text-ink focus:outline-none focus:border-fbSkyDeep">
+          </select>
+        </div>
+      </div>
+
+      <!-- 3 Mini KPIs da Caixa do Colaborador -->
+      <div class="relative z-10 grid grid-cols-3 gap-3 pt-1">
+        <div class="glass-pill rounded-2xl p-3.5 space-y-0.5">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-muted block">Total Recebidos</span>
+          <div id="kpi-collab-total" class="font-display text-xl sm:text-2xl font-extrabold text-ink">0</div>
+        </div>
+        <div class="glass-pill rounded-2xl p-3.5 space-y-0.5">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-muted block">Somente p/ Mim (1:1)</span>
+          <div id="kpi-collab-private" class="font-display text-xl sm:text-2xl font-extrabold text-ink">0</div>
+        </div>
+        <div class="glass-pill rounded-2xl p-3.5 space-y-0.5">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-muted block">Públicos no Social</span>
+          <div id="kpi-collab-public" class="font-display text-xl sm:text-2xl font-extrabold text-fbSkyDeep dark:text-fbSky">0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Barra de Filtros dos Feedbacks Recebidos -->
+    <div class="flex items-center justify-between gap-2 flex-wrap">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button type="button" id="cflt-all" onclick="setCollabFilter('all')"
+          class="px-4 py-1.5 rounded-full text-xs font-display font-extrabold bg-ink text-white transition">
+          Todos
+        </button>
+        <button type="button" id="cflt-private" onclick="setCollabFilter('private')"
+          class="px-4 py-1.5 rounded-full text-xs font-display font-bold glass-pill text-muted hover:text-ink transition">
+          Somente para mim (1:1)
+        </button>
+        <button type="button" id="cflt-public" onclick="setCollabFilter('public')"
+          class="px-4 py-1.5 rounded-full text-xs font-display font-bold glass-pill text-muted hover:text-ink transition">
+          Públicos no FlowSocial
+        </button>
+      </div>
+
+      <span class="text-[11px] font-semibold text-muted">Enviados exclusivamente por gestores</span>
+    </div>
+
+    <!-- Lista de Balões Recebidos -->
+    <section id="inbox-feedbacks-list" class="space-y-4"></section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VISÃO 2: PAINEL DO GESTOR (ENVIAR 1:1 OU PÚBLICO NO SOCIAL)           -->
+  <!-- ===================================================================== -->
+  <main id="view-manager" class="hidden flex-1 max-w-[1260px] w-full mx-auto px-4 sm:px-6 py-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start pb-20">
+
+    <!-- COLUNA ESQUERDA (7 COLUNAS): COMPOSITOR DE FEEDBACK DO GESTOR -->
+    <section class="lg:col-span-7 bento-glass rounded-[32px] p-5 sm:p-7 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-borderSubtle pb-4">
+        <div class="space-y-1">
+          <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-fbSky/20 text-sky-800 dark:text-fbSkyLight text-[10px] font-extrabold uppercase tracking-wider">
+            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-4.42 0-8 2.24-8 5v2h16v-2c0-2.76-3.58-5-8-5Z"/></svg>
+            <span>Canal Exclusivo da Liderança</span>
+          </span>
+          <h1 class="font-display text-xl sm:text-2xl font-extrabold text-ink">Enviar Feedback ao Colaborador</h1>
+        </div>
+
+        <!-- Quem está assinando como Gestor -->
+        <label class="block text-[10px] font-bold text-muted shrink-0">
+          Assinando como Gestor(a):
+          <select id="sel-manager-sender" onchange="selectManagerSender(this.value)"
+            class="mt-1 block glass-pill rounded-full px-3.5 py-1.5 text-xs font-display font-extrabold text-ink focus:outline-none">
+          </select>
+        </label>
+      </div>
+
+      <form onsubmit="handleSendFeedback(event)" class="space-y-5 text-xs">
+        <!-- 1. Escolha do Colaborador -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-display font-extrabold text-ink">1. Para qual colaborador? *</span>
+            <span id="lbl-selected-target" class="text-[11px] font-bold text-fbSkyDeep dark:text-fbSky"></span>
+          </div>
+          <div id="target-avatars-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- 2. Tipo / Clima do Feedback -->
+        <div class="space-y-2">
+          <span class="font-display font-extrabold text-ink block">2. Foco do Feedback</span>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="setFbCategory('Elogio & Reconhecimento')" id="fbcat-elogio"
+              class="py-2.5 px-3 rounded-full font-display font-extrabold bg-ink text-white transition">
+              Elogio
+            </button>
+            <button type="button" onclick="setFbCategory('Alinhamento & Evolução')" id="fbcat-melhor"
+              class="py-2.5 px-3 rounded-full font-display font-bold glass-pill text-ink hover:border-fbSkyDeep/50 transition">
+              Evolução 1:1
+            </button>
+            <button type="button" onclick="setFbCategory('Entrega & Parceria')" id="fbcat-parcer"
+              class="py-2.5 px-3 rounded-full font-display font-bold glass-pill text-ink hover:border-fbSkyDeep/50 transition">
+              Entrega
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Visibilidade: Somente para a pessoa (1:1) vs Público no FlowSocial -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-display font-extrabold text-ink">3. Onde este feedback será entregue? *</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Opção A: Somente para a pessoa (Privado 1:1) -->
+            <button type="button" onclick="setFbVisibility('private')" id="vis-btn-private"
+              class="p-3.5 rounded-2xl text-left flex items-start gap-3 transition bg-ink text-white shadow-sm">
+              <span class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0 mt-0.5">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+              </span>
+              <div class="min-w-0">
+                <div class="font-display text-xs font-extrabold">Somente para a pessoa</div>
+                <div class="text-[11px] opacity-80 leading-snug mt-0.5">Privado 1:1. Apenas o colaborador visualiza na caixa dele.</div>
+              </div>
+            </button>
+
+            <!-- Opção B: Público + Publicar no FlowSocial -->
+            <button type="button" onclick="setFbVisibility('public')" id="vis-btn-public"
+              class="p-3.5 rounded-2xl text-left flex items-start gap-3 transition glass-pill text-ink hover:border-fbSkyDeep/50">
+              <span class="w-9 h-9 rounded-xl bg-fbSky/20 text-fbSkyDeep dark:text-fbSky flex items-center justify-center shrink-0 mt-0.5">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>
+                </svg>
+              </span>
+              <div class="min-w-0">
+                <div class="font-display text-xs font-extrabold">Público no FlowSocial</div>
+                <div class="text-[11px] opacity-80 leading-snug mt-0.5">Envia para a pessoa e publica no mural social da agência.</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Aviso contextual quando Público estiver selecionado -->
+        <div id="public-social-banner" class="hidden rounded-2xl p-3.5 bg-fbSky/15 border border-fbSky/40 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-8 h-8 rounded-xl bg-fbSkyDeep text-white flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </span>
+            <div class="min-w-0">
+              <div class="font-display text-xs font-extrabold text-ink">Integração com FlowSocial ativa</div>
+              <p class="text-[11px] text-muted truncate">Ao enviar, um post de reconhecimento será publicado automaticamente no mural.</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-fbSkyDeep text-white text-[10px] font-extrabold shrink-0">Mural</span>
+        </div>
+
+        <!-- 4. Mensagem -->
+        <label class="block space-y-1.5">
+          <span class="font-display font-extrabold text-ink block">4. Mensagem do Gestor *</span>
+          <textarea id="inp-fb-message" rows="4" required maxlength="500"
+            placeholder="Escreva um feedback construtivo, claro e específico sobre a entrega ou evolução..."
+            class="w-full glass-pill rounded-2xl p-4 text-xs sm:text-sm text-ink placeholder:text-muted/75 leading-relaxed focus:outline-none focus:border-fbSkyDeep resize-none"></textarea>
+        </label>
+
+        <button type="submit" id="btn-submit-feedback"
+          class="w-full btn-sky py-3.5 rounded-full text-xs sm:text-sm font-display font-extrabold inline-flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+          <span id="lbl-submit-feedback">Enviar Feedback Individual (1:1)</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- COLUNA DIREITA (5 COLUNAS): HISTÓRICO ENVIADO PELA GESTÃO -->
+    <aside class="lg:col-span-5 bento-glass rounded-[32px] p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between gap-2 border-b border-borderSubtle pb-3.5">
+        <div>
+          <h2 class="font-display text-base font-extrabold text-ink">Enviados pela Liderança</h2>
+          <p class="text-[11px] text-muted">Histórico de feedbacks 1:1 e públicos</p>
+        </div>
+        <span id="lbl-manager-sent-count" class="px-3 py-1 rounded-full bg-ink text-white font-mono text-xs font-extrabold">0</span>
+      </div>
+
+      <!-- Filtro rápido do histórico -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button type="button" id="mflt-all" onclick="setManagerHistoryFilter('all')"
+          class="px-3 py-1 rounded-full text-[11px] font-display font-extrabold bg-ink text-white transition">
+          Todos
+        </button>
+        <button type="button" id="mflt-private" onclick="setManagerHistoryFilter('private')"
+          class="px-3 py-1 rounded-full text-[11px] font-display font-bold glass-pill text-muted hover:text-ink transition">
+          Privados 1:1
+        </button>
+        <button type="button" id="mflt-public" onclick="setManagerHistoryFilter('public')"
+          class="px-3 py-1 rounded-full text-[11px] font-display font-bold glass-pill text-muted hover:text-ink transition">
+          Públicos (Social)
+        </button>
+      </div>
+
+      <div id="manager-sent-list" class="space-y-3 max-h-[560px] overflow-y-auto pr-1"></div>
+    </aside>
+
+  </main>
+
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    const THEME_KEY = 'martinluz_theme_v1';
+    const FB_STORAGE_KEY = 'flowhub_flowfeedback_v2';
+    const LEGACY_FB_KEY = 'flowhub_flowfeedback_v1';
+    const SOCIAL_KEY = 'flowhub_flowsocial_posts_v3';
+    const HUB_USERS_KEY = 'flowhub_agency_v4';
+    const AVATARS_KEY = 'flowhub_user_avatars_v1';
+    const FB_NOTIFS_KEY = 'flowhub_flowfeedback_notifs_v1';
+
+    function applyFeedbackTheme(isDark) {
+      document.documentElement.classList.toggle('dark', !!isDark);
+      document.getElementById('fb-icon-moon')?.classList.toggle('hidden', !!isDark);
+      document.getElementById('fb-icon-sun')?.classList.toggle('hidden', !isDark);
+    }
+
+    function toggleFeedbackTheme() {
+      const next = !document.documentElement.classList.contains('dark');
+      try { localStorage.setItem(THEME_KEY, next ? 'dark' : 'light'); } catch (_) {}
+      applyFeedbackTheme(next);
+    }
+
+    function stripEmojis(str) {
+      return String(str ?? '')
+        .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    const DEFAULT_TEAM = [
+      { id: 'u-mariana', name: 'Mariana Costa',    role: 'Design & Criação',     access: 'Colaborador', avatarBg: '#FF3B00', photo: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=160&q=80' },
+      { id: 'u-lucas',   name: 'Lucas Andrade',    role: 'Tráfego & Mídia',      access: 'Colaborador', avatarBg: '#0284C7', photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80' },
+      { id: 'u-camila',  name: 'Camila Ferreira',  role: 'Social Media',         access: 'Colaborador', avatarBg: '#F48C06', photo: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80' },
+      { id: 'u-rafael',  name: 'Rafael Mendes',    role: 'Vídeo & Motion',       access: 'Colaborador', avatarBg: '#10B981', photo: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=80' },
+      { id: 'u-gestor',  name: 'Beatriz Nogueira', role: 'Atendimento & Gestão', access: 'Gestor',      avatarBg: '#D90429', photo: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=160&q=80' },
+    ];
+
+    const state = {
+      viewMode: 'collaborator', // 'collaborator' | 'manager'
+      team: [...DEFAULT_TEAM],
+      avatars: {},
+      viewerId: 'u-mariana',
+      managerSenderId: 'u-gestor',
+      targetId: 'u-mariana',
+      category: 'Elogio & Reconhecimento',
+      visibility: 'private', // 'private' | 'public'
+      collabFilter: 'all',
+      managerFilter: 'all',
+      items: [],
+      notifications: []
+    };
+
+    function getInitials(name) {
+      const p = String(name || 'ML').trim().split(/\s+/);
+      return ((p[0]?.[0] || '') + (p[1]?.[0] || p[0]?.[1] || '')).toUpperCase();
+    }
+
+    function getContrastText(hex) {
+      const clean = String(hex || '#141413').replace('#', '');
+      if (clean.length !== 6) return '#FFFFFF';
+      const yiq = (parseInt(clean.slice(0, 2), 16) * 299 + parseInt(clean.slice(2, 4), 16) * 587 + parseInt(clean.slice(4, 6), 16) * 114) / 1000;
+      return yiq >= 150 ? '#141413' : '#FFFFFF';
+    }
+
+    function renderAvatarCircleHtml(member, sizeCls = 'w-9 h-9 text-xs') {
+      const photoUrl = (member?.id && state.avatars[member.id]) || (member?.name && state.avatars[member.name]) || member?.photo || '';
+      if (photoUrl) {
+        return `<img src="${photoUrl}" onerror="this.src='https://placehold.co/80x80/141413/FFFFFF?text=${encodeURIComponent(getInitials(member.name))}'" alt="${escapeHtml(member.name)}" class="${sizeCls} rounded-full object-cover shrink-0 border border-black/10" />`;
+      }
+      const bg = member?.avatarBg || '#0284C7';
+      return `<div class="${sizeCls} rounded-full font-display font-extrabold flex items-center justify-center shrink-0" style="background:${bg}; color:${getContrastText(bg)};">${escapeHtml(getInitials(member?.name || 'ML'))}</div>`;
+    }
+
+    function showToast(msg, isErr = false) {
+      const box = document.getElementById('toast-container');
+      if (!box) return;
+      const el = document.createElement('div');
+      el.className = 'bg-[#0F172A] text-white border border-fbSky/30 px-4 py-2.5 rounded-full text-xs font-semibold shadow-xl flex items-center gap-2';
+      el.innerHTML = `<span class="w-2 h-2 rounded-full ${isErr ? 'bg-rose-500' : 'bg-fbSky'}"></span><span>${escapeHtml(stripEmojis(msg))}</span>`;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    function createInitialFeedbacks() {
+      return [
+        {
+          id: 'fb-1',
+          targetId: 'u-mariana',
+          targetName: 'Mariana Costa',
+          category: 'Alinhamento & Evolução',
+          visibility: 'private',
+          senderId: 'u-gestor',
+          senderName: 'Beatriz Nogueira',
+          senderRole: 'Atendimento & Gestão',
+          message: 'Mariana, sua organização nos arquivos PSD e no Brandbook da Aura agilizou demais a passagem de bastão para mídia. No próximo sprint, vamos envolver você já no kickoff criativo com o cliente.',
+          dateLabel: 'Hoje, 09:15',
+          unread: true,
+          acknowledged: false
+        },
+        {
+          id: 'fb-2',
+          targetId: 'u-mariana',
+          targetName: 'Mariana Costa',
+          category: 'Elogio & Reconhecimento',
+          visibility: 'public',
+          senderId: 'u-gestor',
+          senderName: 'Beatriz Nogueira',
+          senderRole: 'Atendimento & Gestão',
+          message: 'Destaque da semana pela identidade visual impecável entregue na campanha de verão! O cliente aprovou de primeira sem pedir ajustes.',
+          dateLabel: 'Ontem, 18:10',
+          unread: false,
+          acknowledged: true
+        },
+        {
+          id: 'fb-3',
+          targetId: 'u-lucas',
+          targetName: 'Lucas Andrade',
+          category: 'Elogio & Reconhecimento',
+          visibility: 'public',
+          senderId: 'u-gestor',
+          senderName: 'Beatriz Nogueira',
+          senderRole: 'Atendimento & Gestão',
+          message: 'Parabéns pela otimização cirúrgica nas campanhas da Aura este mês! Reduzimos o CPA em 28% e batemos recorde de faturamento.',
+          dateLabel: 'Há 2 dias',
+          unread: true,
+          acknowledged: false
+        }
+      ];
+    }
+
+    function persistFeedbacks() {
+      try { localStorage.setItem(FB_STORAGE_KEY, JSON.stringify(state.items)); } catch (_) {}
+    }
+
+    function persistFbNotifications() {
+      try { localStorage.setItem(FB_NOTIFS_KEY, JSON.stringify(state.notifications)); } catch (_) {}
+    }
+
+    function pushHubNotification(toolId, icon, title, desc, link) {
+      try {
+        const raw = JSON.parse(localStorage.getItem(HUB_USERS_KEY) || 'null');
+        if (raw && Array.isArray(raw.notifications)) {
+          raw.notifications.unshift({
+            id: 'n-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+            toolId,
+            icon,
+            title: stripEmojis(title),
+            desc: stripEmojis(desc),
+            link,
+            time: 'Agora',
+            unread: true
+          });
+          localStorage.setItem(HUB_USERS_KEY, JSON.stringify(raw));
+        }
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // ALTERNÂNCIA ENTRE AS 2 VISUALIZAÇÕES: COLABORADOR vs PAINEL GESTOR
+    // =========================================================================
+    function switchFeedbackView(mode) {
+      state.viewMode = mode === 'manager' ? 'manager' : 'collaborator';
+      const isCollab = state.viewMode === 'collaborator';
+
+      document.getElementById('view-collaborator').classList.toggle('hidden', !isCollab);
+      document.getElementById('view-manager').classList.toggle('hidden', isCollab);
+
+      const pill = document.getElementById('role-mode-pill');
+      if (pill) {
+        pill.textContent = isCollab ? 'Recebidos' : 'Modo Gestor';
+        pill.className = isCollab
+          ? 'hidden md:inline-block px-2.5 py-0.5 rounded-full glass-pill text-[10px] font-extrabold text-muted leading-none'
+          : 'hidden md:inline-block px-2.5 py-0.5 rounded-full bg-fbSkyDeep text-white text-[10px] font-extrabold leading-none';
+      }
+
+      document.getElementById('tab-view-collab').className = isCollab
+        ? 'px-3.5 py-1.5 rounded-full text-xs font-display font-extrabold bg-ink text-white inline-flex items-center gap-1.5 transition'
+        : 'px-3.5 py-1.5 rounded-full text-xs font-display font-bold text-muted hover:text-ink inline-flex items-center gap-1.5 transition';
+
+      document.getElementById('tab-view-manager').className = !isCollab
+        ? 'px-3.5 py-1.5 rounded-full text-xs font-display font-extrabold bg-ink text-white inline-flex items-center gap-1.5 transition'
+        : 'px-3.5 py-1.5 rounded-full text-xs font-display font-bold text-muted hover:text-ink inline-flex items-center gap-1.5 transition';
+
+      if (isCollab) {
+        renderCollaboratorInbox();
+      } else {
+        renderTargetGrid();
+        renderManagerHistory();
+      }
+    }
+
+    // =========================================================================
+    // VISÃO 1: COLABORADOR (SOMENTE RECEBE FEEDBACKS)
+    // =========================================================================
+    function selectViewer(id) {
+      state.viewerId = id;
+      renderCollaboratorInbox();
+      renderFbNotifications();
+    }
+
+    function setCollabFilter(flt) {
+      state.collabFilter = flt;
+      ['all', 'private', 'public'].forEach(k => {
+        const btn = document.getElementById(`cflt-${k}`);
+        if (!btn) return;
+        btn.className = k === flt
+          ? 'px-4 py-1.5 rounded-full text-xs font-display font-extrabold bg-ink text-white transition'
+          : 'px-4 py-1.5 rounded-full text-xs font-display font-bold glass-pill text-muted hover:text-ink transition';
+      });
+      renderCollaboratorInbox();
+    }
+
+    function acknowledgeFeedback(fbId) {
+      const it = state.items.find(x => x.id === fbId);
+      if (!it) return;
+      it.unread = false;
+      it.acknowledged = true;
+      state.notifications.forEach(n => {
+        if (n.fbId === fbId || n.targetId === it.targetId) n.unread = false;
+      });
+      persistFeedbacks();
+      persistFbNotifications();
+      renderCollaboratorInbox();
+      renderFbNotifications();
+      showToast('Leitura confirmada ao gestor.');
+    }
+
+    function renderCollaboratorInbox() {
+      const viewer = state.team.find(u => u.id === state.viewerId) || state.team[0];
+      if (!viewer) return;
+
+      const ownerEl = document.getElementById('lbl-inbox-owner');
+      const heroAv = document.getElementById('collab-hero-avatar');
+      if (ownerEl) ownerEl.textContent = viewer.name;
+      if (heroAv) heroAv.innerHTML = renderAvatarCircleHtml(viewer, 'w-14 h-14 text-base');
+
+      const allMine = state.items.filter(it => it.targetId === viewer.id);
+      const privCount = allMine.filter(it => it.visibility !== 'public').length;
+      const pubCount = allMine.filter(it => it.visibility === 'public').length;
+      const unreadMine = allMine.filter(it => it.unread || !it.acknowledged).length;
+
+      document.getElementById('kpi-collab-total').textContent = allMine.length;
+      document.getElementById('kpi-collab-private').textContent = privCount;
+      document.getElementById('kpi-collab-public').textContent = pubCount;
+
+      const unreadPill = document.getElementById('collab-unread-pill');
+      if (unreadPill) {
+        unreadPill.textContent = unreadMine;
+        unreadPill.classList.toggle('hidden', unreadMine === 0);
+      }
+
+      const filtered = allMine.filter(it => {
+        const isPub = it.visibility === 'public';
+        if (state.collabFilter === 'private') return !isPub;
+        if (state.collabFilter === 'public') return isPub;
+        return true;
+      });
+
+      const box = document.getElementById('inbox-feedbacks-list');
+      if (!box) return;
+
+      if (!filtered.length) {
+        box.innerHTML = `
+          <div class="bento-glass rounded-[30px] p-12 text-center space-y-2.5">
+            <div class="w-12 h-12 rounded-2xl bg-fbSky/20 text-fbSkyDeep dark:text-fbSky mx-auto flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+            </div>
+            <div class="font-display text-sm font-extrabold text-ink">Nenhum feedback neste filtro para ${escapeHtml(viewer.name)}</div>
+            <p class="text-xs text-muted">Quando seu gestor enviar um alinhamento 1:1 ou reconhecimento público, ele aparecerá aqui.</p>
+          </div>
+        `;
+        return;
+      }
+
+      box.innerHTML = filtered.map(it => {
+        const isPublic = it.visibility === 'public';
+        const senderMember = state.team.find(m => m.id === it.senderId || m.name === it.senderName) || {
+          name: it.senderName || 'Liderança',
+          role: it.senderRole || 'Gestão',
+          avatarBg: '#0284C7'
+        };
+
+        return `
+          <article class="flex items-start gap-3.5">
+            <div class="pt-1 shrink-0">
+              ${renderAvatarCircleHtml(senderMember, 'w-11 h-11 text-xs')}
+            </div>
+
+            <div class="flex-1 min-w-0 ${isPublic ? 'fb-card-public' : 'fb-card-private'} p-5 space-y-3">
+              <div class="flex items-start justify-between gap-2 flex-wrap">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-display text-sm font-extrabold text-ink">${escapeHtml(senderMember.name)}</span>
+                    <span class="text-[11px] font-semibold text-muted">${escapeHtml(it.senderRole || senderMember.role || 'Gestor')}</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 flex-wrap mt-1">
+                    ${isPublic ? `
+                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-fbSkyDeep text-white text-[10px] font-extrabold">
+                        <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/></svg>
+                        <span>Público · Publicado no FlowSocial</span>
+                      </span>
+                    ` : `
+                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-ink text-white text-[10px] font-extrabold">
+                        <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <span>Somente para você (1:1)</span>
+                      </span>
+                    `}
+                    <span class="px-2.5 py-0.5 rounded-full glass-pill text-[10px] font-bold text-ink">${escapeHtml(stripEmojis(it.category))}</span>
+                  </div>
+                </div>
+
+                <span class="text-[11px] font-mono text-muted shrink-0">${escapeHtml(stripEmojis(it.dateLabel))}</span>
+              </div>
+
+              <p class="text-xs sm:text-sm text-ink leading-relaxed whitespace-pre-line">${escapeHtml(stripEmojis(it.message))}</p>
+
+              <div class="pt-2.5 border-t border-borderSubtle flex items-center justify-between gap-2 flex-wrap">
+                ${it.acknowledged ? `
+                  <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Leitura confirmada</span>
+                  </span>
+                ` : `
+                  <button type="button" onclick="acknowledgeFeedback('${escapeHtml(it.id)}')"
+                    class="btn-sky px-3.5 py-1.5 rounded-full text-[11px] font-display font-extrabold inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Confirmar leitura</span>
+                  </button>
+                `}
+
+                ${isPublic ? `
+                  <a href="./flowsocial.html" class="text-[11px] font-display font-extrabold text-fbSkyDeep dark:text-fbSky hover:underline inline-flex items-center gap-1 no-underline">
+                    <span>Ver no FlowSocial</span>
+                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                  </a>
+                ` : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // VISÃO 2: PAINEL DO GESTOR (ENVIAR 1:1 OU PÚBLICO NO SOCIAL)
+    // =========================================================================
+    function selectManagerSender(id) {
+      state.managerSenderId = id;
+      if (state.targetId === id) {
+        const other = state.team.find(u => u.id !== id);
+        if (other) state.targetId = other.id;
+      }
+      renderTargetGrid();
+    }
+
+    function selectTargetUser(id) {
+      state.targetId = id;
+      renderTargetGrid();
+    }
+
+    function renderTargetGrid() {
+      const grid = document.getElementById('target-avatars-grid');
+      if (!grid) return;
+
+      const recipients = state.team.filter(u => u.id !== state.managerSenderId);
+      if (!recipients.some(u => u.id === state.targetId) && recipients.length) {
+        state.targetId = recipients[0].id;
+      }
+
+      const activeTarget = state.team.find(u => u.id === state.targetId);
+      const lblTarget = document.getElementById('lbl-selected-target');
+      if (lblTarget && activeTarget) {
+        lblTarget.textContent = `${activeTarget.name} · ${activeTarget.role}`;
+      }
+
+      grid.innerHTML = recipients.map(u => {
+        const selected = u.id === state.targetId;
+        return `
+          <button type="button" onclick="selectTargetUser('${u.id}')"
+            class="p-2.5 rounded-2xl border text-left flex items-center gap-2.5 transition ${
+              selected
+                ? 'bg-ink text-white border-ink shadow-sm'
+                : 'glass-pill hover:border-fbSkyDeep/50 text-ink'
+            }">
+            ${renderAvatarCircleHtml(u, 'w-9 h-9 text-[10px]')}
+            <div class="min-w-0">
+              <div class="text-xs font-display font-extrabold truncate">${escapeHtml(u.name.split(' ')[0])}</div>
+              <div class="text-[10px] ${selected ? 'text-fbSkyLight' : 'text-muted'} truncate">${escapeHtml(u.role)}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setFbCategory(cat) {
+      state.category = cat;
+      const map = {
+        'Elogio & Reconhecimento': 'fbcat-elogio',
+        'Alinhamento & Evolução': 'fbcat-melhor',
+        'Entrega & Parceria': 'fbcat-parcer'
+      };
+      Object.entries(map).forEach(([c, id]) => {
+        const b = document.getElementById(id);
+        if (!b) return;
+        b.className = c === cat
+          ? 'py-2.5 px-3 rounded-full font-display font-extrabold bg-ink text-white transition'
+          : 'py-2.5 px-3 rounded-full font-display font-bold glass-pill text-ink hover:border-fbSkyDeep/50 transition';
+      });
+    }
+
+    function setFbVisibility(vis) {
+      state.visibility = vis === 'public' ? 'public' : 'private';
+      const isPub = state.visibility === 'public';
+
+      const privB = document.getElementById('vis-btn-private');
+      const pubB = document.getElementById('vis-btn-public');
+      const banner = document.getElementById('public-social-banner');
+      const lblSub = document.getElementById('lbl-submit-feedback');
+
+      if (privB) {
+        privB.className = !isPub
+          ? 'p-3.5 rounded-2xl text-left flex items-start gap-3 transition bg-ink text-white shadow-sm'
+          : 'p-3.5 rounded-2xl text-left flex items-start gap-3 transition glass-pill text-ink hover:border-fbSkyDeep/50';
+      }
+      if (pubB) {
+        pubB.className = isPub
+          ? 'p-3.5 rounded-2xl text-left flex items-start gap-3 transition bg-fbSkyDeep text-white shadow-sm'
+          : 'p-3.5 rounded-2xl text-left flex items-start gap-3 transition glass-pill text-ink hover:border-fbSkyDeep/50';
+        const iconBox = pubB.querySelector('span');
+        if (iconBox) {
+          iconBox.className = isPub
+            ? 'w-9 h-9 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0 mt-0.5'
+            : 'w-9 h-9 rounded-xl bg-fbSky/20 text-fbSkyDeep dark:text-fbSky flex items-center justify-center shrink-0 mt-0.5';
+        }
+      }
+      if (banner) banner.classList.toggle('hidden', !isPub);
+      if (lblSub) {
+        lblSub.textContent = isPub
+          ? 'Enviar Feedback & Publicar no FlowSocial'
+          : 'Enviar Feedback Individual (1:1)';
+      }
+    }
+
+    function crossPostToFlowSocial(manager, target, message, category) {
+      try {
+        const raw = JSON.parse(localStorage.getItem(SOCIAL_KEY) || '[]');
+        const list = Array.isArray(raw) ? raw : [];
+        list.unshift({
+          id: 'sp-kudos-' + Date.now(),
+          authorId: manager.id,
+          authorName: manager.name,
+          authorRole: manager.role,
+          tag: 'Reconhecimento Público',
+          cardTint: 'feed-card-blue',
+          postType: 'kudos',
+          isManagerKudos: true,
+          targetName: target.name,
+          headline: `Feedback Público para **${target.name}** (${target.role}) · ${stripEmojis(category)}`,
+          body: stripEmojis(message),
+          media: [],
+          images: [],
+          timeLabel: 'Agora mesmo',
+          viewsCount: 1,
+          reactions: { '🏆': 1, '❤️': 1 },
+          userReactions: {},
+          comments: []
+        });
+        localStorage.setItem(SOCIAL_KEY, JSON.stringify(list));
+      } catch (_) {}
+    }
+
+    function handleSendFeedback(e) {
+      e.preventDefault();
+      const target = state.team.find(u => u.id === state.targetId) || state.team[0];
+      const manager = state.team.find(u => u.id === state.managerSenderId) || state.team.find(u => u.id === 'u-gestor') || state.team[0];
+      const msgInp = document.getElementById('inp-fb-message');
+      const message = stripEmojis((msgInp?.value || '').trim());
+      if (!target || !message) return;
+
+      const isPublic = state.visibility === 'public';
+
+      const newItem = {
+        id: 'fb-' + Date.now(),
+        targetId: target.id,
+        targetName: target.name,
+        category: state.category,
+        visibility: isPublic ? 'public' : 'private',
+        senderId: manager.id,
+        senderName: manager.name,
+        senderRole: manager.role,
+        message,
+        dateLabel: 'Agora mesmo',
+        unread: true,
+        acknowledged: false
+      };
+
+      state.items.unshift(newItem);
+      persistFeedbacks();
+
+      state.notifications.unshift({
+        id: 'fbn-' + Date.now(),
+        fbId: newItem.id,
+        targetId: target.id,
+        title: isPublic
+          ? `${manager.name} publicou um reconhecimento p/ ${target.name}`
+          : `Novo feedback 1:1 de ${manager.name} p/ ${target.name}`,
+        desc: message.slice(0, 80),
+        time: 'Agora',
+        unread: true
+      });
+      persistFbNotifications();
+
+      pushHubNotification(
+        'flowfeedback',
+        'chat',
+        isPublic ? `Feedback público para ${target.name}` : `Feedback 1:1 para ${target.name}`,
+        message.slice(0, 80),
+        './flowfeedback.html'
+      );
+
+      if (isPublic) {
+        crossPostToFlowSocial(manager, target, message, state.category);
+        pushHubNotification(
+          'flowsocial',
+          'trophy',
+          'Feedback publicado no FlowSocial',
+          `${manager.name} destacou ${target.name} no mural da agência.`,
+          './flowsocial.html'
+        );
+        showToast(`Feedback enviado para ${target.name} e publicado no FlowSocial.`);
+      } else {
+        showToast(`Feedback individual (1:1) enviado para ${target.name}.`);
+      }
+
+      if (msgInp) msgInp.value = '';
+      renderManagerHistory();
+      renderCollaboratorInbox();
+      renderFbNotifications();
+    }
+
+    function setManagerHistoryFilter(flt) {
+      state.managerFilter = flt;
+      ['all', 'private', 'public'].forEach(k => {
+        const btn = document.getElementById(`mflt-${k}`);
+        if (!btn) return;
+        btn.className = k === flt
+          ? 'px-3 py-1 rounded-full text-[11px] font-display font-extrabold bg-ink text-white transition'
+          : 'px-3 py-1 rounded-full text-[11px] font-display font-bold glass-pill text-muted hover:text-ink transition';
+      });
+      renderManagerHistory();
+    }
+
+    function deleteFeedbackItem(fbId) {
+      state.items = state.items.filter(x => x.id !== fbId);
+      persistFeedbacks();
+      renderManagerHistory();
+      renderCollaboratorInbox();
+      showToast('Feedback removido do histórico.');
+    }
+
+    function renderManagerHistory() {
+      const cntEl = document.getElementById('lbl-manager-sent-count');
+      if (cntEl) cntEl.textContent = state.items.length;
+
+      const filtered = state.items.filter(it => {
+        const isPub = it.visibility === 'public';
+        if (state.managerFilter === 'private') return !isPub;
+        if (state.managerFilter === 'public') return isPub;
+        return true;
+      });
+
+      const box = document.getElementById('manager-sent-list');
+      if (!box) return;
+
+      if (!filtered.length) {
+        box.innerHTML = `<div class="glass-pill rounded-2xl p-8 text-center text-xs text-muted">Nenhum feedback enviado neste filtro ainda.</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map(it => {
+        const isPublic = it.visibility === 'public';
+        const targetMember = state.team.find(m => m.id === it.targetId || m.name === it.targetName) || { name: it.targetName || 'Colaborador', avatarBg: '#0284C7' };
+
+        return `
+          <div class="glass-pill rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${renderAvatarCircleHtml(targetMember, 'w-8 h-8 text-[10px]')}
+                <div class="min-w-0">
+                  <div class="font-display text-xs font-extrabold text-ink truncate">Para: ${escapeHtml(targetMember.name)}</div>
+                  <div class="text-[10px] text-muted truncate">Por ${escapeHtml(it.senderName || 'Gestão')} · ${escapeHtml(it.dateLabel || '')}</div>
+                </div>
+              </div>
+
+              <button type="button" onclick="deleteFeedbackItem('${escapeHtml(it.id)}')" title="Excluir feedback" aria-label="Excluir feedback"
+                class="w-7 h-7 rounded-full hover:bg-rose-500/15 text-muted hover:text-rose-600 flex items-center justify-center shrink-0 transition">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+
+            <p class="text-xs text-ink leading-relaxed line-clamp-3">${escapeHtml(stripEmojis(it.message))}</p>
+
+            <div class="pt-2 border-t border-borderSubtle flex items-center justify-between gap-2 flex-wrap text-[10px]">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full font-extrabold ${isPublic ? 'bg-fbSkyDeep text-white' : 'bg-ink text-white'}">
+                  ${isPublic ? 'Público · Social' : 'Privado 1:1'}
+                </span>
+                <span class="text-muted font-semibold">${escapeHtml(stripEmojis(it.category))}</span>
+              </div>
+
+              <span class="font-bold ${it.acknowledged ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}">
+                ${it.acknowledged ? 'Lido pelo colaborador' : 'Aguardando leitura'}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // NOTIFICAÇÕES
+    // =========================================================================
+    function toggleFbNotifications() {
+      const pop = document.getElementById('fb-notif-popover');
+      if (!pop) return;
+      pop.classList.toggle('hidden');
+      renderFbNotifications();
+    }
+
+    function markAllFbNotificationsRead() {
+      state.notifications.forEach(n => { n.unread = false; });
+      state.items.forEach(it => { if (it.targetId === state.viewerId) it.unread = false; });
+      persistFeedbacks();
+      persistFbNotifications();
+      renderFbNotifications();
+      renderCollaboratorInbox();
+      showToast('Notificações marcadas como lidas.');
+    }
+
+    function handleFbNotificationClick(notifId, targetUserId) {
+      const n = state.notifications.find(x => x.id === notifId);
+      if (n) n.unread = false;
+      persistFbNotifications();
+      document.getElementById('fb-notif-popover')?.classList.add('hidden');
+      if (targetUserId) {
+        const sel = document.getElementById('sel-fb-viewer');
+        if (sel) sel.value = targetUserId;
+        state.viewerId = targetUserId;
+        switchFeedbackView('collaborator');
+      } else {
+        renderFbNotifications();
+      }
+    }
+
+    function renderFbNotifications() {
+      const unreadCount = state.notifications.filter(n => n.unread).length;
+      const badge = document.getElementById('fb-notif-badge');
+      if (badge) {
+        badge.textContent = unreadCount;
+        badge.classList.toggle('hidden', unreadCount === 0);
+      }
+      const list = document.getElementById('fb-notif-list');
+      if (!list) return;
+      if (!state.notifications.length) {
+        list.innerHTML = `<div class="p-6 text-center text-xs text-muted">Nenhuma notificação por aqui.</div>`;
+        return;
+      }
+      list.innerHTML = state.notifications.map(n => `
+        <button type="button" onclick="handleFbNotificationClick('${escapeHtml(n.id)}', '${escapeHtml(n.targetId || '')}')"
+          class="w-full px-4 py-3 text-left flex items-start gap-2.5 hover:bg-fbSky/10 transition ${n.unread ? 'bg-fbSky/10' : ''}">
+          <span class="w-7 h-7 rounded-xl bg-fbSkyDeep text-white flex items-center justify-center shrink-0">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="text-xs font-extrabold text-ink truncate">${escapeHtml(stripEmojis(n.title))}</span>
+              <span class="text-[9px] font-mono text-muted shrink-0">${escapeHtml(n.time)}</span>
+            </div>
+            <p class="text-[11px] text-muted leading-snug mt-0.5">${escapeHtml(stripEmojis(n.desc))}</p>
+          </div>
+          ${n.unread ? '<span class="w-2 h-2 rounded-full bg-fbSkyDeep mt-1.5 shrink-0"></span>' : ''}
+        </button>
+      `).join('');
+    }
+
+    // =========================================================================
+    // INICIALIZAÇÃO
+    // =========================================================================
+    window.onload = function () {
+      try {
+        if (localStorage.getItem(THEME_KEY) === 'dark') applyFeedbackTheme(true);
+
+        const hubRaw = JSON.parse(localStorage.getItem(HUB_USERS_KEY) || 'null');
+        if (hubRaw && Array.isArray(hubRaw.users) && hubRaw.users.length) {
+          state.team = hubRaw.users.map(u => {
+            const def = DEFAULT_TEAM.find(d => d.id === u.id);
+            return { ...def, ...u };
+          });
+          if (hubRaw.activeUserId) state.viewerId = hubRaw.activeUserId;
+        }
+
+        const avRaw = JSON.parse(localStorage.getItem(AVATARS_KEY) || 'null');
+        if (avRaw && typeof avRaw === 'object') state.avatars = avRaw;
+      } catch (_) {}
+
+      // Define gestor padrão
+      const managers = state.team.filter(u =>
+        u.access === 'Gestor' || u.access === 'Admin' || /gest|head|diret|líder|lider/i.test(u.role || '')
+      );
+      const defaultMgr = managers[0] || state.team.find(u => u.id === 'u-gestor') || state.team[state.team.length - 1];
+      state.managerSenderId = defaultMgr.id;
+
+      // Popula seletor de caixa do colaborador
+      const viewerSel = document.getElementById('sel-fb-viewer');
+      if (viewerSel) {
+        viewerSel.innerHTML = state.team.map(u =>
+          `<option value="${u.id}" ${u.id === state.viewerId ? 'selected' : ''}>${escapeHtml(u.name)}</option>`
+        ).join('');
+      }
+
+      // Popula seletor de gestor remetente
+      const mgrPool = managers.length ? managers : state.team;
+      const mgrSel = document.getElementById('sel-manager-sender');
+      if (mgrSel) {
+        mgrSel.innerHTML = mgrPool.map(m =>
+          `<option value="${m.id}" ${m.id === state.managerSenderId ? 'selected' : ''}>${escapeHtml(m.name)} (${escapeHtml(m.role)})</option>`
+        ).join('');
+      }
+
+      state.targetId = state.team.find(u => u.id !== state.managerSenderId)?.id || state.team[0].id;
+
+      // Carrega feedbacks salvos (migrando itens antigos anônimos para 1:1 da gestão se existirem)
+      try {
+        const saved = JSON.parse(localStorage.getItem(FB_STORAGE_KEY) || localStorage.getItem(LEGACY_FB_KEY) || 'null');
+        if (Array.isArray(saved) && saved.length) {
+          state.items = saved.map(it => ({
+            ...it,
+            visibility: it.visibility === 'public' ? 'public' : 'private',
+            senderId: it.senderId || defaultMgr.id,
+            senderName: (!it.senderName || it.senderName === 'Anônimo') ? defaultMgr.name : it.senderName,
+            senderRole: it.senderRole || defaultMgr.role,
+            acknowledged: !!it.acknowledged
+          }));
+        }
+      } catch (_) {}
+
+      if (!state.items.length) {
+        state.items = createInitialFeedbacks();
+        persistFeedbacks();
+      }
+
+      try {
+        const savedNotifs = JSON.parse(localStorage.getItem(FB_NOTIFS_KEY) || 'null');
+        if (Array.isArray(savedNotifs) && savedNotifs.length) {
+          state.notifications = savedNotifs;
+        } else {
+          state.notifications = state.items.filter(it => it.unread).map(it => ({
+            id: 'fbn-init-' + it.id,
+            fbId: it.id,
+            targetId: it.targetId,
+            title: `Feedback de ${it.senderName} p/ ${it.targetName}`,
+            desc: stripEmojis(it.message).slice(0, 80),
+            time: it.dateLabel || 'Hoje',
+            unread: true
+          }));
+          persistFbNotifications();
+        }
+      } catch (_) {}
+
+      window.addEventListener('click', (e) => {
+        const pop = document.getElementById('fb-notif-popover');
+        const btn = document.getElementById('btn-fb-notif');
+        if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target) && !btn?.contains(e.target)) {
+          pop.classList.add('hidden');
+        }
+      });
+
+      // Se o usuário ativo já for gestor ou vier com ?modo=gestor, abre no painel do gestor
+      const params = new URLSearchParams(window.location.search);
+      const activeUser = state.team.find(u => u.id === state.viewerId);
+      const startAsManager = params.get('modo') === 'gestor' || activeUser?.access === 'Gestor' || activeUser?.access === 'Admin';
+
+      setFbVisibility('private');
+      renderFbNotifications();
+      renderTargetGrid();
+      renderManagerHistory();
+      renderCollaboratorInbox();
+      switchFeedbackView(startAsManager ? 'manager' : 'collaborator');
+    };
+  </script>
+</body>
+</html>

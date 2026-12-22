@@ -1,0 +1,2133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Martin Luz — FlowReembolso (Presencial & Despesas)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- jsPDF para geração do Recibo Oficial em PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            canvasBg: '#EDF3F0',
+            borderSubtle: 'rgba(20, 20, 19, 0.08)',
+            ink: '#141413',
+            muted: '#616B66',
+            rbEmerald: '#10B981',
+            rbMint: '#34D399',
+            rbMintLight: '#6EE7B7',
+            rbGold: '#FDE047',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      background-color: #EDF3F0;
+      background-image:
+        radial-gradient(at 10% 8%, rgba(110, 231, 183, 0.34) 0px, transparent 48%),
+        radial-gradient(at 88% 12%, rgba(253, 224, 71, 0.18) 0px, transparent 44%),
+        radial-gradient(at 50% 92%, rgba(255, 255, 255, 0.92) 0px, transparent 54%);
+      background-attachment: fixed;
+      color: #141413;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: -0.025em;
+    }
+
+    /* Superfícies Liquid Glass leves e fluidas */
+    .liquid-topbar {
+      background: rgba(238, 244, 241, 0.72);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow: 0 4px 20px -12px rgba(16, 185, 129, 0.14);
+    }
+    .bento-glass,
+    .surface {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(20px) saturate(170%);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow: 0 18px 42px -22px rgba(16, 185, 129, 0.12), 0 2px 10px -3px rgba(20, 20, 19, 0.03);
+    }
+    .glass-pill,
+    .surface-soft {
+      background: rgba(255, 255, 255, 0.84);
+      border: 1px solid rgba(16, 185, 129, 0.14);
+    }
+    .glass-modal {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(36px) saturate(190%);
+      -webkit-backdrop-filter: blur(36px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.98);
+    }
+
+    /* Logo Squircle idêntico ao da nova Home (Menta/Esmeralda + Carteira Mascote + Moeda Ouro) */
+    .app-squircle-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #6EE7B7 0%, #34D399 58%, #10B981 100%);
+      border: 1px solid rgba(20, 20, 19, 0.08);
+      box-shadow:
+        0 10px 20px -8px rgba(16, 185, 129, 0.55),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.55);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .app-squircle-logo::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 22% 14%, rgba(255, 255, 255, 0.5) 0%, transparent 56%);
+      pointer-events: none;
+    }
+    .app-squircle-logo:hover {
+      transform: scale(1.06) rotate(-3deg);
+    }
+
+    .btn-primary,
+    .btn-lime {
+      background: linear-gradient(135deg, #34D399 0%, #10B981 100%);
+      color: #FFFFFF;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      box-shadow: 0 10px 22px -10px rgba(16, 185, 129, 0.58);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-primary:hover:not(:disabled),
+    .btn-lime:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-primary:disabled,
+    .btn-lime:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-dark {
+      background: #141413;
+      color: #FFFFFF;
+      box-shadow: 0 8px 18px -8px rgba(20, 20, 19, 0.34);
+      transition: background-color 0.14s ease, transform 0.14s ease;
+    }
+    .btn-dark:hover:not(:disabled) { background: #10B981; transform: translateY(-1px); }
+
+    /* Células do calendário presencial (leves e responsivas) */
+    .cal-day {
+      aspect-ratio: 1 / 0.88;
+      border-radius: 16px;
+      border: 1.5px solid rgba(20, 20, 19, 0.08);
+      background-color: rgba(255, 255, 255, 0.88);
+      transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+      user-select: none;
+    }
+    .cal-day:hover:not(:disabled) {
+      border-color: #10B981;
+      transform: translateY(-1px);
+    }
+    .cal-day.selected {
+      background: linear-gradient(145deg, #10B981 0%, #059669 100%);
+      border-color: #059669;
+      color: #FFFFFF;
+      box-shadow: 0 10px 20px -10px rgba(16, 185, 129, 0.65);
+    }
+    .cal-day.weekend:not(.selected) {
+      background-color: rgba(20, 20, 19, 0.03);
+      color: #939D98;
+    }
+
+    .rh-card {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      border-radius: 26px;
+      box-shadow: 0 14px 32px -18px rgba(16, 185, 129, 0.1);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .rh-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(16, 185, 129, 0.35);
+      box-shadow: 0 20px 40px -20px rgba(16, 185, 129, 0.18);
+    }
+
+    .no-spin::-webkit-outer-spin-button,
+    .no-spin::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .no-spin { -moz-appearance: textfield; appearance: textfield; }
+
+    /* Dark Mode sincronizado com a Home */
+    html.dark body {
+      background-color: #090E0C;
+      background-image:
+        radial-gradient(at 12% 8%, rgba(16, 185, 129, 0.16) 0px, transparent 48%),
+        radial-gradient(at 88% 12%, rgba(253, 224, 71, 0.07) 0px, transparent 44%),
+        radial-gradient(at 50% 92%, rgba(52, 211, 153, 0.09) 0px, transparent 52%);
+      color: #F4F3EF;
+    }
+    html.dark .liquid-topbar {
+      background: rgba(13, 20, 17, 0.72);
+      border-bottom-color: rgba(255, 255, 255, 0.08);
+    }
+    html.dark .bento-glass,
+    html.dark .surface,
+    html.dark .rh-card,
+    html.dark .glass-modal {
+      background: rgba(19, 27, 23, 0.88);
+      border-color: rgba(110, 231, 183, 0.12);
+      box-shadow: 0 20px 48px -20px rgba(0, 0, 0, 0.65);
+    }
+    html.dark .glass-pill,
+    html.dark .surface-soft {
+      background: rgba(27, 38, 33, 0.84);
+      border-color: rgba(110, 231, 183, 0.14);
+      color: #F4F3EF;
+    }
+    html.dark .cal-day {
+      background-color: rgba(27, 38, 33, 0.72);
+      border-color: rgba(255, 255, 255, 0.08);
+      color: #F4F3EF;
+    }
+    html.dark .cal-day.weekend:not(.selected) {
+      background-color: rgba(255, 255, 255, 0.025);
+      color: #6B7872;
+    }
+    html.dark .cal-day.selected {
+      background: linear-gradient(145deg, #34D399 0%, #10B981 100%);
+      border-color: #6EE7B7;
+      color: #091410;
+    }
+    html.dark .text-ink { color: #F4F3EF !important; }
+    html.dark .text-muted { color: #96A69E !important; }
+    html.dark .btn-dark { background: #F4F3EF; color: #141413; }
+    html.dark .btn-dark:hover:not(:disabled) { background: #34D399; color: #091410; }
+    html.dark .bg-white { background-color: rgba(27, 38, 33, 0.92) !important; }
+    html.dark .bg-canvasBg { background-color: rgba(255, 255, 255, 0.06) !important; }
+    html.dark .border-borderSubtle { border-color: rgba(255, 255, 255, 0.1) !important; }
+    html.dark select option { background-color: #131B17; color: #F4F3EF; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(16, 185, 129, 0.32); border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- TOPBAR LIQUID GLASS (COLABORADOR vs VISÃO RH)                         -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 liquid-topbar px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <a id="btn-back-hub" href="./index.html" class="glass-pill hover:border-ink/30 px-3 py-1.5 rounded-full text-xs font-bold text-ink inline-flex items-center gap-1.5 no-underline shrink-0 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/></svg>
+        <span class="hidden sm:inline">Hub</span>
+      </a>
+
+      <div class="flex items-center gap-2.5 pl-2 border-l border-borderSubtle min-w-0">
+        <!-- Logo Squircle idêntico ao da nova Home -->
+        <div class="app-squircle-logo" aria-hidden="true">
+          <svg class="w-6 h-6 relative z-10" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="24" cy="13" r="6.5" fill="#FDE047" stroke="#111113" stroke-width="2.4"/>
+            <rect x="9" y="16" width="30" height="23" rx="8" fill="#111113"/>
+            <circle cx="19" cy="27.5" r="2.6" fill="#FFFFFF"/>
+            <circle cx="29" cy="27.5" r="2.6" fill="#FFFFFF"/>
+            <path d="M21.5 32.2C22.8 33.8 25.2 33.8 26.5 32.2" stroke="#6EE7B7" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="min-w-0 flex items-center gap-2">
+          <span class="font-display font-extrabold text-sm sm:text-base tracking-tight text-ink truncate">Reembolso</span>
+          <span id="sync-pill" class="hidden md:inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full glass-pill text-muted shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-rbEmerald"></span>
+            <span>Sincronizado</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alternador Central: Colaborador vs Painel RH -->
+    <div id="role-switcher" class="flex items-center glass-pill rounded-full p-1 shrink-0">
+      <button type="button" id="tab-role-emp" onclick="switchRole('employee')"
+        class="px-3.5 py-1.5 rounded-full text-xs font-display font-extrabold bg-ink text-white inline-flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <span>Colaborador</span>
+      </button>
+      <button type="button" id="tab-role-rh" onclick="switchRole('rh')"
+        class="px-3.5 py-1.5 rounded-full text-xs font-display font-bold text-muted hover:text-ink inline-flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6"/><path d="M9 13h6"/><path d="M9 17h4"/>
+        </svg>
+        <span>Painel RH</span>
+        <span id="rh-pending-badge" class="px-1.5 rounded-full bg-rbEmerald/15 text-rbEmerald text-[10px] font-mono font-extrabold">0</span>
+      </button>
+    </div>
+
+    <!-- Ações Rápidas (Undo/Redo, Links p/ Equipe, CSV, Backup & Tema) -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <div class="hidden sm:flex items-center glass-pill rounded-full p-0.5">
+        <button type="button" id="btn-undo" onclick="undoAction()" disabled title="Desfazer (Ctrl+Z)" aria-label="Desfazer"
+          class="w-7 h-7 rounded-full flex items-center justify-center text-ink hover:bg-black/[0.06] dark:hover:bg-white/10 disabled:opacity-30 transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+          </svg>
+        </button>
+        <button type="button" id="btn-redo" onclick="redoAction()" disabled title="Refazer (Ctrl+Y)" aria-label="Refazer"
+          class="w-7 h-7 rounded-full flex items-center justify-center text-ink hover:bg-black/[0.06] dark:hover:bg-white/10 disabled:opacity-30 transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="rh-top-tools" class="hidden items-center gap-1.5">
+        <button type="button" onclick="openShareModal()" class="btn-primary px-3.5 py-2 rounded-full text-xs font-display font-extrabold inline-flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+          <span class="hidden md:inline">Links p/ Equipe</span>
+        </button>
+        <button type="button" onclick="exportMonthCsv()" title="Exportar fechamento do mês (.CSV)" class="glass-pill hover:border-ink/40 px-3 py-2 rounded-full text-xs font-bold text-ink hidden md:inline-flex items-center gap-1 transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>CSV</span>
+        </button>
+        <button type="button" onclick="exportBackupJson()" title="Salvar backup (.freembolso.json)" aria-label="Salvar backup"
+          class="w-9 h-9 rounded-full glass-pill hover:border-ink/40 flex items-center justify-center text-ink transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+          </svg>
+        </button>
+        <button type="button" onclick="document.getElementById('file-import-backup').click()" title="Importar backup" aria-label="Importar backup"
+          class="w-9 h-9 rounded-full glass-pill hover:border-ink/40 flex items-center justify-center text-ink transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </button>
+      </div>
+
+      <button type="button" onclick="toggleReembolsoTheme()" title="Alternar tema" aria-label="Alternar tema"
+        class="w-9 h-9 rounded-full glass-pill flex items-center justify-center text-ink transition">
+        <svg id="rb-icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg id="rb-icon-sun" class="w-4 h-4 hidden text-rbMintLight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <input type="file" id="file-import-backup" accept=".json,application/json" class="hidden" onchange="handleImportBackup(event)" />
+
+  <!-- ===================================================================== -->
+  <!-- TELA 1: PORTAL DO COLABORADOR                                         -->
+  <!-- ===================================================================== -->
+  <main id="view-employee" class="flex-1 max-w-[1020px] w-full mx-auto px-4 sm:px-6 py-7 space-y-6 pb-20">
+
+    <!-- Cabeçalho: Quem sou eu + Mês Vigente -->
+    <section class="bento-glass rounded-[32px] p-5 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="space-y-1.5">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rbEmerald/15 text-emerald-700 dark:text-rbMintLight text-[10px] font-extrabold uppercase tracking-wider">
+          <span class="w-1.5 h-1.5 rounded-full bg-rbEmerald"></span>
+          Fechamento Mensal de Reembolso
+        </span>
+        <h1 id="emp-greeting-title" class="font-display text-xl sm:text-2xl font-extrabold text-ink tracking-tight">
+          Seu Card de Reembolso do Mês
+        </h1>
+        <p class="text-xs text-muted max-w-xl leading-relaxed">
+          Marque os dias em que foi presencialmente e adicione gastos específicos se houver. Ao enviar, seu recibo fica pronto para download.
+        </p>
+      </div>
+
+      <!-- Seletor de Colaborador + Competência -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+        <select id="emp-person-select" onchange="onChangePortalEmployee(this.value)"
+          class="glass-pill rounded-full px-4 py-2.5 text-xs font-bold text-ink focus:outline-none">
+        </select>
+
+        <div class="flex items-center justify-between glass-pill rounded-full px-1.5 py-1 gap-1">
+          <button type="button" onclick="shiftActiveMonth(-1)" aria-label="Mês anterior" class="w-7 h-7 rounded-full hover:bg-black/[0.06] dark:hover:bg-white/10 flex items-center justify-center text-ink transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <span id="emp-month-label" class="px-2 font-display text-xs font-extrabold text-ink capitalize whitespace-nowrap">Dezembro 2026</span>
+          <button type="button" onclick="shiftActiveMonth(1)" aria-label="Próximo mês" class="w-7 h-7 rounded-full hover:bg-black/[0.06] dark:hover:bg-white/10 flex items-center justify-center text-ink transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Banner de Status quando o card do mês já foi enviado ao RH -->
+    <div id="emp-submitted-banner" class="hidden bento-glass rounded-[26px] px-5 py-4 border-l-4 border-l-rbEmerald flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-2xl bg-rbEmerald/15 text-emerald-700 dark:text-rbMintLight flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <div>
+          <div id="emp-submitted-title" class="font-display text-xs sm:text-sm font-extrabold text-ink">Card deste mês já enviado ao RH</div>
+          <div id="emp-submitted-sub" class="text-[11px] text-muted">Você pode baixar seu recibo ou atualizar o envio caso precise corrigir algo.</div>
+        </div>
+      </div>
+      <button type="button" onclick="openReceiptForCurrentPortalCard()"
+        class="btn-dark px-4 py-2 rounded-full text-xs font-display font-bold inline-flex items-center gap-1.5 shrink-0">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>Ver / Baixar Recibo</span>
+      </button>
+    </div>
+
+    <!-- CARD INTERATIVO DO MÊS VIGENTE (2 BLOCOS LADO A LADO) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- BLOCO A: CALENDÁRIO DO PRESENCIAL (7 COLUNAS) -->
+      <section class="lg:col-span-7 bento-glass rounded-[30px] p-5 sm:p-6 space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-rbEmerald text-white font-mono text-[10px] font-extrabold flex items-center justify-center">1</span>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-muted">Reembolso Presencial</span>
+            </div>
+            <h2 class="font-display text-base sm:text-lg font-extrabold text-ink mt-1">Dias de visita presencial</h2>
+            <p class="text-xs text-muted">Toque nos dias em que esteve no escritório ou marque seu dia fixo da semana abaixo.</p>
+          </div>
+
+          <div class="bg-[#141413] text-rbMintLight rounded-2xl px-4 py-2 text-center shrink-0 shadow-sm">
+            <div id="emp-days-count" class="font-display text-xl font-extrabold leading-none">0</div>
+            <div class="text-[9px] font-bold uppercase tracking-wider text-white/75 mt-0.5">dias</div>
+          </div>
+        </div>
+
+        <!-- Atalhos de 1 Clique por Dia da Semana -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-[10px] font-bold text-muted">
+            <span>ATALHO 1X POR SEMANA:</span>
+            <button type="button" onclick="clearAllPresencialDays()" class="text-rose-600 hover:underline font-bold">Limpar dias</button>
+          </div>
+          <div class="grid grid-cols-5 gap-1.5">
+            <button type="button" onclick="toggleWeekdayInMonth(1)" id="wk-btn-1" class="py-1.5 rounded-full glass-pill hover:border-rbEmerald text-[11px] font-bold text-ink transition">Toda Seg</button>
+            <button type="button" onclick="toggleWeekdayInMonth(2)" id="wk-btn-2" class="py-1.5 rounded-full glass-pill hover:border-rbEmerald text-[11px] font-bold text-ink transition">Toda Ter</button>
+            <button type="button" onclick="toggleWeekdayInMonth(3)" id="wk-btn-3" class="py-1.5 rounded-full glass-pill hover:border-rbEmerald text-[11px] font-bold text-ink transition">Toda Qua</button>
+            <button type="button" onclick="toggleWeekdayInMonth(4)" id="wk-btn-4" class="py-1.5 rounded-full glass-pill hover:border-rbEmerald text-[11px] font-bold text-ink transition">Toda Qui</button>
+            <button type="button" onclick="toggleWeekdayInMonth(5)" id="wk-btn-5" class="py-1.5 rounded-full glass-pill hover:border-rbEmerald text-[11px] font-bold text-ink transition">Toda Sex</button>
+          </div>
+        </div>
+
+        <!-- Calendário Mensal -->
+        <div class="pt-1">
+          <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-extrabold uppercase text-muted mb-2">
+            <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+          </div>
+          <div id="emp-calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+        </div>
+
+        <!-- Lista resumida das datas marcadas -->
+        <div id="emp-selected-dates-pills" class="pt-3 border-t border-borderSubtle flex items-center gap-1.5 flex-wrap min-h-[28px]"></div>
+      </section>
+
+      <!-- BLOCO B: REEMBOLSO MANUAL / ESPECÍFICO + ENVIO DO CARD (5 COLUNAS) -->
+      <section class="lg:col-span-5 space-y-5">
+
+        <!-- Card de Gastos Específicos -->
+        <div class="bento-glass rounded-[30px] p-5 sm:p-6 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-rbEmerald text-white font-mono text-[10px] font-extrabold flex items-center justify-center">2</span>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-muted">Reembolso Específico</span>
+              </div>
+              <h2 class="font-display text-base font-extrabold text-ink mt-1">Gastos avulsos / manuais</h2>
+              <p class="text-xs text-muted">Uber externo, alimentação com cliente, material ou software.</p>
+            </div>
+            <span id="emp-manual-sum-badge" class="font-mono text-xs font-extrabold px-3 py-1 rounded-full glass-pill text-ink shrink-0">
+              R$ 0,00
+            </span>
+          </div>
+
+          <!-- Mini-form para Adicionar Gasto Específico -->
+          <div class="glass-pill rounded-[22px] p-3.5 space-y-2.5">
+            <input id="inp-exp-desc" type="text" maxlength="70" placeholder="O que foi pago? (ex: Táxi reunião cliente)"
+              class="w-full bg-white border border-borderSubtle rounded-xl px-3.5 py-2 text-xs font-semibold text-ink focus:outline-none focus:border-rbEmerald" />
+
+            <div class="grid grid-cols-2 gap-2">
+              <div class="relative">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[11px] font-mono font-bold text-muted">R$</span>
+                <input id="inp-exp-amount" type="number" step="0.01" min="0.01" placeholder="0,00"
+                  class="no-spin w-full bg-white border border-borderSubtle rounded-xl pl-8 pr-2.5 py-2 text-xs font-mono font-extrabold text-ink focus:outline-none focus:border-rbEmerald" />
+              </div>
+
+              <select id="inp-exp-cat"
+                class="bg-white border border-borderSubtle rounded-xl px-2.5 py-2 text-xs font-semibold text-ink focus:outline-none focus:border-rbEmerald">
+                <option value="Transporte">Transporte</option>
+                <option value="Alimentação">Alimentação</option>
+                <option value="Material / Equip.">Equipamento</option>
+                <option value="Software / Ferram.">Software</option>
+                <option value="Outros">Outros</option>
+              </select>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-borderSubtle hover:border-rbEmerald text-[11px] font-bold text-muted hover:text-ink cursor-pointer truncate max-w-[190px] transition">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+                </svg>
+                <span id="lbl-exp-receipt-file" class="truncate">Comprovante</span>
+                <input id="inp-exp-file" type="file" accept="image/*,.pdf,application/pdf" class="hidden" onchange="handleManualReceiptFile(event)" />
+              </label>
+
+              <button type="button" onclick="addManualExpenseToDraft()"
+                class="btn-dark px-4 py-1.5 rounded-full text-xs font-display font-bold shrink-0">
+                + Adicionar
+              </button>
+            </div>
+          </div>
+
+          <!-- Lista de Gastos Específicos Adicionados no Mês -->
+          <div id="emp-manual-list" class="space-y-2 max-h-56 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <!-- Card Final de Fechamento & Envio ao RH -->
+        <div class="bg-[#111916] text-white rounded-[30px] p-5 sm:p-6 space-y-4 shadow-xl border border-rbEmerald/20">
+          <div class="space-y-2 text-xs">
+            <div class="flex items-center justify-between text-white/70">
+              <span>Visitas presenciais marcadas</span>
+              <strong id="sum-presencial-days" class="font-mono text-white">0 dias</strong>
+            </div>
+            <div class="flex items-center justify-between text-white/70">
+              <span>Reembolsos específicos</span>
+              <strong id="sum-manual-total" class="font-mono text-white">R$ 0,00</strong>
+            </div>
+            <div id="sum-estimated-row" class="pt-2 border-t border-white/15 flex items-center justify-between">
+              <span class="text-[11px] text-white/70">Total estimado c/ diária RH</span>
+              <strong id="sum-estimated-total" class="font-mono text-xl font-extrabold text-rbMintLight">R$ 0,00</strong>
+            </div>
+          </div>
+
+          <textarea id="inp-emp-note" rows="2" maxlength="180"
+            placeholder="Observação opcional para o RH..."
+            class="w-full bg-white/10 border border-white/15 rounded-2xl px-3.5 py-2.5 text-xs text-white placeholder:text-white/45 focus:outline-none focus:border-rbMintLight resize-none"></textarea>
+
+          <button type="button" onclick="submitMonthlyReimbursementCard()"
+            class="w-full btn-primary py-3.5 rounded-full text-xs sm:text-sm font-display font-extrabold inline-flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <span id="lbl-submit-card-btn">Enviar Card do Mês &amp; Gerar Recibo</span>
+          </button>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- TELA 2: PAINEL DO RH                                                  -->
+  <!-- ===================================================================== -->
+  <main id="view-rh" class="hidden flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-6 space-y-5 pb-20">
+
+    <!-- Barra Superior de Controle do RH -->
+    <section class="bento-glass rounded-[30px] p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="flex items-center gap-3 flex-wrap">
+        <div class="flex items-center glass-pill rounded-full p-1 gap-1">
+          <button type="button" onclick="shiftActiveMonth(-1)" aria-label="Mês anterior" class="w-8 h-8 rounded-full hover:bg-black/[0.06] dark:hover:bg-white/10 flex items-center justify-center text-ink transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <span id="rh-month-label" class="px-3 font-display text-sm font-extrabold text-ink capitalize">Dezembro 2026</span>
+          <button type="button" onclick="shiftActiveMonth(1)" aria-label="Próximo mês" class="w-8 h-8 rounded-full hover:bg-black/[0.06] dark:hover:bg-white/10 flex items-center justify-center text-ink transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <!-- Configurador Global de Valor Padrão por Visita Presencial -->
+        <div class="flex items-center gap-2 bg-rbEmerald/15 border border-rbEmerald/30 rounded-full pl-4 pr-1.5 py-1.5">
+          <span class="text-[11px] font-extrabold text-ink">Diária Presencial:</span>
+          <div class="flex items-center bg-white border border-borderSubtle rounded-full px-2.5 py-1">
+            <span class="text-[11px] font-mono font-bold text-muted mr-1">R$</span>
+            <input id="inp-global-daily-rate" type="number" step="0.50" min="0"
+              onchange="updateGlobalDailyRate(this.value)"
+              class="no-spin w-14 font-mono text-xs font-extrabold text-ink focus:outline-none bg-transparent" />
+          </div>
+          <button type="button" onclick="applyGlobalRateToAllCurrentMonth()"
+            title="Aplicar este valor padrão a todos os cards deste mês"
+            class="px-3 py-1 rounded-full bg-ink text-white text-[10px] font-extrabold hover:bg-rbEmerald transition">
+            Aplicar a todos
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 justify-end">
+        <button type="button" onclick="openEmployeeModal()"
+          class="btn-primary px-4 py-2 rounded-full text-xs font-display font-extrabold">
+          + Colaborador
+        </button>
+      </div>
+    </section>
+
+    <!-- 4 KPIs de Fechamento Mensal do RH -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div class="bento-glass rounded-[26px] p-5 space-y-1">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-muted">Cards Recebidos</span>
+        <div id="rh-kpi-cards" class="font-display text-2xl font-extrabold text-ink">0 / 0</div>
+        <p id="rh-kpi-pending-sub" class="text-[11px] text-muted">0 aguardando aprovação</p>
+      </div>
+
+      <div class="bento-glass rounded-[26px] p-5 space-y-1">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-muted">Total Presencial no Mês</span>
+        <div id="rh-kpi-presencial" class="font-display text-2xl font-extrabold text-ink">R$ 0,00</div>
+        <p id="rh-kpi-days-sub" class="text-[11px] text-muted">0 visitas presenciais somadas</p>
+      </div>
+
+      <div class="bento-glass rounded-[26px] p-5 space-y-1">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-muted">Total Gastos Específicos</span>
+        <div id="rh-kpi-manual" class="font-display text-2xl font-extrabold text-rbEmerald">R$ 0,00</div>
+        <p id="rh-kpi-items-sub" class="text-[11px] text-muted">0 despesas avulsas</p>
+      </div>
+
+      <div class="bg-[#111916] text-white rounded-[26px] p-5 space-y-1 border border-rbEmerald/20 shadow-lg">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-white/55">Soma Geral a Reembolsar</span>
+          <span id="rh-kpi-paid-pill" class="px-2.5 py-0.5 rounded-full bg-white/10 text-rbMintLight text-[10px] font-mono font-bold">0 pagos</span>
+        </div>
+        <div id="rh-kpi-grand-total" class="font-display text-2xl font-extrabold text-rbMintLight">R$ 0,00</div>
+        <p class="text-[11px] text-white/60">Presencial + Reembolsos manuais</p>
+      </div>
+    </section>
+
+    <!-- Filtros Rápidos + Busca -->
+    <section class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button type="button" onclick="setRhFilter('all')"       id="rflt-all"       class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-ink text-white transition">Todos</button>
+        <button type="button" onclick="setRhFilter('submitted')" id="rflt-submitted" class="px-3.5 py-1.5 rounded-full text-xs font-semibold glass-pill text-muted hover:text-ink transition">Recebidos</button>
+        <button type="button" onclick="setRhFilter('approved')"  id="rflt-approved"  class="px-3.5 py-1.5 rounded-full text-xs font-semibold glass-pill text-muted hover:text-ink transition">Aprovados</button>
+        <button type="button" onclick="setRhFilter('paid')"      id="rflt-paid"      class="px-3.5 py-1.5 rounded-full text-xs font-semibold glass-pill text-muted hover:text-ink transition">Pagos</button>
+        <button type="button" onclick="setRhFilter('missing')"   id="rflt-missing"   class="px-3.5 py-1.5 rounded-full text-xs font-semibold glass-pill text-muted hover:text-ink transition">Não Enviaram</button>
+      </div>
+
+      <div class="relative flex items-center glass-pill rounded-full px-3.5 py-1.5 w-full sm:w-64">
+        <svg class="w-3.5 h-3.5 text-muted mr-2 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/>
+        </svg>
+        <input id="inp-rh-search" type="text" oninput="renderRhDashboard()" placeholder="Buscar colaborador ou área..."
+          class="w-full bg-transparent text-xs font-medium text-ink placeholder:text-muted/80 focus:outline-none" />
+      </div>
+    </section>
+
+    <!-- Grid de Cards de Reembolso por Colaborador -->
+    <section id="rh-cards-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: RECIBO OFICIAL DO COLABORADOR (PDF OU PNG)                   -->
+  <!-- ===================================================================== -->
+  <div id="receipt-modal" onclick="if(event.target===this) closeModal('receipt-modal')" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="glass-modal rounded-[30px] max-w-lg w-full overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+      <div class="px-6 py-4 bg-[#111916] text-white flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-rbEmerald text-white flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <div>
+            <h3 class="font-display text-sm font-extrabold">Recibo de Solicitação de Reembolso</h3>
+            <p id="rcp-protocol" class="font-mono text-[10px] text-rbMintLight">PROTOCOLO #RMB-0000</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('receipt-modal')" aria-label="Fechar" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div id="receipt-body" class="p-6 overflow-y-auto space-y-4 text-xs"></div>
+
+      <div class="px-6 py-4 border-t border-borderSubtle flex items-center justify-between gap-2 flex-wrap">
+        <button type="button" onclick="downloadReceiptPng()"
+          class="glass-pill hover:border-ink/40 px-4 py-2 rounded-full text-xs font-bold text-ink transition">
+          Baixar Imagem (.PNG)
+        </button>
+        <button type="button" onclick="downloadReceiptPdf()"
+          class="btn-primary px-5 py-2 rounded-full text-xs font-display font-extrabold inline-flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Baixar Recibo (.PDF)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: VISUALIZADOR DE COMPROVANTE ANEXADO                          -->
+  <!-- ===================================================================== -->
+  <div id="attachment-modal" onclick="if(event.target===this) closeModal('attachment-modal')" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="glass-modal rounded-[30px] max-w-2xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[88vh]">
+      <div class="px-5 py-3.5 border-b border-borderSubtle flex items-center justify-between">
+        <span id="att-title" class="font-display text-xs font-extrabold text-ink truncate">Comprovante</span>
+        <div class="flex items-center gap-2">
+          <a id="att-download-link" href="#" download="comprovante" class="btn-primary px-3.5 py-1.5 rounded-full text-[11px] font-extrabold no-underline">Baixar</a>
+          <button type="button" onclick="closeModal('attachment-modal')" aria-label="Fechar" class="w-8 h-8 rounded-full glass-pill text-ink flex items-center justify-center">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="att-stage" class="p-4 bg-[#141413] flex-1 overflow-auto flex items-center justify-center min-h-[280px]"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: CADASTRAR / EDITAR COLABORADOR                               -->
+  <!-- ===================================================================== -->
+  <div id="employee-modal" onclick="if(event.target===this) closeModal('employee-modal')" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="glass-modal rounded-[30px] max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="emp-modal-title" class="font-display text-base font-extrabold text-ink">Colaborador</h3>
+        <button type="button" onclick="closeModal('employee-modal')" aria-label="Fechar" class="w-8 h-8 rounded-full glass-pill text-ink flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <form onsubmit="handleSaveEmployee(event)" class="space-y-3 text-xs">
+        <label class="block font-bold text-muted">Nome Completo *
+          <input id="fm-emp-name" type="text" required maxlength="60" placeholder="Ex: Mariana Costa"
+            class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2.5 text-sm font-bold text-ink focus:outline-none" />
+        </label>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="block font-bold text-muted">Área / Cargo *
+            <input id="fm-emp-role" type="text" required placeholder="Ex: Design"
+              class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 font-semibold text-ink focus:outline-none" />
+          </label>
+          <label class="block font-bold text-muted">Diária Presencial (R$)
+            <input id="fm-emp-rate" type="number" step="0.50" min="0" placeholder="45.00"
+              class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 font-mono font-extrabold text-ink focus:outline-none" />
+          </label>
+        </div>
+
+        <label class="block font-bold text-muted">Chave PIX para Reembolso
+          <input id="fm-emp-pix" type="text" placeholder="CPF, CNPJ, E-mail ou Celular"
+            class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 font-mono text-ink focus:outline-none" />
+        </label>
+
+        <div class="flex items-center justify-between pt-2 border-t border-borderSubtle">
+          <button type="button" id="btn-del-emp" onclick="handleDeleteEmployee()" class="hidden px-3.5 py-2 rounded-full bg-rose-500/15 text-rose-600 font-bold">Excluir</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeModal('employee-modal')" class="glass-pill px-4 py-2 rounded-full font-bold text-muted">Cancelar</button>
+            <button type="submit" class="btn-primary px-5 py-2 rounded-full font-display font-extrabold">Salvar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: LINKS INDIVIDUAIS PARA ENVIAR À EQUIPE                       -->
+  <!-- ===================================================================== -->
+  <div id="share-modal" onclick="if(event.target===this) closeModal('share-modal')" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="glass-modal rounded-[30px] max-w-lg w-full p-6 space-y-4 shadow-2xl max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-base font-extrabold text-ink">Links de Reembolso</h3>
+          <p class="text-xs text-muted">Envie o link geral do portal ou o link direto de cada colaborador</p>
+        </div>
+        <button type="button" onclick="closeModal('share-modal')" aria-label="Fechar" class="w-8 h-8 rounded-full glass-pill text-ink flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="glass-pill rounded-2xl p-3.5 space-y-2">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-rbEmerald">Link Geral do Portal do Colaborador</div>
+        <div class="flex items-center gap-2">
+          <input id="inp-share-general" type="text" readonly onclick="this.select()"
+            class="flex-1 bg-white border border-borderSubtle rounded-full px-3.5 py-2 text-xs font-mono text-ink focus:outline-none" />
+          <button type="button" onclick="copyTextSafe(document.getElementById('inp-share-general').value, 'Link geral copiado!')"
+            class="btn-primary px-4 py-2 rounded-full text-xs font-extrabold shrink-0">Copiar</button>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-muted">Links Individuais</div>
+        <div id="share-individual-list" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- SINCRONIZAÇÃO EM TEMPO REAL OPCIONAL (FIRESTORE)                      -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'flowreembolso-default';
+    let db = null, auth = null, user = null, ready = false;
+
+    async function initCloud() {
+      if (typeof __firebase_config === 'undefined' || !__firebase_config) return false;
+      try {
+        const cfg = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        const app = initializeApp(cfg);
+        db = getFirestore(app);
+        auth = getAuth(app);
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          user = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          user = cred.user;
+        }
+        ready = !!user;
+        return ready;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function stateDoc(wsId) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'flowreembolso_ws', wsId);
+    }
+
+    window.FlowReembolsoCloud = {
+      initCloud,
+      isReady: () => ready && !!user,
+      subscribe(wsId, onUpdate) {
+        if (!ready || !user || !wsId) return () => {};
+        return onSnapshot(stateDoc(wsId), (snap) => {
+          if (snap.exists()) onUpdate(snap.data());
+        }, () => {});
+      },
+      async pushState(wsId, payload) {
+        if (!ready || !user || !wsId) return false;
+        await setDoc(stateDoc(wsId), payload);
+        return true;
+      }
+    };
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- MOTOR PRINCIPAL — FLOWREEMBOLSO                                       -->
+  <!-- ===================================================================== -->
+  <script>
+    const THEME_KEY = 'martinluz_theme_v1';
+    const STORAGE_KEY = 'flowhub_flowreembolso_v1';
+    const WEEKDAY_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    const SESSION_ID = 'rmb-' + Math.random().toString(36).slice(2, 8);
+
+    const nowObj = new Date();
+    const state = {
+      workspaceId: 'empresa-principal',
+      roleView: 'employee',
+      lockedEmployeeId: null,
+      activeMonth: `${nowObj.getFullYear()}-${String(nowObj.getMonth() + 1).padStart(2, '0')}`,
+      portalEmployeeId: null,
+      rhFilter: 'all',
+      globalDailyRate: 45.00,
+      editingEmployeeId: null,
+      pendingManualReceipt: null,
+      receiptViewKey: null,
+      cloudReady: false,
+      employees: [],
+      cards: {}
+    };
+
+    const historyStack = { past: [], future: [] };
+
+    function applyReembolsoTheme(isDark) {
+      document.documentElement.classList.toggle('dark', !!isDark);
+      document.getElementById('rb-icon-moon')?.classList.toggle('hidden', !!isDark);
+      document.getElementById('rb-icon-sun')?.classList.toggle('hidden', !isDark);
+    }
+
+    function toggleReembolsoTheme() {
+      const next = !document.documentElement.classList.contains('dark');
+      try { localStorage.setItem(THEME_KEY, next ? 'dark' : 'light'); } catch (_) {}
+      applyReembolsoTheme(next);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatBRL(val) {
+      return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatMonthTitle(ym) {
+      const [y, m] = String(ym).split('-').map(Number);
+      const d = new Date(y, (m || 1) - 1, 1);
+      return d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    }
+
+    function cardKey(empId, ym) { return `${empId}_${ym}`; }
+
+    function getInitials(name) {
+      const parts = String(name || 'CL').trim().split(/\s+/);
+      return ((parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')).toUpperCase();
+    }
+
+    function showToast(msg, isErr = false) {
+      const box = document.getElementById('toast-container');
+      if (!box) return;
+      const el = document.createElement('div');
+      el.className = 'bg-[#111916] text-white border border-rbEmerald/30 px-4 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2 shadow-xl transition-opacity duration-200';
+      el.innerHTML = `<span class="w-2 h-2 rounded-full ${isErr ? 'bg-rose-500' : 'bg-rbMintLight'}"></span><span>${escapeHtml(msg)}</span>`;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 220);
+      }, 2600);
+    }
+
+    function copyTextSafe(text, okMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(okMsg || 'Copiado!');
+      } catch (_) {
+        showToast('Não foi possível copiar.', true);
+      }
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function getWednesdaysOfMonth(ym) {
+      const [y, m] = ym.split('-').map(Number);
+      const daysInMonth = new Date(y, m, 0).getDate();
+      const out = [];
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dt = new Date(y, m - 1, d);
+        if (dt.getDay() === 3) out.push(`${ym}-${String(d).padStart(2, '0')}`);
+      }
+      return out;
+    }
+
+    function seedInitialDemoData() {
+      const ym = state.activeMonth;
+      const weds = getWednesdaysOfMonth(ym);
+
+      state.employees = [
+        { id: 'emp-mariana', name: 'Mariana Costa',   role: 'Product Designer',   pix: '41.892.104/0001-55', dailyRate: 45 },
+        { id: 'emp-lucas',   name: 'Lucas Andrade',   role: 'Dev Full-Stack',     pix: 'lucas.dev@pj.com.br', dailyRate: 45 },
+        { id: 'emp-camila',  name: 'Camila Ferreira', role: 'Gestora de Tráfego', pix: '50.123.778/0001-80', dailyRate: 45 },
+        { id: 'emp-rafael',  name: 'Rafael Mendes',   role: 'Motion & Vídeo',     pix: 'rafael.motion@studio.com', dailyRate: 45 },
+      ];
+      state.portalEmployeeId = state.employees[0].id;
+
+      state.cards[cardKey('emp-lucas', ym)] = {
+        empId: 'emp-lucas',
+        ym,
+        protocol: 'RMB-2026-8412',
+        presencialDays: weds,
+        manualItems: [
+          { id: 'mi-1', desc: 'Uber ida/volta reunião cliente', amount: 64.50, category: 'Transporte', receiptName: '', receiptMime: '', receiptUrl: '' }
+        ],
+        dailyRateUsed: 45,
+        note: 'Presencial todas as quartas + deslocamento externo.',
+        status: 'submitted',
+        submittedAt: 'Ontem, 18:10'
+      };
+
+      state.cards[cardKey('emp-camila', ym)] = {
+        empId: 'emp-camila',
+        ym,
+        protocol: 'RMB-2026-8390',
+        presencialDays: weds.slice(0, 3),
+        manualItems: [
+          { id: 'mi-2', desc: 'Almoço alinhamento campanha', amount: 52.00, category: 'Alimentação', receiptName: '', receiptMime: '', receiptUrl: '' }
+        ],
+        dailyRateUsed: 45,
+        note: '',
+        status: 'approved',
+        submittedAt: '08/' + ym.slice(5, 7) + ' às 14:25'
+      };
+    }
+
+    function recordHistory(label = 'Alteração') {
+      historyStack.past.push({
+        label,
+        snap: JSON.stringify({ globalDailyRate: state.globalDailyRate, employees: state.employees, cards: state.cards })
+      });
+      if (historyStack.past.length > 40) historyStack.past.shift();
+      historyStack.future = [];
+      syncUndoRedoUI();
+    }
+
+    function undoAction() {
+      if (!historyStack.past.length) return;
+      const prev = historyStack.past.pop();
+      historyStack.future.push({
+        label: prev.label,
+        snap: JSON.stringify({ globalDailyRate: state.globalDailyRate, employees: state.employees, cards: state.cards })
+      });
+      const parsed = JSON.parse(prev.snap);
+      state.globalDailyRate = parsed.globalDailyRate ?? 45;
+      state.employees = parsed.employees || [];
+      state.cards = parsed.cards || {};
+      persistAll();
+      syncUndoRedoUI();
+      renderAll();
+      showToast(`Desfeito: ${prev.label}`);
+    }
+
+    function redoAction() {
+      if (!historyStack.future.length) return;
+      const next = historyStack.future.pop();
+      historyStack.past.push({
+        label: next.label,
+        snap: JSON.stringify({ globalDailyRate: state.globalDailyRate, employees: state.employees, cards: state.cards })
+      });
+      const parsed = JSON.parse(next.snap);
+      state.globalDailyRate = parsed.globalDailyRate ?? 45;
+      state.employees = parsed.employees || [];
+      state.cards = parsed.cards || {};
+      persistAll();
+      syncUndoRedoUI();
+      renderAll();
+      showToast(`Refeito: ${next.label}`);
+    }
+
+    function syncUndoRedoUI() {
+      const u = document.getElementById('btn-undo');
+      const r = document.getElementById('btn-redo');
+      if (u) u.disabled = historyStack.past.length === 0;
+      if (r) r.disabled = historyStack.future.length === 0;
+    }
+
+    async function persistAll() {
+      const payload = {
+        updatedAt: Date.now(),
+        lastSession: SESSION_ID,
+        globalDailyRate: state.globalDailyRate,
+        employees: state.employees,
+        cards: state.cards
+      };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (_) {}
+
+      if (state.cloudReady && window.FlowReembolsoCloud?.isReady()) {
+        try { await window.FlowReembolsoCloud.pushState(state.workspaceId, payload); } catch (err) { console.error(err); }
+      }
+    }
+
+    function getOrCreateMonthCard(empId, ym) {
+      const k = cardKey(empId, ym);
+      if (!state.cards[k]) {
+        const emp = state.employees.find(e => e.id === empId);
+        state.cards[k] = {
+          empId,
+          ym,
+          protocol: '',
+          presencialDays: [],
+          manualItems: [],
+          dailyRateUsed: emp?.dailyRate ?? state.globalDailyRate,
+          note: '',
+          status: 'draft',
+          submittedAt: ''
+        };
+      }
+      return state.cards[k];
+    }
+
+    function computeCardTotals(card, emp) {
+      const rate = Number(card?.dailyRateUsed ?? emp?.dailyRate ?? state.globalDailyRate ?? 0);
+      const days = Array.isArray(card?.presencialDays) ? card.presencialDays.length : 0;
+      const presencialSum = days * rate;
+      const manualSum = (card?.manualItems || []).reduce((s, it) => s + Number(it.amount || 0), 0);
+      return { rate, days, presencialSum, manualSum, grandTotal: presencialSum + manualSum };
+    }
+
+    function switchRole(role) {
+      state.roleView = role;
+      const isEmp = role === 'employee';
+      document.getElementById('view-employee').classList.toggle('hidden', !isEmp);
+      document.getElementById('view-rh').classList.toggle('hidden', isEmp);
+
+      const rhTools = document.getElementById('rh-top-tools');
+      rhTools.classList.toggle('hidden', isEmp);
+      rhTools.classList.toggle('flex', !isEmp);
+
+      document.getElementById('tab-role-emp').className = isEmp
+        ? 'px-3.5 py-1.5 rounded-full text-xs font-display font-extrabold bg-ink text-white inline-flex items-center gap-1.5 transition'
+        : 'px-3.5 py-1.5 rounded-full text-xs font-display font-bold text-muted hover:text-ink inline-flex items-center gap-1.5 transition';
+
+      document.getElementById('tab-role-rh').className = !isEmp
+        ? 'px-3.5 py-1.5 rounded-full text-xs font-display font-extrabold bg-ink text-white inline-flex items-center gap-1.5 transition'
+        : 'px-3.5 py-1.5 rounded-full text-xs font-display font-bold text-muted hover:text-ink inline-flex items-center gap-1.5 transition';
+
+      renderAll();
+    }
+
+    function shiftActiveMonth(delta) {
+      const [y, m] = state.activeMonth.split('-').map(Number);
+      const d = new Date(y, (m - 1) + delta, 1);
+      state.activeMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      renderAll();
+    }
+
+    function renderAll() {
+      let pendingReview = 0;
+      state.employees.forEach(emp => {
+        const c = state.cards[cardKey(emp.id, state.activeMonth)];
+        if (c && c.status === 'submitted') pendingReview++;
+      });
+      const badge = document.getElementById('rh-pending-badge');
+      if (badge) badge.textContent = pendingReview;
+
+      if (state.roleView === 'employee') renderEmployeePortal();
+      else renderRhDashboard();
+    }
+
+    function onChangePortalEmployee(empId) {
+      state.portalEmployeeId = empId;
+      renderEmployeePortal();
+    }
+
+    function renderEmployeePortal() {
+      if (!state.portalEmployeeId || !state.employees.some(e => e.id === state.portalEmployeeId)) {
+        state.portalEmployeeId = state.employees[0]?.id || '';
+      }
+
+      const personSel = document.getElementById('emp-person-select');
+      const visibleEmps = state.lockedEmployeeId
+        ? state.employees.filter(e => e.id === state.lockedEmployeeId)
+        : state.employees;
+
+      personSel.innerHTML = visibleEmps.map(e =>
+        `<option value="${e.id}" ${e.id === state.portalEmployeeId ? 'selected' : ''}>${escapeHtml(e.name)} · ${escapeHtml(e.role)}</option>`
+      ).join('');
+      personSel.disabled = !!state.lockedEmployeeId;
+
+      const emp = state.employees.find(e => e.id === state.portalEmployeeId);
+      document.getElementById('emp-month-label').textContent = formatMonthTitle(state.activeMonth);
+      if (emp) {
+        document.getElementById('emp-greeting-title').textContent = `Olá, ${emp.name.split(' ')[0]} · Reembolso de ${formatMonthTitle(state.activeMonth)}`;
+      }
+
+      const card = emp ? getOrCreateMonthCard(emp.id, state.activeMonth) : { presencialDays: [], manualItems: [], note: '', status: 'draft' };
+      const totals = computeCardTotals(card, emp);
+
+      const isSubmitted = card.status && card.status !== 'draft';
+      const subBanner = document.getElementById('emp-submitted-banner');
+      subBanner.classList.toggle('hidden', !isSubmitted);
+      if (isSubmitted) {
+        const statusTxt = card.status === 'paid' ? 'Pago pelo RH' : (card.status === 'approved' ? 'Aprovado pelo RH' : 'Enviado e aguardando RH');
+        document.getElementById('emp-submitted-title').textContent = `Protocolo ${card.protocol || '#RMB'} · ${statusTxt}`;
+        document.getElementById('emp-submitted-sub').textContent = `Enviado em ${card.submittedAt || 'neste mês'}. Baixe seu recibo ao lado ou atualize se precisar.`;
+        document.getElementById('lbl-submit-card-btn').textContent = 'Atualizar Envio & Baixar Recibo';
+      } else {
+        document.getElementById('lbl-submit-card-btn').textContent = 'Enviar Card do Mês & Gerar Recibo';
+      }
+
+      renderEmployeeCalendar(card);
+      renderEmployeeManualExpenses(card);
+
+      document.getElementById('emp-days-count').textContent = totals.days;
+      document.getElementById('sum-presencial-days').textContent = `${totals.days} ${totals.days === 1 ? 'dia' : 'dias'} (${formatBRL(totals.rate)}/dia)`;
+      document.getElementById('sum-manual-total').textContent = formatBRL(totals.manualSum);
+      document.getElementById('sum-estimated-total').textContent = formatBRL(totals.grandTotal);
+      document.getElementById('emp-manual-sum-badge').textContent = formatBRL(totals.manualSum);
+
+      const noteInp = document.getElementById('inp-emp-note');
+      if (noteInp && document.activeElement !== noteInp) noteInp.value = card.note || '';
+    }
+
+    function renderEmployeeCalendar(card) {
+      const [y, m] = state.activeMonth.split('-').map(Number);
+      const firstWeekday = new Date(y, m - 1, 1).getDay();
+      const daysInMonth = new Date(y, m, 0).getDate();
+      const selectedSet = new Set(card.presencialDays || []);
+
+      for (let wd = 1; wd <= 5; wd++) {
+        const allWdDates = [];
+        for (let d = 1; d <= daysInMonth; d++) {
+          if (new Date(y, m - 1, d).getDay() === wd) {
+            allWdDates.push(`${state.activeMonth}-${String(d).padStart(2, '0')}`);
+          }
+        }
+        const allSelected = allWdDates.length > 0 && allWdDates.every(iso => selectedSet.has(iso));
+        const btn = document.getElementById(`wk-btn-${wd}`);
+        if (btn) {
+          btn.className = allSelected
+            ? 'py-1.5 rounded-full bg-rbEmerald text-white text-[11px] font-extrabold transition shadow-xs'
+            : 'py-1.5 rounded-full glass-pill hover:border-rbEmerald text-[11px] font-bold text-ink transition';
+        }
+      }
+
+      let cells = '';
+      for (let i = 0; i < firstWeekday; i++) cells += `<div></div>`;
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dt = new Date(y, m - 1, day);
+        const wd = dt.getDay();
+        const isWeekend = wd === 0 || wd === 6;
+        const iso = `${state.activeMonth}-${String(day).padStart(2, '0')}`;
+        const isSel = selectedSet.has(iso);
+
+        cells += `
+          <button type="button" onclick="togglePresencialDay('${iso}')"
+            class="cal-day ${isSel ? 'selected' : ''} ${isWeekend ? 'weekend' : ''} flex flex-col items-center justify-center p-1 cursor-pointer">
+            <span class="font-display text-xs sm:text-sm font-extrabold leading-none">${day}</span>
+            <span class="text-[8px] font-bold uppercase mt-1 ${isSel ? 'opacity-95' : 'opacity-45'}">${isSel ? 'Presencial' : WEEKDAY_SHORT[wd]}</span>
+          </button>
+        `;
+      }
+      document.getElementById('emp-calendar-grid').innerHTML = cells;
+
+      const pillsBox = document.getElementById('emp-selected-dates-pills');
+      const sortedDays = [...selectedSet].sort();
+      const closeMini = `<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+      if (!sortedDays.length) {
+        pillsBox.innerHTML = `<span class="text-[11px] text-muted">Nenhum dia presencial selecionado neste mês.</span>`;
+      } else {
+        pillsBox.innerHTML = sortedDays.map(iso => {
+          const dPart = iso.split('-').reverse().slice(0, 2).join('/');
+          const wdName = WEEKDAY_SHORT[new Date(iso + 'T12:00:00').getDay()];
+          return `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rbEmerald/15 text-emerald-800 dark:text-rbMintLight font-mono text-[10px] font-bold">
+              <span>${wdName} ${dPart}</span>
+              <button type="button" onclick="togglePresencialDay('${iso}')" aria-label="Remover data" class="opacity-70 hover:opacity-100">${closeMini}</button>
+            </span>
+          `;
+        }).join('');
+      }
+    }
+
+    function togglePresencialDay(isoDate) {
+      const empId = state.portalEmployeeId;
+      if (!empId) return;
+      recordHistory('Marcar/desmarcar dia presencial');
+      const card = getOrCreateMonthCard(empId, state.activeMonth);
+      const set = new Set(card.presencialDays || []);
+      if (set.has(isoDate)) set.delete(isoDate);
+      else set.add(isoDate);
+      card.presencialDays = [...set].sort();
+      persistAll();
+      renderEmployeePortal();
+    }
+
+    function toggleWeekdayInMonth(weekdayIndex) {
+      const empId = state.portalEmployeeId;
+      if (!empId) return;
+      const [y, m] = state.activeMonth.split('-').map(Number);
+      const daysInMonth = new Date(y, m, 0).getDate();
+      const targetDates = [];
+      for (let d = 1; d <= daysInMonth; d++) {
+        if (new Date(y, m - 1, d).getDay() === weekdayIndex) {
+          targetDates.push(`${state.activeMonth}-${String(d).padStart(2, '0')}`);
+        }
+      }
+
+      recordHistory('Selecionar dia da semana no mês');
+      const card = getOrCreateMonthCard(empId, state.activeMonth);
+      const set = new Set(card.presencialDays || []);
+      const allAlreadyIn = targetDates.every(iso => set.has(iso));
+      if (allAlreadyIn) targetDates.forEach(iso => set.delete(iso));
+      else targetDates.forEach(iso => set.add(iso));
+      card.presencialDays = [...set].sort();
+      persistAll();
+      renderEmployeePortal();
+    }
+
+    function clearAllPresencialDays() {
+      const empId = state.portalEmployeeId;
+      if (!empId) return;
+      recordHistory('Limpar dias presenciais');
+      const card = getOrCreateMonthCard(empId, state.activeMonth);
+      card.presencialDays = [];
+      persistAll();
+      renderEmployeePortal();
+    }
+
+    async function handleManualReceiptFile(e) {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+
+      let dataUrl = '';
+      let mime = file.type || 'application/octet-stream';
+      if (file.type.startsWith('image/') && !file.type.includes('svg')) {
+        dataUrl = await new Promise((res) => {
+          const u = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            URL.revokeObjectURL(u);
+            const sc = Math.min(1, 1100 / Math.max(img.width || 1, img.height || 1));
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(img.width * sc));
+            c.height = Math.max(1, Math.round(img.height * sc));
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            res(c.toDataURL('image/jpeg', 0.8));
+          };
+          img.src = u;
+        });
+        mime = 'image/jpeg';
+      } else {
+        if (file.size > 650 * 1024) {
+          showToast('Para comprovante em PDF, use até 650 KB ou anexe foto/print.', true);
+          return;
+        }
+        dataUrl = await new Promise((res) => {
+          const r = new FileReader();
+          r.onload = ev => res(ev.target.result);
+          r.readAsDataURL(file);
+        });
+      }
+
+      state.pendingManualReceipt = { name: file.name, mime, dataUrl };
+      document.getElementById('lbl-exp-receipt-file').textContent = file.name;
+    }
+
+    function addManualExpenseToDraft() {
+      const empId = state.portalEmployeeId;
+      if (!empId) return;
+      const desc = document.getElementById('inp-exp-desc').value.trim();
+      const amount = Number(document.getElementById('inp-exp-amount').value);
+      const category = document.getElementById('inp-exp-cat').value;
+
+      if (!desc || !amount || amount <= 0) {
+        return showToast('Informe a descrição e o valor do gasto específico.', true);
+      }
+
+      recordHistory('Adicionar reembolso específico');
+      const card = getOrCreateMonthCard(empId, state.activeMonth);
+      card.manualItems.push({
+        id: 'mi-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+        desc,
+        amount: Math.round(amount * 100) / 100,
+        category,
+        receiptName: state.pendingManualReceipt?.name || '',
+        receiptMime: state.pendingManualReceipt?.mime || '',
+        receiptUrl: state.pendingManualReceipt?.dataUrl || ''
+      });
+
+      document.getElementById('inp-exp-desc').value = '';
+      document.getElementById('inp-exp-amount').value = '';
+      document.getElementById('lbl-exp-receipt-file').textContent = 'Comprovante';
+      state.pendingManualReceipt = null;
+
+      persistAll();
+      renderEmployeePortal();
+      showToast('Despesa específica adicionada ao card do mês!');
+    }
+
+    function removeManualExpense(itemId) {
+      const empId = state.portalEmployeeId;
+      if (!empId) return;
+      recordHistory('Remover gasto específico');
+      const card = getOrCreateMonthCard(empId, state.activeMonth);
+      card.manualItems = (card.manualItems || []).filter(i => i.id !== itemId);
+      persistAll();
+      renderEmployeePortal();
+    }
+
+    function renderEmployeeManualExpenses(card) {
+      const list = document.getElementById('emp-manual-list');
+      const items = card.manualItems || [];
+      const closeSvg = `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+      if (!items.length) {
+        list.innerHTML = `<div class="text-center py-4 text-[11px] text-muted border border-dashed border-borderSubtle rounded-2xl">Nenhum gasto específico neste mês.</div>`;
+        return;
+      }
+
+      list.innerHTML = items.map(it => `
+        <div class="glass-pill rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <div class="font-bold text-ink truncate">${escapeHtml(it.desc)}</div>
+            <div class="text-[10px] text-muted flex items-center gap-1.5">
+              <span>${escapeHtml(it.category)}</span>
+              ${it.receiptUrl ? `<button type="button" onclick="openAttachmentViewer('${escapeHtml(it.receiptName)}', '${escapeHtml(it.receiptMime)}', '${it.receiptUrl}')" class="text-rbEmerald font-bold hover:underline">Ver anexo</button>` : ''}
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="font-mono font-extrabold text-ink">${formatBRL(it.amount)}</span>
+            <button type="button" onclick="removeManualExpense('${it.id}')" aria-label="Remover gasto" class="w-6 h-6 rounded-full text-muted hover:text-rose-600 hover:bg-rose-500/10 flex items-center justify-center transition">${closeSvg}</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function submitMonthlyReimbursementCard() {
+      const emp = state.employees.find(e => e.id === state.portalEmployeeId);
+      if (!emp) return;
+
+      const card = getOrCreateMonthCard(emp.id, state.activeMonth);
+      const hasDays = (card.presencialDays || []).length > 0;
+      const hasManual = (card.manualItems || []).length > 0;
+
+      if (!hasDays && !hasManual) {
+        return showToast('Marque ao menos 1 visita presencial ou adicione um gasto antes de enviar.', true);
+      }
+
+      recordHistory('Enviar card mensal de reembolso');
+      card.note = document.getElementById('inp-emp-note').value.trim();
+      card.dailyRateUsed = emp.dailyRate ?? state.globalDailyRate;
+      if (!card.protocol) {
+        card.protocol = `RMB-${state.activeMonth.replace('-', '')}-${Math.floor(1000 + Math.random() * 9000)}`;
+      }
+      card.status = 'submitted';
+      card.submittedAt = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' às ' +
+                         new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+      await persistAll();
+      renderAll();
+      openReceiptModal(emp.id, state.activeMonth);
+      showToast('Card enviado ao RH! Seu recibo está pronto para baixar.');
+    }
+
+    function setRhFilter(flt) {
+      state.rhFilter = flt;
+      ['all', 'submitted', 'approved', 'paid', 'missing'].forEach(k => {
+        const btn = document.getElementById(`rflt-${k}`);
+        if (!btn) return;
+        btn.className = k === flt
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-ink text-white transition'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-semibold glass-pill text-muted hover:text-ink transition';
+      });
+      renderRhDashboard();
+    }
+
+    async function updateGlobalDailyRate(val) {
+      const rate = Math.max(0, Number(val) || 0);
+      recordHistory('Alterar diária presencial padrão');
+      state.globalDailyRate = Math.round(rate * 100) / 100;
+      state.employees.forEach(emp => { emp.dailyRate = state.globalDailyRate; });
+      await persistAll();
+      renderAll();
+      showToast(`Diária presencial padrão atualizada para ${formatBRL(state.globalDailyRate)}!`);
+    }
+
+    async function applyGlobalRateToAllCurrentMonth() {
+      recordHistory('Aplicar diária padrão a todos os cards do mês');
+      state.employees.forEach(emp => {
+        emp.dailyRate = state.globalDailyRate;
+        const c = state.cards[cardKey(emp.id, state.activeMonth)];
+        if (c) c.dailyRateUsed = state.globalDailyRate;
+      });
+      await persistAll();
+      renderAll();
+      showToast(`Valor ${formatBRL(state.globalDailyRate)}/dia aplicado em todos os colaboradores!`);
+    }
+
+    async function updateEmployeeCardDailyRate(empId, newRateRaw) {
+      const rate = Math.max(0, Number(newRateRaw) || 0);
+      recordHistory('Ajustar valor da diária do colaborador');
+      const emp = state.employees.find(e => e.id === empId);
+      if (emp) emp.dailyRate = rate;
+      const card = getOrCreateMonthCard(empId, state.activeMonth);
+      card.dailyRateUsed = rate;
+      await persistAll();
+      renderRhDashboard();
+    }
+
+    async function setRhCardStatus(empId, status) {
+      const card = state.cards[cardKey(empId, state.activeMonth)];
+      if (!card) return;
+      recordHistory(`Alterar status para ${status}`);
+      card.status = status;
+      await persistAll();
+      renderAll();
+      const labels = { approved: 'Aprovado!', paid: 'Marcado como Pago!', submitted: 'Reaberto para análise' };
+      showToast(labels[status] || 'Status atualizado!');
+    }
+
+    function renderRhDashboard() {
+      document.getElementById('rh-month-label').textContent = formatMonthTitle(state.activeMonth);
+      const rateInp = document.getElementById('inp-global-daily-rate');
+      if (rateInp && document.activeElement !== rateInp) rateInp.value = state.globalDailyRate.toFixed(2);
+
+      let receivedCards = 0, pendingApproval = 0, paidCount = 0;
+      let totalDaysAll = 0, totalPresencialAll = 0, totalManualAll = 0, totalManualItemsCount = 0;
+
+      state.employees.forEach(emp => {
+        const card = state.cards[cardKey(emp.id, state.activeMonth)];
+        const isSent = card && card.status && card.status !== 'draft';
+        if (isSent) {
+          receivedCards++;
+          if (card.status === 'submitted') pendingApproval++;
+          if (card.status === 'paid') paidCount++;
+          const t = computeCardTotals(card, emp);
+          totalDaysAll += t.days;
+          totalPresencialAll += t.presencialSum;
+          totalManualAll += t.manualSum;
+          totalManualItemsCount += (card.manualItems || []).length;
+        }
+      });
+
+      document.getElementById('rh-kpi-cards').textContent = `${receivedCards} / ${state.employees.length}`;
+      document.getElementById('rh-kpi-pending-sub').textContent = `${pendingApproval} aguardando aprovação`;
+      document.getElementById('rh-kpi-presencial').textContent = formatBRL(totalPresencialAll);
+      document.getElementById('rh-kpi-days-sub').textContent = `${totalDaysAll} visitas presenciais somadas`;
+      document.getElementById('rh-kpi-manual').textContent = formatBRL(totalManualAll);
+      document.getElementById('rh-kpi-items-sub').textContent = `${totalManualItemsCount} despesas específicas`;
+      document.getElementById('rh-kpi-grand-total').textContent = formatBRL(totalPresencialAll + totalManualAll);
+      document.getElementById('rh-kpi-paid-pill').textContent = `${paidCount} pagos`;
+
+      const q = (document.getElementById('inp-rh-search')?.value || '').toLowerCase().trim();
+      const filteredEmps = state.employees.filter(emp => {
+        const card = state.cards[cardKey(emp.id, state.activeMonth)];
+        const st = (card && card.status !== 'draft') ? card.status : 'missing';
+
+        if (state.rhFilter === 'submitted' && st !== 'submitted') return false;
+        if (state.rhFilter === 'approved' && st !== 'approved') return false;
+        if (state.rhFilter === 'paid' && st !== 'paid') return false;
+        if (state.rhFilter === 'missing' && st !== 'missing') return false;
+
+        if (q && !`${emp.name} ${emp.role} ${emp.pix || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('rh-cards-grid');
+      if (!filteredEmps.length) {
+        grid.innerHTML = `
+          <div class="col-span-full bento-glass rounded-[30px] p-10 text-center space-y-2.5">
+            <div class="font-display text-sm font-extrabold text-ink">Nenhum card encontrado neste filtro</div>
+            <button type="button" onclick="setRhFilter('all')" class="btn-dark px-4 py-2 rounded-full text-xs font-bold mt-2">Mostrar Todos</button>
+          </div>
+        `;
+        return;
+      }
+
+      const statusStyles = {
+        missing:   { label: 'Não Enviado', cls: 'glass-pill text-muted' },
+        submitted: { label: 'Recebido',    cls: 'bg-sky-500/15 border border-sky-500/25 text-sky-700 dark:text-sky-300' },
+        approved:  { label: 'Aprovado',    cls: 'bg-rbEmerald/15 border border-rbEmerald/30 text-emerald-700 dark:text-rbMintLight' },
+        paid:      { label: 'Pago',        cls: 'bg-ink text-white' },
+      };
+
+      const editSvg = `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>`;
+
+      grid.innerHTML = filteredEmps.map(emp => {
+        const card = state.cards[cardKey(emp.id, state.activeMonth)];
+        const isSent = card && card.status && card.status !== 'draft';
+        const stKey = isSent ? card.status : 'missing';
+        const stMeta = statusStyles[stKey] || statusStyles.missing;
+        const totals = computeCardTotals(card, emp);
+
+        const datesStr = (card?.presencialDays || [])
+          .map(iso => iso.split('-').reverse().slice(0, 2).join('/'))
+          .join(', ');
+
+        const manualHtml = (card?.manualItems || []).map(it => `
+          <div class="flex items-center justify-between gap-2 text-[11px] py-1 border-b border-borderSubtle/60 last:border-0">
+            <div class="min-w-0 truncate">
+              <span class="font-semibold text-ink">${escapeHtml(it.desc)}</span>
+              ${it.receiptUrl ? `<button type="button" onclick="openAttachmentViewer('${escapeHtml(it.receiptName)}', '${escapeHtml(it.receiptMime)}', '${it.receiptUrl}')" class="ml-1.5 text-rbEmerald font-bold hover:underline">Anexo</button>` : ''}
+            </div>
+            <span class="font-mono font-bold text-ink shrink-0">${formatBRL(it.amount)}</span>
+          </div>
+        `).join('');
+
+        return `
+          <article class="rh-card p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-3.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-10 h-10 rounded-2xl bg-[#111916] text-rbMintLight font-display font-extrabold text-xs flex items-center justify-center shrink-0">
+                    ${escapeHtml(getInitials(emp.name))}
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="font-display text-sm sm:text-base font-extrabold text-ink truncate">${escapeHtml(emp.name)}</h3>
+                    <div class="flex items-center gap-1.5 text-[11px] text-muted">
+                      <span class="truncate">${escapeHtml(emp.role)}</span>
+                      <button type="button" onclick="openEmployeeModal('${emp.id}')" class="hover:text-ink transition" title="Editar colaborador" aria-label="Editar colaborador">${editSvg}</button>
+                    </div>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold shrink-0 ${stMeta.cls}">${stMeta.label}</span>
+              </div>
+
+              <div class="glass-pill rounded-2xl p-3 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-[10px] font-extrabold uppercase text-muted">Visitas Presenciais</div>
+                    <div class="font-display text-sm font-extrabold text-ink">${totals.days} ${totals.days === 1 ? 'dia' : 'dias'}</div>
+                  </div>
+
+                  <div class="flex items-center gap-1 bg-white border border-borderSubtle rounded-full px-2.5 py-1" title="Valor de reembolso por dia presencial">
+                    <span class="text-[10px] font-mono text-muted">R$/dia</span>
+                    <input type="number" step="0.50" min="0" value="${totals.rate}"
+                      onchange="updateEmployeeCardDailyRate('${emp.id}', this.value)"
+                      class="no-spin w-12 font-mono text-xs font-extrabold text-ink text-right focus:outline-none bg-transparent" />
+                  </div>
+
+                  <div class="text-right">
+                    <div class="text-[10px] text-muted">Subtotal</div>
+                    <div class="font-mono text-xs font-extrabold text-ink">${formatBRL(totals.presencialSum)}</div>
+                  </div>
+                </div>
+
+                ${datesStr ? `<div class="text-[10px] font-mono text-muted truncate">Datas: ${datesStr}</div>` : ''}
+              </div>
+
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-[10px] font-extrabold uppercase text-muted">
+                  <span>Reembolsos Específicos (${(card?.manualItems || []).length})</span>
+                  <span class="font-mono text-rbEmerald">${formatBRL(totals.manualSum)}</span>
+                </div>
+                ${manualHtml || `<div class="text-[11px] text-muted py-1">Sem despesas avulsas neste mês.</div>`}
+              </div>
+
+              ${card?.note ? `<div class="text-[11px] bg-amber-500/15 border border-amber-500/25 rounded-2xl px-3 py-2 text-ink">${escapeHtml(card.note)}</div>` : ''}
+            </div>
+
+            <div class="pt-3 border-t border-borderSubtle space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div class="min-w-0">
+                  <span class="text-[10px] font-bold uppercase text-muted block">Total a Reembolsar</span>
+                  ${emp.pix ? `<button type="button" onclick="copyTextSafe('${escapeHtml(emp.pix)}', 'PIX copiado!')" class="text-[10px] font-mono text-rbEmerald hover:underline truncate max-w-[175px] block">PIX: ${escapeHtml(emp.pix)}</button>` : ''}
+                </div>
+                <div class="font-display text-xl font-extrabold text-ink">${formatBRL(totals.grandTotal)}</div>
+              </div>
+
+              ${isSent ? `
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button type="button" onclick="openReceiptModal('${emp.id}', '${state.activeMonth}')"
+                    class="py-1.5 px-2 rounded-full glass-pill hover:border-ink/40 text-[11px] font-bold text-ink transition">
+                    Recibo
+                  </button>
+                  ${card.status === 'submitted' ? `
+                    <button type="button" onclick="setRhCardStatus('${emp.id}', 'approved')"
+                      class="py-1.5 px-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition">
+                      Aprovar
+                    </button>
+                  ` : `
+                    <button type="button" onclick="setRhCardStatus('${emp.id}', 'submitted')"
+                      class="py-1.5 px-2 rounded-full glass-pill text-[11px] font-bold text-muted hover:text-ink transition">
+                      Reabrir
+                    </button>
+                  `}
+                  ${card.status !== 'paid' ? `
+                    <button type="button" onclick="setRhCardStatus('${emp.id}', 'paid')"
+                      class="py-1.5 px-2 rounded-full btn-primary text-[11px] font-extrabold">
+                      Pagar
+                    </button>
+                  ` : `
+                    <div class="py-1.5 px-2 rounded-full bg-rbEmerald/15 text-emerald-700 dark:text-rbMintLight text-[11px] font-extrabold text-center">
+                      Quitado
+                    </div>
+                  `}
+                </div>
+              ` : `
+                <button type="button" onclick="copyIndividualLink('${emp.id}')"
+                  class="w-full py-2 rounded-full glass-pill hover:border-ink/40 text-[11px] font-bold text-ink transition">
+                  Copiar Link de Preenchimento
+                </button>
+              `}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openReceiptForCurrentPortalCard() {
+      if (!state.portalEmployeeId) return;
+      openReceiptModal(state.portalEmployeeId, state.activeMonth);
+    }
+
+    function openReceiptModal(empId, ym) {
+      const emp = state.employees.find(e => e.id === empId);
+      const card = state.cards[cardKey(empId, ym)];
+      if (!emp || !card) return;
+
+      state.receiptViewKey = cardKey(empId, ym);
+      const totals = computeCardTotals(card, emp);
+      const monthTitle = formatMonthTitle(ym);
+      const datesList = (card.presencialDays || [])
+        .map(iso => `${WEEKDAY_SHORT[new Date(iso + 'T12:00:00').getDay()]} ${iso.split('-').reverse().slice(0, 2).join('/')}`)
+        .join(' · ');
+
+      document.getElementById('rcp-protocol').textContent = `PROTOCOLO #${card.protocol || 'RMB-' + ym.replace('-', '')}`;
+
+      document.getElementById('receipt-body').innerHTML = `
+        <div class="glass-pill rounded-2xl p-4 space-y-2">
+          <div class="flex justify-between"><span class="text-muted">Colaborador:</span><strong class="text-ink">${escapeHtml(emp.name)}</strong></div>
+          <div class="flex justify-between"><span class="text-muted">Área / Cargo:</span><strong class="text-ink">${escapeHtml(emp.role)}</strong></div>
+          <div class="flex justify-between"><span class="text-muted">Competência:</span><strong class="text-ink capitalize">${escapeHtml(monthTitle)}</strong></div>
+          <div class="flex justify-between"><span class="text-muted">Data de Envio:</span><strong class="font-mono text-ink">${escapeHtml(card.submittedAt || 'Registrado')}</strong></div>
+          ${emp.pix ? `<div class="flex justify-between"><span class="text-muted">Chave PIX:</span><strong class="font-mono text-rbEmerald">${escapeHtml(emp.pix)}</strong></div>` : ''}
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-muted">1. Visitas Presenciais</div>
+          <div class="glass-pill rounded-2xl p-3.5 space-y-1">
+            <div class="flex justify-between font-bold text-ink">
+              <span>${totals.days} ${totals.days === 1 ? 'visita presencial' : 'visitas presenciais'} × ${formatBRL(totals.rate)}</span>
+              <span class="font-mono">${formatBRL(totals.presencialSum)}</span>
+            </div>
+            ${datesList ? `<div class="text-[10px] font-mono text-muted">${escapeHtml(datesList)}</div>` : ''}
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-muted">2. Reembolsos Específicos (${(card.manualItems || []).length})</div>
+          <div class="glass-pill rounded-2xl p-3.5 space-y-1.5">
+            ${(card.manualItems || []).length
+              ? card.manualItems.map(it => `
+                  <div class="flex justify-between">
+                    <span class="text-ink">${escapeHtml(it.desc)} <span class="text-muted">(${escapeHtml(it.category)})</span></span>
+                    <strong class="font-mono text-ink">${formatBRL(it.amount)}</strong>
+                  </div>
+                `).join('')
+              : `<div class="text-muted">Nenhuma despesa específica declarada.</div>`
+            }
+          </div>
+        </div>
+
+        <div class="bg-[#111916] text-white rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-white/55 font-bold">Total Solicitado</div>
+            <div class="text-[11px] text-white/75">Sujeito à conferência financeira do RH</div>
+          </div>
+          <div class="font-display text-2xl font-extrabold text-rbMintLight">${formatBRL(totals.grandTotal)}</div>
+        </div>
+      `;
+
+      openModal('receipt-modal');
+    }
+
+    function downloadReceiptPdf() {
+      const card = state.cards[state.receiptViewKey];
+      if (!card) return;
+      const emp = state.employees.find(e => e.id === card.empId);
+      const totals = computeCardTotals(card, emp);
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+      const pw = pdf.internal.pageSize.getWidth();
+      let y = 48;
+
+      pdf.setFillColor(17, 25, 22);
+      pdf.roundedRect(40, y, pw - 80, 72, 10, 10, 'F');
+      pdf.setFillColor(16, 185, 129);
+      pdf.roundedRect(56, y + 16, 126, 18, 4, 4, 'F');
+      pdf.setTextColor(255, 255, 255);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(8.5);
+      pdf.text('MARTIN LUZ · REEMBOLSO', 63, y + 28);
+
+      pdf.setTextColor(255, 255, 255);
+      pdf.setFontSize(15);
+      pdf.text('Recibo de Solicitação de Reembolso', 56, y + 54);
+      pdf.setFontSize(9);
+      pdf.setTextColor(110, 231, 183);
+      pdf.text(`#${card.protocol || 'RMB'}`, pw - 56, y + 28, { align: 'right' });
+      y += 94;
+
+      pdf.setTextColor(20, 20, 19);
+      pdf.setFontSize(10.5);
+      const infoRows = [
+        ['Colaborador:', emp?.name || '—'],
+        ['Cargo / Área:', emp?.role || '—'],
+        ['Competência:', formatMonthTitle(card.ym).toUpperCase()],
+        ['Enviado em:', card.submittedAt || '—'],
+        ['Chave PIX:', emp?.pix || 'Não informada']
+      ];
+      infoRows.forEach(([k, v]) => {
+        pdf.setFont('helvetica', 'bold');
+        pdf.setTextColor(110, 109, 104);
+        pdf.text(k, 44, y);
+        pdf.setTextColor(20, 20, 19);
+        pdf.text(String(v), 150, y);
+        y += 20;
+      });
+
+      y += 10;
+      pdf.setDrawColor(229, 227, 220);
+      pdf.line(40, y, pw - 40, y);
+      y += 24;
+
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(11);
+      pdf.text('1. Reembolso de Visitas Presenciais', 44, y);
+      y += 18;
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(10);
+      pdf.text(`${totals.days} visita(s) presencial(is) × ${formatBRL(totals.rate)} / dia`, 44, y);
+      pdf.setFont('helvetica', 'bold');
+      pdf.text(formatBRL(totals.presencialSum), pw - 44, y, { align: 'right' });
+      y += 16;
+
+      if ((card.presencialDays || []).length) {
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(9);
+        pdf.setTextColor(110, 109, 104);
+        const datesStr = card.presencialDays.map(d => d.split('-').reverse().join('/')).join(', ');
+        const splitDates = pdf.splitTextToSize(`Datas: ${datesStr}`, pw - 90);
+        pdf.text(splitDates, 44, y);
+        y += splitDates.length * 13 + 10;
+      }
+
+      y += 8;
+      pdf.setTextColor(20, 20, 19);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(11);
+      pdf.text('2. Reembolsos Específicos / Manuais', 44, y);
+      y += 18;
+
+      if ((card.manualItems || []).length) {
+        card.manualItems.forEach(it => {
+          pdf.setFont('helvetica', 'normal');
+          pdf.setFontSize(10);
+          pdf.text(`• ${it.desc} (${it.category})`, 44, y);
+          pdf.setFont('helvetica', 'bold');
+          pdf.text(formatBRL(it.amount), pw - 44, y, { align: 'right' });
+          y += 18;
+        });
+      } else {
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(9.5);
+        pdf.setTextColor(110, 109, 104);
+        pdf.text('Nenhuma despesa específica declarada neste mês.', 44, y);
+        y += 20;
+      }
+
+      y += 14;
+      pdf.setFillColor(237, 243, 240);
+      pdf.roundedRect(40, y, pw - 80, 52, 8, 8, 'F');
+      pdf.setTextColor(20, 20, 19);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(11);
+      pdf.text('TOTAL DO REEMBOLSO NO MÊS:', 56, y + 31);
+      pdf.setFontSize(16);
+      pdf.text(formatBRL(totals.grandTotal), pw - 56, y + 32, { align: 'right' });
+
+      const safeName = (emp?.name || 'colaborador').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      pdf.save(`recibo-reembolso-${safeName}-${card.ym}.pdf`);
+      showToast('Recibo .PDF baixado!');
+    }
+
+    function downloadReceiptPng() {
+      const card = state.cards[state.receiptViewKey];
+      if (!card) return;
+      const emp = state.employees.find(e => e.id === card.empId);
+      const totals = computeCardTotals(card, emp);
+
+      const c = document.createElement('canvas');
+      c.width = 760; c.height = 520;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      ctx.fillStyle = '#111916';
+      ctx.beginPath(); ctx.roundRect(28, 28, c.width - 56, 86, 18); ctx.fill();
+      ctx.fillStyle = '#6EE7B7';
+      ctx.font = '800 13px "JetBrains Mono", monospace';
+      ctx.fillText(`PROTOCOLO #${card.protocol || 'RMB'}`, 52, 58);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 22px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Recibo de Reembolso Mensal', 52, 92);
+
+      ctx.fillStyle = '#141413';
+      ctx.font = '700 16px "Inter", sans-serif';
+      ctx.fillText(`Colaborador: ${emp?.name || '—'} (${emp?.role || ''})`, 44, 155);
+      ctx.fillText(`Competência: ${formatMonthTitle(card.ym)}`, 44, 185);
+      ctx.fillText(`Visitas Presenciais: ${totals.days} dia(s) × ${formatBRL(totals.rate)} = ${formatBRL(totals.presencialSum)}`, 44, 230);
+      ctx.fillText(`Reembolsos Específicos (${(card.manualItems || []).length}): ${formatBRL(totals.manualSum)}`, 44, 265);
+
+      ctx.fillStyle = '#EDF3F0';
+      ctx.beginPath(); ctx.roundRect(28, 390, c.width - 56, 90, 18); ctx.fill();
+      ctx.fillStyle = '#141413';
+      ctx.font = '800 18px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('TOTAL SOLICITADO:', 52, 443);
+      ctx.font = '800 28px "JetBrains Mono", monospace';
+      ctx.fillText(formatBRL(totals.grandTotal), c.width - 230, 445);
+
+      c.toBlob(blob => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `recibo-reembolso-${card.ym}.png`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        showToast('Imagem do recibo (.PNG) baixada!');
+      }, 'image/png');
+    }
+
+    function openAttachmentViewer(title, mime, url) {
+      document.getElementById('att-title').textContent = title || 'Comprovante';
+      const dl = document.getElementById('att-download-link');
+      dl.href = url;
+      dl.download = title || 'comprovante';
+
+      const stage = document.getElementById('att-stage');
+      if ((mime || '').includes('pdf') || url.startsWith('data:application/pdf')) {
+        stage.innerHTML = `<iframe src="${url}" class="w-full h-[420px] rounded-2xl bg-white border-0"></iframe>`;
+      } else {
+        stage.innerHTML = `<img src="${url}" alt="Comprovante" class="max-w-full max-h-[62vh] object-contain rounded-2xl bg-white" />`;
+      }
+      openModal('attachment-modal');
+    }
+
+    function openEmployeeModal(empId = null) {
+      state.editingEmployeeId = empId;
+      const emp = empId ? state.employees.find(e => e.id === empId) : null;
+      document.getElementById('emp-modal-title').textContent = emp ? 'Editar Colaborador' : 'Novo Colaborador';
+      document.getElementById('fm-emp-name').value = emp ? emp.name : '';
+      document.getElementById('fm-emp-role').value = emp ? emp.role : '';
+      document.getElementById('fm-emp-rate').value = emp ? (emp.dailyRate ?? state.globalDailyRate) : state.globalDailyRate;
+      document.getElementById('fm-emp-pix').value = emp ? (emp.pix || '') : '';
+      document.getElementById('btn-del-emp').classList.toggle('hidden', !emp);
+      openModal('employee-modal');
+    }
+
+    async function handleSaveEmployee(e) {
+      e.preventDefault();
+      const name = document.getElementById('fm-emp-name').value.trim();
+      const role = document.getElementById('fm-emp-role').value.trim();
+      const dailyRate = Math.max(0, Number(document.getElementById('fm-emp-rate').value) || state.globalDailyRate);
+      const pix = document.getElementById('fm-emp-pix').value.trim();
+      if (!name) return;
+
+      recordHistory('Salvar colaborador');
+      if (state.editingEmployeeId) {
+        const emp = state.employees.find(x => x.id === state.editingEmployeeId);
+        if (emp) Object.assign(emp, { name, role, dailyRate, pix });
+      } else {
+        const slug = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').slice(0, 16);
+        state.employees.push({
+          id: `emp-${slug}-${Math.random().toString(36).slice(2, 6)}`,
+          name, role, dailyRate, pix
+        });
+      }
+
+      await persistAll();
+      closeModal('employee-modal');
+      renderAll();
+      showToast(`Colaborador "${name}" salvo!`);
+    }
+
+    async function handleDeleteEmployee() {
+      const id = state.editingEmployeeId;
+      if (!id) return;
+      recordHistory('Remover colaborador');
+      state.employees = state.employees.filter(e => e.id !== id);
+      await persistAll();
+      closeModal('employee-modal');
+      renderAll();
+      showToast('Colaborador removido.');
+    }
+
+    function buildPortalLink(empId = null) {
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.set('ws', state.workspaceId);
+        u.searchParams.set('modo', 'colaborador');
+        if (empId) u.searchParams.set('colab', empId);
+        else u.searchParams.delete('colab');
+        return u.toString();
+      } catch (_) {
+        const base = window.location.href.split('?')[0];
+        return empId ? `${base}?modo=colaborador&colab=${empId}` : `${base}?modo=colaborador`;
+      }
+    }
+
+    function openShareModal() {
+      document.getElementById('inp-share-general').value = buildPortalLink(null);
+      document.getElementById('share-individual-list').innerHTML = state.employees.map(emp => `
+        <div class="glass-pill rounded-2xl p-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-ink truncate">${escapeHtml(emp.name)}</div>
+            <div class="text-[10px] text-muted truncate">${escapeHtml(emp.role)}</div>
+          </div>
+          <button type="button" onclick="copyIndividualLink('${emp.id}')" class="px-3.5 py-1.5 rounded-full bg-white border border-borderSubtle hover:border-rbEmerald text-[11px] font-extrabold text-ink shrink-0 transition">
+            Copiar Link
+          </button>
+        </div>
+      `).join('');
+      openModal('share-modal');
+    }
+
+    function copyIndividualLink(empId) {
+      const emp = state.employees.find(e => e.id === empId);
+      copyTextSafe(buildPortalLink(empId), `Link de ${emp ? emp.name : 'reembolso'} copiado!`);
+    }
+
+    function exportMonthCsv() {
+      const lines = ['Colaborador;Area;PIX;Competencia;Status;Dias_Presenciais;Valor_Dia;Total_Presencial;Total_Especifico;Total_Geral'];
+      state.employees.forEach(emp => {
+        const card = state.cards[cardKey(emp.id, state.activeMonth)];
+        const isSent = card && card.status !== 'draft';
+        const t = computeCardTotals(card, emp);
+        lines.push([
+          `"${emp.name}"`,
+          `"${emp.role}"`,
+          `"${emp.pix || ''}"`,
+          state.activeMonth,
+          isSent ? card.status : 'nao_enviado',
+          t.days,
+          t.rate.toFixed(2).replace('.', ','),
+          t.presencialSum.toFixed(2).replace('.', ','),
+          t.manualSum.toFixed(2).replace('.', ','),
+          t.grandTotal.toFixed(2).replace('.', ',')
+        ].join(';'));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `fechamento-reembolsos-${state.activeMonth}.csv`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      showToast('Planilha CSV exportada!');
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify({
+        format: 'flowreembolso-backup',
+        version: 1,
+        savedAt: new Date().toISOString(),
+        globalDailyRate: state.globalDailyRate,
+        employees: state.employees,
+        cards: state.cards
+      }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `flowreembolso-${state.activeMonth}.freembolso.json`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      showToast('Backup salvo!');
+    }
+
+    async function handleImportBackup(e) {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (!Array.isArray(data.employees)) throw new Error('INVALID');
+        recordHistory('Importar backup');
+        state.globalDailyRate = data.globalDailyRate ?? 45;
+        state.employees = data.employees;
+        state.cards = data.cards || {};
+        await persistAll();
+        renderAll();
+        showToast('Backup restaurado!');
+      } catch (_) {
+        showToast('Arquivo inválido.', true);
+      }
+    }
+
+    window.onload = async function () {
+      try {
+        if (localStorage.getItem(THEME_KEY) === 'dark') applyReembolsoTheme(true);
+      } catch (_) {}
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('ws')) state.workspaceId = params.get('ws');
+      const colabParam = params.get('colab');
+      const modoParam = params.get('modo');
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.employees) && parsed.employees.length) {
+            state.globalDailyRate = parsed.globalDailyRate ?? 45;
+            state.employees = parsed.employees;
+            state.cards = parsed.cards || {};
+          }
+        }
+      } catch (_) {}
+
+      if (!state.employees.length) {
+        seedInitialDemoData();
+        await persistAll();
+      }
+
+      if (window.FlowReembolsoCloud) {
+        state.cloudReady = await window.FlowReembolsoCloud.initCloud();
+        if (state.cloudReady) {
+          window.FlowReembolsoCloud.subscribe(state.workspaceId, (remote) => {
+            if (!remote || remote.lastSession === SESSION_ID) return;
+            if (Array.isArray(remote.employees) && remote.employees.length) {
+              state.globalDailyRate = remote.globalDailyRate ?? state.globalDailyRate;
+              state.employees = remote.employees;
+              state.cards = remote.cards || {};
+              renderAll();
+            }
+          });
+        }
+      }
+
+      if (colabParam) {
+        state.lockedEmployeeId = colabParam;
+        state.portalEmployeeId = colabParam;
+        document.getElementById('btn-back-hub')?.classList.add('hidden');
+        switchRole('employee');
+      } else if (modoParam === 'rh') {
+        switchRole('rh');
+      } else {
+        switchRole('employee');
+      }
+
+      syncUndoRedoUI();
+
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target?.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        const k = (e.key || '').toLowerCase();
+        if ((e.ctrlKey || e.metaKey) && k === 'z') {
+          e.preventDefault();
+          if (e.shiftKey) redoAction();
+          else undoAction();
+        } else if ((e.ctrlKey || e.metaKey) && k === 'y') {
+          e.preventDefault();
+          redoAction();
+        }
+      });
+    };
+  </script>
+</body>
+</html>

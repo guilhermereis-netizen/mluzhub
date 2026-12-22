@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Martin Luz — Cofre</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            canvasBg: '#F2F1EC',
+            borderSubtle: 'rgba(20, 20, 19, 0.08)',
+            ink: '#141413',
+            muted: '#6B6A65',
+            vaultGold: '#FACC15',
+            vaultGoldDeep: '#EAB308',
+            vaultObsidian: '#141318',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      background-color: #F2F1EC;
+      background-image:
+        radial-gradient(at 10% 8%, rgba(250, 204, 21, 0.22) 0px, transparent 48%),
+        radial-gradient(at 88% 12%, rgba(253, 224, 71, 0.16) 0px, transparent 46%),
+        radial-gradient(at 50% 92%, rgba(255, 255, 255, 0.92) 0px, transparent 54%);
+      background-attachment: fixed;
+      color: #141413;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: -0.025em;
+    }
+
+    /* Superfícies Liquid Glass leves e fluidas (60fps) */
+    .liquid-topbar {
+      background: rgba(242, 241, 236, 0.72);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.84);
+      box-shadow: 0 4px 20px -12px rgba(20, 20, 19, 0.08);
+    }
+    .bento-glass,
+    .surface {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(20px) saturate(170%);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow: 0 18px 42px -22px rgba(20, 20, 19, 0.1), 0 2px 10px -3px rgba(20, 20, 19, 0.03);
+    }
+    .glass-pill,
+    .surface-soft {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(20, 20, 19, 0.09);
+    }
+    .glass-modal {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(36px) saturate(190%);
+      -webkit-backdrop-filter: blur(36px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.98);
+    }
+
+    /* Logo Squircle idêntico ao da nova Home (Cadeado Mascote Dourado em Obsidian) */
+    .app-squircle-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #1C1B22 0%, #0B0A0D 100%);
+      border: 1px solid rgba(250, 204, 21, 0.28);
+      box-shadow:
+        0 10px 20px -8px rgba(234, 179, 8, 0.42),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.22);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .app-squircle-logo::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 22% 14%, rgba(255, 255, 255, 0.28) 0%, transparent 56%);
+      pointer-events: none;
+    }
+    .app-squircle-logo:hover {
+      transform: scale(1.06) rotate(-3deg);
+    }
+
+    .btn-gold,
+    .btn-primary {
+      background: linear-gradient(135deg, #FDE047 0%, #FACC15 55%, #EAB308 100%);
+      color: #141413;
+      border: 1px solid rgba(202, 138, 4, 0.35);
+      box-shadow: 0 10px 22px -10px rgba(234, 179, 8, 0.58);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-gold:hover:not(:disabled),
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+    }
+
+    .btn-dark {
+      background: #141413;
+      color: #FFFFFF;
+      box-shadow: 0 8px 18px -8px rgba(20, 20, 19, 0.36);
+      transition: background-color 0.14s ease, transform 0.14s ease, color 0.14s ease;
+    }
+    .btn-dark:hover:not(:disabled) {
+      background: #27262B;
+      transform: translateY(-1px);
+    }
+
+    .vault-card {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1.5px solid rgba(255, 255, 255, 0.94);
+      border-radius: 26px;
+      box-shadow: 0 14px 32px -18px rgba(20, 20, 19, 0.09);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .vault-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(234, 179, 8, 0.55);
+      box-shadow: 0 22px 42px -20px rgba(202, 138, 4, 0.22), 0 4px 12px -4px rgba(20, 20, 19, 0.06);
+    }
+
+    /* Dark Mode sincronizado com a Home */
+    html.dark body {
+      background-color: #0B0B0E;
+      background-image:
+        radial-gradient(at 12% 8%, rgba(250, 204, 21, 0.13) 0px, transparent 48%),
+        radial-gradient(at 88% 12%, rgba(234, 179, 8, 0.08) 0px, transparent 46%),
+        radial-gradient(at 50% 92%, rgba(255, 255, 255, 0.03) 0px, transparent 52%);
+      color: #F4F3EF;
+    }
+    html.dark .liquid-topbar {
+      background: rgba(15, 15, 19, 0.74);
+      border-bottom-color: rgba(255, 255, 255, 0.08);
+    }
+    html.dark .bento-glass,
+    html.dark .surface,
+    html.dark .vault-card,
+    html.dark .glass-modal {
+      background: rgba(22, 22, 27, 0.88);
+      border-color: rgba(250, 204, 21, 0.12);
+      box-shadow: 0 20px 48px -20px rgba(0, 0, 0, 0.68);
+    }
+    html.dark .vault-card:hover {
+      border-color: rgba(250, 204, 21, 0.45);
+      box-shadow: 0 22px 44px -18px rgba(250, 204, 21, 0.16);
+    }
+    html.dark .glass-pill,
+    html.dark .surface-soft {
+      background: rgba(32, 32, 39, 0.86);
+      border-color: rgba(255, 255, 255, 0.1);
+      color: #F4F3EF;
+    }
+    html.dark .text-ink { color: #F4F3EF !important; }
+    html.dark .text-muted { color: #A1A09A !important; }
+    html.dark .btn-dark { background: #F4F3EF; color: #141413; }
+    html.dark .btn-dark:hover:not(:disabled) { background: #FACC15; color: #141413; }
+    html.dark .bg-white { background-color: rgba(32, 32, 39, 0.94) !important; }
+    html.dark .bg-canvasBg { background-color: rgba(255, 255, 255, 0.06) !important; }
+    html.dark .border-borderSubtle { border-color: rgba(255, 255, 255, 0.1) !important; }
+    html.dark select option { background-color: #16161B; color: #F4F3EF; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(234, 179, 8, 0.32); border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- TOPBAR LIQUID GLASS                                                   -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 liquid-topbar px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <a id="btn-back-hub" href="./index.html" class="glass-pill hover:border-vaultGoldDeep/50 px-3 py-1.5 rounded-full text-xs font-bold text-ink inline-flex items-center gap-1.5 no-underline shrink-0 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/></svg>
+        <span class="hidden sm:inline">Hub</span>
+      </a>
+
+      <div class="flex items-center gap-2.5 pl-2 border-l border-borderSubtle shrink-0">
+        <!-- Logo Squircle idêntico ao da nova Home (Cadeado Dourado) -->
+        <div class="app-squircle-logo" aria-hidden="true">
+          <svg class="w-6 h-6 relative z-10" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M16.5 21V15.5C16.5 11.4 19.9 8 24 8C28.1 8 31.5 11.4 31.5 15.5V21" stroke="#FACC15" stroke-width="4.4" stroke-linecap="round"/>
+            <rect x="10.5" y="19.5" width="27" height="20.5" rx="7.5" fill="#FACC15"/>
+            <ellipse cx="19.5" cy="28.5" rx="2.3" ry="3.2" fill="#111113"/>
+            <ellipse cx="28.5" cy="28.5" rx="2.3" ry="3.2" fill="#111113"/>
+            <circle cx="24" cy="34.5" r="1.8" fill="#111113"/>
+          </svg>
+        </div>
+        <div class="min-w-0 flex items-center gap-2">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-display font-extrabold text-sm sm:text-base tracking-tight text-ink leading-tight">Cofre</span>
+              <span id="role-mode-badge" class="px-2.5 py-0.5 rounded-full glass-pill text-[10px] font-extrabold text-muted leading-none">Colaborador</span>
+            </div>
+            <div class="text-[10px] font-semibold text-muted hidden sm:block">Martin Luz · Acessos &amp; Senhas</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Busca Desktop -->
+    <div class="hidden md:flex items-center glass-pill rounded-full px-3.5 py-1.5 flex-1 max-w-xs focus-within:border-vaultGoldDeep transition">
+      <svg class="w-3.5 h-3.5 text-muted mr-2 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/>
+      </svg>
+      <input id="inp-vault-search" type="text" oninput="renderVaultCards()"
+        placeholder="Buscar Magnific, Adobe, Freepik..."
+        class="w-full bg-transparent text-xs font-medium text-ink placeholder:text-muted/80 focus:outline-none" />
+    </div>
+
+    <!-- Controles Admin vs Colaborador + Tema -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button type="button" id="btn-admin-links" onclick="openShareRoleLinksModal()"
+        class="hidden glass-pill hover:border-vaultGoldDeep/50 px-3.5 py-1.5 rounded-full text-xs font-bold text-ink inline-flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5 text-amber-600 dark:text-vaultGold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+        </svg>
+        <span class="hidden lg:inline">Links por Cargo</span>
+      </button>
+
+      <button type="button" id="btn-admin-add" onclick="openAccessModal()"
+        class="hidden btn-gold px-4 py-1.5 rounded-full text-xs font-display font-extrabold inline-flex items-center gap-1">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>Novo Acesso</span>
+      </button>
+
+      <button type="button" id="btn-toggle-admin" onclick="toggleAdminMode()"
+        class="btn-dark px-3.5 py-1.5 rounded-full text-xs font-display font-bold inline-flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5 text-vaultGold" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 5a3 3 0 0 1 6 0v3H9V7Z"/></svg>
+        <span id="lbl-admin-btn">Modo Admin</span>
+      </button>
+
+      <button type="button" onclick="toggleCofreTheme()" title="Alternar tema" aria-label="Alternar tema"
+        class="w-9 h-9 rounded-full glass-pill flex items-center justify-center text-ink shrink-0 transition">
+        <svg id="cf-icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg id="cf-icon-sun" class="w-4 h-4 hidden text-vaultGold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- CONTEÚDO PRINCIPAL                                                    -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 pb-20">
+
+    <!-- HERO BENTO + FILTRO DE CARGOS -->
+    <section class="bento-glass rounded-[32px] p-5 sm:p-7 space-y-5 relative overflow-hidden">
+      <div class="pointer-events-none absolute -right-16 -top-20 w-64 h-64 rounded-full bg-vaultGold/15 blur-3xl"></div>
+
+      <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-vaultGold/25 text-amber-900 dark:text-vaultGold text-[10px] font-extrabold uppercase tracking-wider">
+            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 5a3 3 0 0 1 6 0v3H9V7Z"/></svg>
+            <span>Acessos &amp; Assinaturas da Agência</span>
+          </span>
+          <h1 class="font-display text-xl sm:text-3xl font-extrabold text-ink tracking-tight">
+            Credenciais &amp; Ferramentas por Equipe
+          </h1>
+          <p id="vault-subtitle" class="text-xs sm:text-sm text-muted max-w-2xl leading-relaxed">
+            Selecione seu cargo abaixo para visualizar e copiar e-mail e senha das plataformas liberadas.
+          </p>
+        </div>
+
+        <div id="admin-pin-settings" class="hidden items-center gap-2 glass-pill rounded-full px-4 py-2 text-xs shrink-0">
+          <svg class="w-3.5 h-3.5 text-amber-600 dark:text-vaultGold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <span class="font-bold text-muted">PIN Admin:</span>
+          <input id="inp-admin-pin" type="text" maxlength="10" onchange="updateAdminPin(this.value)"
+            class="w-16 bg-white border border-borderSubtle rounded-full px-2.5 py-0.5 font-mono font-extrabold text-center text-ink focus:outline-none" />
+        </div>
+      </div>
+
+      <!-- Pílulas de Cargos -->
+      <div id="roles-filter-bar" class="relative z-10 flex items-center gap-2 flex-wrap pt-0.5"></div>
+
+      <!-- Busca Mobile -->
+      <div class="relative z-10 md:hidden flex items-center glass-pill rounded-full px-3.5 py-2">
+        <svg class="w-3.5 h-3.5 text-muted mr-2 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/>
+        </svg>
+        <input type="text" oninput="document.getElementById('inp-vault-search').value=this.value; renderVaultCards()"
+          placeholder="Buscar plataforma..."
+          class="w-full bg-transparent text-xs font-medium text-ink placeholder:text-muted/80 focus:outline-none" />
+      </div>
+    </section>
+
+    <!-- Grade de Cards por Cargo / Plataforma -->
+    <section id="vault-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: DESBLOQUEAR MODO ADMIN                                       -->
+  <!-- ===================================================================== -->
+  <div id="pin-modal" onclick="if(event.target===this) closeModal('pin-modal')" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-sm">
+    <div class="glass-modal rounded-[30px] max-w-sm w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-2xl bg-[#141413] text-vaultGold flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 5a3 3 0 0 1 6 0v3H9V7Z"/></svg>
+          </span>
+          <h3 class="font-display text-base font-extrabold text-ink">Acesso Administrador</h3>
+        </div>
+        <button type="button" onclick="closeModal('pin-modal')" aria-label="Fechar" class="w-8 h-8 rounded-full glass-pill text-ink flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p class="text-xs text-muted leading-relaxed">
+        Digite o PIN de administrador para cadastrar ou atualizar e-mails e senhas das plataformas (PIN padrão: <strong class="font-mono text-ink">1234</strong>).
+      </p>
+      <form onsubmit="submitAdminPin(event)" class="space-y-3">
+        <input id="inp-pin-check" type="password" required placeholder="••••"
+          class="w-full glass-pill rounded-2xl px-4 py-2.5 text-center font-mono text-lg font-extrabold tracking-widest text-ink focus:outline-none focus:border-vaultGoldDeep" />
+        <button type="submit" class="w-full btn-gold py-2.5 rounded-full text-xs font-display font-extrabold">
+          Entrar como Admin
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: ADICIONAR / EDITAR ACESSO                                    -->
+  <!-- ===================================================================== -->
+  <div id="access-modal" onclick="if(event.target===this) closeModal('access-modal')" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-sm">
+    <div class="glass-modal rounded-[30px] max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="acc-modal-title" class="font-display text-base font-extrabold text-ink">Credencial de Plataforma</h3>
+        <button type="button" onclick="closeModal('access-modal')" aria-label="Fechar" class="w-8 h-8 rounded-full glass-pill text-ink flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <form onsubmit="handleSaveAccess(event)" class="space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <label class="block font-bold text-muted">Plataforma *
+            <input id="fm-acc-name" type="text" required placeholder="Ex: Magnific AI, Adobe CC"
+              class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 font-bold text-ink focus:outline-none" />
+          </label>
+          <label class="block font-bold text-muted">Cargo / Equipe *
+            <select id="fm-acc-role" class="mt-1 w-full glass-pill rounded-2xl px-3 py-2 font-bold text-ink focus:outline-none">
+              <option value="Design & Criação">Design &amp; Criação</option>
+              <option value="Vídeo & Motion">Vídeo &amp; Motion</option>
+              <option value="Tráfego & Mídia">Tráfego &amp; Mídia</option>
+              <option value="Social Media">Social Media</option>
+              <option value="Atendimento & Gestão">Atendimento &amp; Gestão</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="block font-bold text-muted">E-mail / Login de Acesso *
+          <input id="fm-acc-email" type="text" required placeholder="assinaturas@martinluz.com.br"
+            class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 font-mono font-bold text-ink focus:outline-none" />
+        </label>
+
+        <label class="block font-bold text-muted">Senha Atual *
+          <input id="fm-acc-pass" type="text" required placeholder="Senha da plataforma"
+            class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 font-mono font-bold text-ink focus:outline-none" />
+        </label>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <label class="block font-bold text-muted">Link de Login (URL)
+            <input id="fm-acc-url" type="url" placeholder="https://..."
+              class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 font-mono text-ink focus:outline-none" />
+          </label>
+          <label class="block font-bold text-muted">Plano / Observação
+            <input id="fm-acc-note" type="text" placeholder="Ex: 2 telas simultâneas"
+              class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 text-ink focus:outline-none" />
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-borderSubtle">
+          <button type="button" id="btn-del-acc" onclick="handleDeleteAccess()" class="hidden px-4 py-2 rounded-full bg-rose-500/15 text-rose-600 font-bold hover:bg-rose-500/25 transition">Excluir</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeModal('access-modal')" class="glass-pill px-4 py-2 rounded-full font-bold text-muted">Cancelar</button>
+            <button type="submit" class="btn-gold px-5 py-2 rounded-full font-display font-extrabold">Salvar Acesso</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: LINKS DIRETOS POR CARGO                                      -->
+  <!-- ===================================================================== -->
+  <div id="share-roles-modal" onclick="if(event.target===this) closeModal('share-roles-modal')" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-sm">
+    <div class="glass-modal rounded-[30px] max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-base font-extrabold text-ink">Links de Acesso por Cargo</h3>
+          <p class="text-xs text-muted">Abre apenas os cards do cargo selecionado em modo visualização</p>
+        </div>
+        <button type="button" onclick="closeModal('share-roles-modal')" aria-label="Fechar" class="w-8 h-8 rounded-full glass-pill text-ink flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="share-roles-list" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    const THEME_KEY = 'martinluz_theme_v1';
+    const STORAGE_KEY = 'flowhub_flowvault_v1';
+
+    function applyCofreTheme(isDark) {
+      document.documentElement.classList.toggle('dark', !!isDark);
+      document.getElementById('cf-icon-moon')?.classList.toggle('hidden', !!isDark);
+      document.getElementById('cf-icon-sun')?.classList.toggle('hidden', !isDark);
+    }
+
+    function toggleCofreTheme() {
+      const next = !document.documentElement.classList.contains('dark');
+      try { localStorage.setItem(THEME_KEY, next ? 'dark' : 'light'); } catch (_) {}
+      applyCofreTheme(next);
+    }
+
+    function stripEmojis(str) {
+      return String(str ?? '')
+        .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    const ROLES = [
+      { id: 'Todos',                label: 'Todos os Cargos' },
+      { id: 'Design & Criação',     label: 'Design & Criação' },
+      { id: 'Vídeo & Motion',       label: 'Vídeo & Motion' },
+      { id: 'Tráfego & Mídia',      label: 'Tráfego & Mídia' },
+      { id: 'Social Media',         label: 'Social Media' },
+      { id: 'Atendimento & Gestão', label: 'Atendimento & Gestão' },
+    ];
+
+    const state = {
+      isAdmin: false,
+      adminPin: '1234',
+      selectedRole: 'Todos',
+      lockedRole: null,
+      revealedIds: new Set(),
+      editingId: null,
+      items: []
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, isErr = false) {
+      const box = document.getElementById('toast-container');
+      if (!box) return;
+      const el = document.createElement('div');
+      el.className = 'bg-[#141318] text-white border border-vaultGold/30 px-4 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2 shadow-xl';
+      el.innerHTML = `<span class="w-2 h-2 rounded-full ${isErr ? 'bg-rose-500' : 'bg-vaultGold'}"></span><span>${escapeHtml(stripEmojis(msg))}</span>`;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2400);
+    }
+
+    function copyTextSafe(txt, okMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(okMsg || 'Copiado.');
+      } catch (_) {}
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function getBrandStyle(name) {
+      const n = String(name || '').toLowerCase();
+      if (n.includes('magnific')) {
+        return {
+          bg: '#141413',
+          svg: `<svg viewBox="0 0 28 28" class="w-6 h-6" fill="none"><path d="M5 20V8L11.5 16L18 8V20" stroke="#FACC15" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 6L22.2 9.2L25.4 10.4L22.2 11.6L21 14.8L19.8 11.6L16.6 10.4L19.8 9.2L21 6Z" fill="#FACC15"/></svg>`
+        };
+      }
+      if (n.includes('adobe') || n.includes('photoshop')) {
+        return {
+          bg: '#FA0F00',
+          svg: `<svg viewBox="0 0 28 28" class="w-6 h-6" fill="none"><path d="M16.6 5H23V23L16.6 5ZM11.4 5H5V23L11.4 5ZM14 11.7L18.1 23H15.3L14.1 19.4H11.1L14 11.7Z" fill="#FFFFFF"/></svg>`
+        };
+      }
+      if (n.includes('freepik')) {
+        return {
+          bg: '#1273EB',
+          svg: `<svg viewBox="0 0 28 28" class="w-6 h-6" fill="none"><path d="M14 5L16.6 10.5L22.6 11.3L18.2 15.5L19.3 21.5L14 18.6L8.7 21.5L9.8 15.5L5.4 11.3L11.4 10.5L14 5Z" fill="#FFFFFF"/></svg>`
+        };
+      }
+      if (n.includes('envato')) {
+        return {
+          bg: '#82B541',
+          svg: `<svg viewBox="0 0 28 28" class="w-6 h-6" fill="none"><path d="M20.2 6.4C17.8 5.2 12.1 6.7 8.8 11.4C5.8 15.6 6.4 20.5 9.8 22.1C13.2 23.7 18.2 21.2 20.4 16.3C22.2 12.2 21.8 7.2 20.2 6.4Z" fill="#141413"/><path d="M10.5 19.5C12.8 16.2 16 12.8 19.5 10" stroke="#82B541" stroke-width="2" stroke-linecap="round"/></svg>`
+        };
+      }
+      if (n.includes('chatgpt') || n.includes('openai')) {
+        return {
+          bg: '#10A37F',
+          svg: `<svg viewBox="0 0 28 28" class="w-6 h-6" fill="none"><circle cx="14" cy="14" r="7.5" stroke="#FFFFFF" stroke-width="2.2"/><path d="M14 6.5V14L19.5 17.5M14 21.5V14L8.5 10.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/></svg>`
+        };
+      }
+      if (n.includes('canva')) {
+        return {
+          bg: '#00C4CC',
+          svg: `<svg viewBox="0 0 28 28" class="w-6 h-6" fill="none"><path d="M18.8 10.2C17.7 8.9 16 8.2 14.2 8.2C10.8 8.2 8.2 10.9 8.2 14.2C8.2 17.5 10.8 20.2 14.2 20.2C16.2 20.2 18 19.3 19.1 17.8" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/></svg>`
+        };
+      }
+      if (n.includes('capcut')) {
+        return {
+          bg: '#141413',
+          svg: `<svg viewBox="0 0 28 28" class="w-6 h-6" fill="none"><path d="M6 9L22 19M22 9L6 19M6 9H12M6 19H12" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+        };
+      }
+      if (n.includes('meta') || n.includes('facebook')) {
+        return {
+          bg: '#0082FB',
+          svg: `<svg viewBox="0 0 28 28" class="w-6 h-6" fill="none"><path d="M8.5 10C6.2 10 4.5 11.8 4.5 14.2C4.5 16.7 6.2 18.6 8.5 18.6C10.1 18.6 11.4 17.6 14 14.4C16.6 17.6 17.9 18.6 19.5 18.6C21.8 18.6 23.5 16.7 23.5 14.2C23.5 11.8 21.8 10 19.5 10C17.8 10 16.4 11.1 14 13.8C11.6 11.1 10.2 10 8.5 10Z" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/></svg>`
+        };
+      }
+      if (n.includes('mlabs') || n.includes('social')) {
+        return {
+          bg: '#FF5A00',
+          svg: `<svg viewBox="0 0 28 28" class="w-6 h-6" fill="none"><path d="M6 19V11L11 16L16 11V19M20 9V19M18 14H22" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+        };
+      }
+      const code = (name || 'PL').slice(0, 2).toUpperCase();
+      return {
+        bg: '#141318',
+        svg: `<span class="font-display font-extrabold text-sm text-vaultGold">${escapeHtml(code)}</span>`
+      };
+    }
+
+    function createInitialDemoVault() {
+      return [
+        { id: 'v-1', name: 'Magnific AI',           role: 'Design & Criação',     email: 'criacao@martinluz.com.br',     pass: 'Magnific#2026!', url: 'https://magnific.ai',          note: 'Upscale & IA Generativa', updatedAt: 'Hoje' },
+        { id: 'v-2', name: 'Adobe Creative Cloud',  role: 'Design & Criação',     email: 'adobe@martinluz.com.br',       pass: 'AdobeStudio@99', url: 'https://account.adobe.com',    note: 'Photoshop, Illustrator & AE', updatedAt: '05/12' },
+        { id: 'v-3', name: 'Freepik & Flaticon',    role: 'Design & Criação',     email: 'banco@martinluz.com.br',       pass: 'FreepikPro#26',  url: 'https://freepik.com',          note: 'Banco de vetores e PSD', updatedAt: '01/12' },
+        { id: 'v-4', name: 'Envato Elements',       role: 'Vídeo & Motion',       email: 'motion@martinluz.com.br',      pass: 'EnvatoMotion!88',url: 'https://elements.envato.com',  note: 'Templates After & trilhas', updatedAt: '02/12' },
+        { id: 'v-5', name: 'CapCut Pro Equipe',     role: 'Vídeo & Motion',       email: 'video@martinluz.com.br',       pass: 'CapCutPro#2026', url: 'https://capcut.com',           note: 'Edição rápida Reels', updatedAt: '04/12' },
+        { id: 'v-6', name: 'ChatGPT Team / Plus',   role: 'Atendimento & Gestão', email: 'estrategia@martinluz.com.br',  pass: 'MartinAI#2026!', url: 'https://chatgpt.com',          note: 'Copys & Planejamento', updatedAt: 'Hoje' },
+        { id: 'v-7', name: 'Meta Business Suite',   role: 'Tráfego & Mídia',      email: 'ads@martinluz.com.br',         pass: 'MetaAds#2026!',  url: 'https://business.facebook.com',note: 'Contingência & BM', updatedAt: '03/12' },
+        { id: 'v-8', name: 'mLabs / Agendamento',   role: 'Social Media',         email: 'social@martinluz.com.br',      pass: 'SocialFlow@26',  url: 'https://mlabs.com.br',         note: 'Posts & Relatórios IG', updatedAt: '02/12' },
+      ];
+    }
+
+    function persistLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ adminPin: state.adminPin, items: state.items }));
+      } catch (_) {}
+    }
+
+    function toggleAdminMode() {
+      if (state.isAdmin) {
+        state.isAdmin = false;
+        syncAdminUI();
+        renderVaultCards();
+        showToast('Voltou para o modo visualização de colaborador.');
+      } else {
+        document.getElementById('inp-pin-check').value = '';
+        openModal('pin-modal');
+        setTimeout(() => document.getElementById('inp-pin-check')?.focus(), 50);
+      }
+    }
+
+    function submitAdminPin(e) {
+      e.preventDefault();
+      const val = document.getElementById('inp-pin-check').value.trim();
+      if (val !== state.adminPin) {
+        return showToast('PIN incorreto.', true);
+      }
+      state.isAdmin = true;
+      closeModal('pin-modal');
+      syncAdminUI();
+      renderVaultCards();
+      showToast('Modo Administrador ativado.');
+    }
+
+    function updateAdminPin(newPin) {
+      const clean = String(newPin || '').trim();
+      if (clean.length < 4) return showToast('Use ao menos 4 caracteres no PIN.', true);
+      state.adminPin = clean;
+      persistLocal();
+      showToast('PIN Admin atualizado.');
+    }
+
+    function syncAdminUI() {
+      const badge = document.getElementById('role-mode-badge');
+      badge.textContent = state.isAdmin ? 'Admin Ativo' : 'Colaborador';
+      badge.className = state.isAdmin
+        ? 'px-2.5 py-0.5 rounded-full bg-vaultGold text-[#141413] text-[10px] font-extrabold leading-none'
+        : 'px-2.5 py-0.5 rounded-full glass-pill text-[10px] font-extrabold text-muted leading-none';
+
+      document.getElementById('lbl-admin-btn').textContent = state.isAdmin ? 'Sair Admin' : 'Modo Admin';
+      document.getElementById('btn-admin-add').classList.toggle('hidden', !state.isAdmin);
+      document.getElementById('btn-admin-links').classList.toggle('hidden', !state.isAdmin);
+      const pinBox = document.getElementById('admin-pin-settings');
+      pinBox.classList.toggle('hidden', !state.isAdmin);
+      pinBox.classList.toggle('flex', state.isAdmin);
+      document.getElementById('inp-admin-pin').value = state.adminPin;
+    }
+
+    function selectRoleFilter(roleId) {
+      if (state.lockedRole) return;
+      state.selectedRole = roleId;
+      renderRolesBar();
+      renderVaultCards();
+    }
+
+    function renderRolesBar() {
+      const bar = document.getElementById('roles-filter-bar');
+      const visibleRoles = state.lockedRole ? ROLES.filter(r => r.id === state.lockedRole) : ROLES;
+      bar.innerHTML = visibleRoles.map(r => {
+        const active = r.id === state.selectedRole;
+        return `
+          <button type="button" onclick="selectRoleFilter('${r.id}')"
+            class="px-4 py-2 rounded-full text-xs font-display transition ${
+              active
+                ? 'bg-[#141413] text-vaultGold dark:bg-vaultGold dark:text-[#141413] font-extrabold shadow-sm'
+                : 'glass-pill text-muted hover:text-ink hover:border-vaultGoldDeep/50 font-bold'
+            }">${escapeHtml(r.label)}</button>
+        `;
+      }).join('');
+    }
+
+    function toggleRevealPassword(id) {
+      if (state.revealedIds.has(id)) state.revealedIds.delete(id);
+      else state.revealedIds.add(id);
+      renderVaultCards();
+    }
+
+    function renderVaultCards() {
+      const q = (document.getElementById('inp-vault-search')?.value || '').toLowerCase().trim();
+      const filtered = state.items.filter(it => {
+        if (state.selectedRole !== 'Todos' && it.role !== state.selectedRole) return false;
+        if (q && !`${it.name} ${it.role} ${it.email} ${it.note || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('vault-cards-grid');
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="col-span-full bento-glass rounded-[30px] p-12 text-center space-y-2.5">
+            <div class="w-12 h-12 rounded-2xl bg-[#141413] text-vaultGold mx-auto flex items-center justify-center shadow-sm">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 5a3 3 0 0 1 6 0v3H9V7Z"/></svg>
+            </div>
+            <div class="font-display text-sm font-extrabold text-ink">Nenhuma plataforma cadastrada neste cargo</div>
+            <p class="text-xs text-muted">Limpe o filtro de busca ou ative o Modo Admin para cadastrar uma nova credencial.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const eyeOpenSvg = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+      const eyeOffSvg = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+
+      grid.innerHTML = filtered.map(it => {
+        const st = getBrandStyle(it.name);
+        const revealed = state.revealedIds.has(it.id);
+
+        return `
+          <article class="vault-card p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-4">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-sm border border-black/10"
+                    style="background:${st.bg};">
+                    ${st.svg}
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="font-display text-sm sm:text-base font-extrabold text-ink truncate">${escapeHtml(it.name)}</h3>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full glass-pill text-[10px] font-bold text-muted mt-0.5">
+                      ${escapeHtml(it.role)}
+                    </span>
+                  </div>
+                </div>
+
+                ${state.isAdmin ? `
+                  <button type="button" onclick="openAccessModal('${it.id}')"
+                    class="px-3 py-1 rounded-full bg-vaultGold/25 hover:bg-vaultGold text-amber-950 dark:text-vaultGold dark:hover:text-[#141413] text-[11px] font-extrabold shrink-0 transition">
+                    Editar
+                  </button>
+                ` : ''}
+              </div>
+
+              <div class="space-y-2 text-xs">
+                <div class="glass-pill rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <span class="text-[9px] font-extrabold uppercase tracking-wider text-muted block">E-mail / Login</span>
+                    <span class="font-mono text-xs font-bold text-ink truncate block mt-0.5">${escapeHtml(it.email)}</span>
+                  </div>
+                  <button type="button" onclick="copyTextSafe('${escapeHtml(it.email)}', 'E-mail copiado.')"
+                    class="px-3 py-1 rounded-full bg-white border border-borderSubtle hover:border-vaultGoldDeep text-[10px] font-extrabold text-ink shrink-0 transition">
+                    Copiar
+                  </button>
+                </div>
+
+                <div class="glass-pill rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <span class="text-[9px] font-extrabold uppercase tracking-wider text-muted block">Senha</span>
+                    <span class="font-mono text-xs font-extrabold text-ink truncate block mt-0.5">
+                      ${revealed ? escapeHtml(it.pass) : '••••••••••••'}
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="toggleRevealPassword('${it.id}')"
+                      title="${revealed ? 'Ocultar senha' : 'Mostrar senha'}"
+                      aria-label="${revealed ? 'Ocultar senha' : 'Mostrar senha'}"
+                      class="w-7 h-7 rounded-full bg-white border border-borderSubtle hover:border-vaultGoldDeep flex items-center justify-center text-ink transition">
+                      ${revealed ? eyeOffSvg : eyeOpenSvg}
+                    </button>
+                    <button type="button" onclick="copyTextSafe('${escapeHtml(it.pass)}', 'Senha copiada.')"
+                      class="btn-gold px-3 py-1 rounded-full text-[10px] font-extrabold">
+                      Copiar
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-borderSubtle flex items-center justify-between gap-2 text-[11px]">
+              <span class="text-muted truncate">${escapeHtml(it.note || `Atualizado: ${it.updatedAt || 'recente'}`)}</span>
+              ${it.url ? `
+                <a href="${escapeHtml(it.url)}" target="_blank" rel="noopener"
+                  class="font-display font-extrabold text-ink hover:text-amber-600 dark:hover:text-vaultGold inline-flex items-center gap-1 shrink-0 no-underline transition">
+                  <span>Acessar</span>
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                </a>
+              ` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openAccessModal(id = null) {
+      if (!state.isAdmin) return;
+      state.editingId = id;
+      const it = id ? state.items.find(x => x.id === id) : null;
+      document.getElementById('acc-modal-title').textContent = it ? `Editar ${it.name}` : 'Nova Plataforma / Assinatura';
+      document.getElementById('fm-acc-name').value = it ? it.name : '';
+      document.getElementById('fm-acc-role').value = it ? it.role : (state.selectedRole !== 'Todos' ? state.selectedRole : 'Design & Criação');
+      document.getElementById('fm-acc-email').value = it ? it.email : '';
+      document.getElementById('fm-acc-pass').value = it ? it.pass : '';
+      document.getElementById('fm-acc-url').value = it ? (it.url || '') : '';
+      document.getElementById('fm-acc-note').value = it ? (it.note || '') : '';
+      document.getElementById('btn-del-acc').classList.toggle('hidden', !it);
+      openModal('access-modal');
+    }
+
+    function handleSaveAccess(e) {
+      e.preventDefault();
+      if (!state.isAdmin) return;
+      const name = document.getElementById('fm-acc-name').value.trim();
+      const role = document.getElementById('fm-acc-role').value;
+      const email = document.getElementById('fm-acc-email').value.trim();
+      const pass = document.getElementById('fm-acc-pass').value.trim();
+      const url = document.getElementById('fm-acc-url').value.trim();
+      const note = document.getElementById('fm-acc-note').value.trim();
+      if (!name || !email || !pass) return;
+
+      const todayStr = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+      if (state.editingId) {
+        const it = state.items.find(x => x.id === state.editingId);
+        if (it) Object.assign(it, { name, role, email, pass, url, note, updatedAt: todayStr });
+      } else {
+        state.items.unshift({
+          id: 'v-' + Date.now(),
+          name, role, email, pass, url, note, updatedAt: todayStr
+        });
+      }
+
+      persistLocal();
+      closeModal('access-modal');
+      renderVaultCards();
+      showToast(`Acesso "${name}" atualizado.`);
+    }
+
+    function handleDeleteAccess() {
+      if (!state.isAdmin || !state.editingId) return;
+      state.items = state.items.filter(x => x.id !== state.editingId);
+      persistLocal();
+      closeModal('access-modal');
+      renderVaultCards();
+      showToast('Acesso removido.');
+    }
+
+    function openShareRoleLinksModal() {
+      const list = document.getElementById('share-roles-list');
+      list.innerHTML = ROLES.filter(r => r.id !== 'Todos').map(r => {
+        let link = window.location.href;
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set('cargo', r.id);
+          link = u.toString();
+        } catch (_) {}
+        return `
+          <div class="glass-pill rounded-2xl p-3 flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-ink">${escapeHtml(r.label)}</span>
+            <button type="button" onclick="copyTextSafe('${escapeHtml(link)}', 'Link de ${escapeHtml(r.id)} copiado.')"
+              class="btn-gold px-3.5 py-1.5 rounded-full text-[11px] font-extrabold shrink-0">Copiar Link</button>
+          </div>
+        `;
+      }).join('');
+      openModal('share-roles-modal');
+    }
+
+    window.onload = function () {
+      try {
+        if (localStorage.getItem(THEME_KEY) === 'dark') applyCofreTheme(true);
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (saved && Array.isArray(saved.items) && saved.items.length) {
+          state.adminPin = saved.adminPin || '1234';
+          state.items = saved.items.map(it => ({
+            ...it,
+            role: stripEmojis(it.role)
+          }));
+        }
+      } catch (_) {}
+
+      if (!state.items.length) {
+        state.items = createInitialDemoVault();
+        persistLocal();
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const cargoParam = params.get('cargo');
+      if (cargoParam && ROLES.some(r => r.id === cargoParam)) {
+        state.lockedRole = cargoParam;
+        state.selectedRole = cargoParam;
+        document.getElementById('btn-back-hub')?.classList.add('hidden');
+      }
+
+      syncAdminUI();
+      renderRolesBar();
+      renderVaultCards();
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeModal('pin-modal');
+          closeModal('access-modal');
+          closeModal('share-roles-modal');
+        }
+      });
+    };
+  </script>
+</body>
+</html>

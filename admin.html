@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Martin Luz — Painel Admin</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            canvas: '#ECECE8',
+            ink: '#141413',
+            muted: '#6E6D68',
+            brandOrange: '#FF3B00',
+            brandRed: '#FF2400',
+            brandBlue: '#0066CC',
+            brandGreen: '#15803D',
+            brandPink: '#EC4899',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #ECECE8;
+      background-image:
+        radial-gradient(at 12% 8%, rgba(255, 255, 255, 0.9) 0px, transparent 48%),
+        radial-gradient(at 88% 12%, rgba(226, 232, 255, 0.48) 0px, transparent 46%),
+        radial-gradient(at 50% 92%, rgba(255, 236, 226, 0.4) 0px, transparent 52%);
+      background-attachment: fixed;
+      color: #141413;
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    /* Superfícies Liquid Glass idênticas à Home e ao FlowSocial */
+    .liquid-topbar {
+      background: rgba(238, 238, 234, 0.55);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 4px 24px -12px rgba(20, 20, 19, 0.06);
+    }
+    .bento-glass {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 18px 44px -20px rgba(20, 20, 19, 0.08), 0 2px 10px -3px rgba(20, 20, 19, 0.03);
+    }
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(20, 20, 19, 0.08);
+    }
+    .glass-modal {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(48px) saturate(200%);
+      -webkit-backdrop-filter: blur(48px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #FF4D17 0%, #FF3B00 100%);
+      color: #FFFFFF;
+      box-shadow: 0 10px 22px -10px rgba(255, 59, 0, 0.55);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-primary:hover { filter: brightness(1.05); transform: translateY(-1px); }
+
+    .btn-dark {
+      background: #141413;
+      color: #FFFFFF;
+      transition: background-color 0.14s ease, transform 0.14s ease;
+    }
+    .btn-dark:hover { background: #2A2A28; }
+
+    .nav-tab {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #6E6D68;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .nav-tab:hover {
+      background: rgba(20, 20, 19, 0.05);
+      color: #141413;
+    }
+    .nav-tab.active {
+      background: #141413;
+      color: #FFFFFF;
+      font-weight: 700;
+      box-shadow: 0 8px 18px -8px rgba(20, 20, 19, 0.35);
+    }
+
+    /* Dark Mode sincronizado com a Home */
+    html.dark body {
+      background-color: #0E0E11;
+      background-image:
+        radial-gradient(at 12% 8%, rgba(255, 59, 0, 0.09) 0px, transparent 46%),
+        radial-gradient(at 88% 12%, rgba(56, 189, 248, 0.08) 0px, transparent 46%),
+        radial-gradient(at 50% 92%, rgba(139, 92, 246, 0.08) 0px, transparent 52%);
+      color: #F4F3EF;
+    }
+    html.dark .liquid-topbar {
+      background: rgba(18, 18, 22, 0.58);
+      border-bottom-color: rgba(255, 255, 255, 0.08);
+    }
+    html.dark .bento-glass {
+      background: rgba(24, 24, 29, 0.84);
+      border-color: rgba(255, 255, 255, 0.09);
+      box-shadow: 0 20px 48px -20px rgba(0, 0, 0, 0.6);
+    }
+    html.dark .glass-pill {
+      background: rgba(34, 34, 42, 0.78);
+      border-color: rgba(255, 255, 255, 0.11);
+      color: #F4F3EF;
+    }
+    html.dark .glass-modal {
+      background: rgba(24, 24, 30, 0.96);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    html.dark .nav-tab { color: #A1A09A; }
+    html.dark .nav-tab:hover { background: rgba(255, 255, 255, 0.07); color: #F4F3EF; }
+    html.dark .nav-tab.active { background: #F4F3EF; color: #141413; }
+    html.dark .text-ink { color: #F4F3EF !important; }
+    html.dark .text-muted { color: #A1A09A !important; }
+    html.dark .btn-dark { background: #F4F3EF; color: #141413; }
+    html.dark .btn-dark:hover { background: #FFFFFF; }
+    html.dark input, html.dark textarea, html.dark select { color: #F4F3EF; }
+    html.dark select option { background-color: #18181D; color: #F4F3EF; }
+    html.dark .ml-logo-stroke { stroke: #F4F3EF; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOPBAR LIQUID GLASS -->
+  <header class="sticky top-0 z-30 liquid-topbar px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <a href="./index.html" class="glass-pill px-3 py-1.5 rounded-full text-xs font-bold text-ink inline-flex items-center gap-1.5 no-underline shrink-0 hover:border-ink/30 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/></svg>
+        <span>Hub</span>
+      </a>
+      <div class="flex items-center gap-2 min-w-0">
+        <svg class="w-6 h-6 shrink-0 text-ink hidden sm:block" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <g class="ml-logo-stroke" transform="translate(32, 32)" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" fill="none">
+            <ellipse cx="0" cy="0" rx="10.5" ry="27.5" />
+            <ellipse cx="0" cy="0" rx="10.5" ry="27.5" transform="rotate(60)" />
+            <ellipse cx="0" cy="0" rx="10.5" ry="27.5" transform="rotate(-60)" />
+          </g>
+        </svg>
+        <span class="font-display font-extrabold text-sm sm:text-base tracking-tight text-ink uppercase truncate">Martin Luz</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-ink text-white dark:bg-brandOrange text-[9px] font-display font-extrabold tracking-widest uppercase">ADMIN</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <a href="./flowsocial.html" class="glass-pill px-3 py-1.5 rounded-full text-xs font-bold text-ink no-underline hidden md:inline-flex items-center gap-1.5 hover:border-ink/30 transition">
+        <span>FlowSocial ↗</span>
+      </a>
+
+      <button type="button" onclick="exportWorkspaceBackup()"
+        class="glass-pill px-3 py-1.5 rounded-full text-xs font-bold text-ink hover:border-ink/30 transition hidden sm:inline-flex items-center gap-1.5">
+        <span>Exportar Backup</span>
+      </button>
+
+      <button type="button" onclick="toggleAdminTheme()" title="Alternar tema"
+        class="w-9 h-9 rounded-full glass-pill flex items-center justify-center text-ink transition">
+        <svg id="admin-icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg id="admin-icon-sun" class="w-4 h-4 hidden text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- LAYOUT PRINCIPAL -->
+  <main class="flex-1 max-w-[1380px] w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start pb-20">
+
+    <!-- MENU LATERAL ESQUERDO -->
+    <aside class="lg:col-span-3 space-y-4 lg:sticky lg:top-22">
+      <div class="bento-glass rounded-[28px] p-4 space-y-1.5">
+        <div class="px-3 py-2 text-[10px] font-extrabold uppercase tracking-wider text-muted">Gestão do Workspace</div>
+
+        <button type="button" id="tab-btn-overview" onclick="setAdminTab('overview')" class="nav-tab active">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+          <span>Visão Geral</span>
+        </button>
+
+        <button type="button" id="tab-btn-team" onclick="setAdminTab('team')" class="nav-tab">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Equipe &amp; Cargos</span>
+          <span id="badge-count-team" class="ml-auto px-2 py-0.5 rounded-full bg-black/[0.06] dark:bg-white/10 text-[10px] font-mono font-bold">0</span>
+        </button>
+
+        <button type="button" id="tab-btn-rh" onclick="setAdminTab('rh')" class="nav-tab">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+          <span>Comunicados RH</span>
+          <span id="badge-count-rh" class="ml-auto px-2 py-0.5 rounded-full bg-black/[0.06] dark:bg-white/10 text-[10px] font-mono font-bold">0</span>
+        </button>
+
+        <button type="button" id="tab-btn-social" onclick="setAdminTab('social')" class="nav-tab">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Moderação Social</span>
+          <span id="badge-count-social" class="ml-auto px-2 py-0.5 rounded-full bg-black/[0.06] dark:bg-white/10 text-[10px] font-mono font-bold">0</span>
+        </button>
+
+        <button type="button" id="tab-btn-tools" onclick="setAdminTab('tools')" class="nav-tab">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+          <span>Ferramentas &amp; Sistema</span>
+        </button>
+      </div>
+
+      <!-- Status de Armazenamento -->
+      <div class="bento-glass rounded-[28px] p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="font-display text-xs font-extrabold text-ink">Status da Nuvem</span>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            Local (Pré-Deploy)
+          </span>
+        </div>
+        <p class="text-[11px] text-muted leading-relaxed">
+          As alterações salvas aqui sincronizam imediatamente com a Home e o FlowSocial neste navegador. Ao publicar no Netlify, conecte o banco em nuvem para sincronizar entre toda a equipe.
+        </p>
+        <input id="inp-import-backup" type="file" accept=".json,application/json" class="hidden" onchange="handleImportBackup(event)" />
+        <button type="button" onclick="document.getElementById('inp-import-backup').click()"
+          class="w-full glass-pill py-2 rounded-2xl text-xs font-bold text-ink hover:border-ink/40 transition">
+          Restaurar Backup (.json)
+        </button>
+      </div>
+    </aside>
+
+    <!-- ÁREA DE CONTEÚDO DIREITA -->
+    <section class="lg:col-span-9 space-y-5 min-w-0">
+
+      <!-- ============================================================= -->
+      <!-- ABA 1: VISÃO GERAL                                            -->
+      <!-- ============================================================= -->
+      <div id="tab-overview" class="space-y-5">
+        <div class="bento-glass rounded-[32px] p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-brandOrange">Centro de Comando</span>
+            <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-ink">Painel Administrativo</h1>
+            <p class="text-xs sm:text-sm text-muted">Gerencie colaboradores, cargos oficiais, comunicados do RH, mural FlowSocial e ferramentas da agência.</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="setAdminTab('team'); openUserModal();" class="btn-primary px-4 py-2.5 rounded-full text-xs font-display font-extrabold">
+              + Novo Colaborador
+            </button>
+            <button type="button" onclick="setAdminTab('rh'); openRhNoticeModal();" class="btn-dark px-4 py-2.5 rounded-full text-xs font-display font-bold">
+              + Comunicado RH
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Cards KPI -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bento-glass rounded-[26px] p-5 space-y-1">
+            <div class="text-[11px] font-bold text-muted">Colaboradores</div>
+            <div id="kpi-team" class="font-display text-3xl font-extrabold text-ink">0</div>
+            <div class="text-[10px] font-semibold text-emerald-600">Contas @martinluz</div>
+          </div>
+          <div class="bento-glass rounded-[26px] p-5 space-y-1">
+            <div class="text-[11px] font-bold text-muted">Comunicados RH</div>
+            <div id="kpi-rh" class="font-display text-3xl font-extrabold text-ink">0</div>
+            <div class="text-[10px] font-semibold text-brandOrange">Ativos na Home</div>
+          </div>
+          <div class="bento-glass rounded-[26px] p-5 space-y-1">
+            <div class="text-[11px] font-bold text-muted">Posts FlowSocial</div>
+            <div id="kpi-social" class="font-display text-3xl font-extrabold text-ink">0</div>
+            <div class="text-[10px] font-semibold text-brandPink">Publicações no mural</div>
+          </div>
+          <div class="bento-glass rounded-[26px] p-5 space-y-1">
+            <div class="text-[11px] font-bold text-muted">Apps Ativos</div>
+            <div id="kpi-tools" class="font-display text-3xl font-extrabold text-ink">16</div>
+            <div class="text-[10px] font-semibold text-brandBlue">Disponíveis no Hub</div>
+          </div>
+        </div>
+
+        <!-- Atalhos rápidos -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bento-glass rounded-[28px] p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-sm font-extrabold text-ink">Últimos Colaboradores</h2>
+              <button type="button" onclick="setAdminTab('team')" class="text-xs font-bold text-brandOrange hover:underline">Ver todos →</button>
+            </div>
+            <div id="overview-team-preview" class="space-y-2"></div>
+          </div>
+
+          <div class="bento-glass rounded-[28px] p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-sm font-extrabold text-ink">Comunicados Ativos no Hub</h2>
+              <button type="button" onclick="setAdminTab('rh')" class="text-xs font-bold text-brandOrange hover:underline">Gerenciar →</button>
+            </div>
+            <div id="overview-rh-preview" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================= -->
+      <!-- ABA 2: EQUIPE & CARGOS                                        -->
+      <!-- ============================================================= -->
+      <div id="tab-team" class="hidden space-y-4">
+        <div class="bento-glass rounded-[30px] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-xl font-extrabold text-ink">Equipe &amp; Cargos Oficiais</h2>
+            <p class="text-xs text-muted">Edite cargos, áreas e permissões (campo bloqueado para edição na Home dos colaboradores).</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="inp-search-team" type="text" oninput="renderTeamTable()" placeholder="Buscar pessoa ou cargo..."
+              class="glass-pill rounded-full px-4 py-2 text-xs text-ink focus:outline-none w-48 sm:w-56" />
+            <button type="button" onclick="openUserModal()" class="btn-primary px-4 py-2 rounded-full text-xs font-display font-extrabold shrink-0">
+              + Adicionar
+            </button>
+          </div>
+        </div>
+
+        <div id="admin-team-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+
+      <!-- ============================================================= -->
+      <!-- ABA 3: COMUNICADOS RH                                         -->
+      <!-- ============================================================= -->
+      <div id="tab-rh" class="hidden space-y-4">
+        <div class="bento-glass rounded-[30px] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-xl font-extrabold text-ink">Comunicados Oficiais do RH</h2>
+            <p class="text-xs text-muted">Crie, edite ou remova avisos exibidos no destaque principal da Home.</p>
+          </div>
+          <button type="button" onclick="openRhNoticeModal()" class="btn-primary px-4 py-2.5 rounded-full text-xs font-display font-extrabold shrink-0">
+            + Novo Comunicado
+          </button>
+        </div>
+
+        <div id="admin-rh-list" class="space-y-3.5"></div>
+      </div>
+
+      <!-- ============================================================= -->
+      <!-- ABA 4: MODERAÇÃO FLOWSOCIAL                                   -->
+      <!-- ============================================================= -->
+      <div id="tab-social" class="hidden space-y-4">
+        <div class="bento-glass rounded-[30px] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-xl font-extrabold text-ink">Moderação do FlowSocial</h2>
+            <p class="text-xs text-muted">Acompanhe publicações recentes e remova conteúdos se necessário.</p>
+          </div>
+          <a href="./flowsocial.html" class="btn-dark px-4 py-2 rounded-full text-xs font-display font-bold no-underline shrink-0">
+            Abrir FlowSocial ↗
+          </a>
+        </div>
+
+        <div id="admin-social-list" class="space-y-3"></div>
+      </div>
+
+      <!-- ============================================================= -->
+      <!-- ABA 5: FERRAMENTAS & SISTEMA                                  -->
+      <!-- ============================================================= -->
+      <div id="tab-tools" class="hidden space-y-5">
+        <div class="bento-glass rounded-[30px] p-5 sm:p-6 space-y-4">
+          <div>
+            <h2 class="font-display text-xl font-extrabold text-ink">Visibilidade das Ferramentas</h2>
+            <p class="text-xs text-muted">Ative ou oculte ferramentas no Hub principal da Martin Luz.</p>
+          </div>
+          <div id="admin-tools-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <div class="bento-glass rounded-[30px] p-5 sm:p-6 space-y-4">
+          <div>
+            <h3 class="font-display text-base font-extrabold text-ink">Regras de Acesso Corporativo</h3>
+            <p class="text-xs text-muted">Configurações usadas ao conectar o login Google no Netlify.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <label class="block font-bold text-muted">Domínio Google Permitido
+              <input id="inp-cfg-domain" type="text" value="@martinluz.com.br" onchange="saveSystemSettings()"
+                class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2.5 text-sm font-mono text-ink focus:outline-none" />
+            </label>
+            <label class="block font-bold text-muted">Nome do Workspace
+              <input id="inp-cfg-wsname" type="text" value="Martin Luz Workspace" onchange="saveSystemSettings()"
+                class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2.5 text-sm font-semibold text-ink focus:outline-none" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- MODAL: CRIAR / EDITAR COLABORADOR -->
+  <div id="user-modal" onclick="if(event.target===this) closeModal('user-modal')"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-md">
+    <form onsubmit="handleSaveUser(event)" class="glass-modal rounded-[30px] w-full max-w-md p-6 space-y-4 shadow-2xl text-xs">
+      <div class="flex items-center justify-between">
+        <h3 id="user-modal-title" class="font-display text-base font-extrabold text-ink">Novo Colaborador</h3>
+        <button type="button" onclick="closeModal('user-modal')" class="w-8 h-8 rounded-full glass-pill font-bold text-ink">✕</button>
+      </div>
+      <div class="space-y-3">
+        <label class="block font-bold text-muted">Nome completo *
+          <input id="um-name" type="text" required placeholder="Ex: Sofia Martins"
+            class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2.5 text-sm text-ink focus:outline-none" />
+        </label>
+        <label class="block font-bold text-muted">Cargo / Área oficial *
+          <input id="um-role" type="text" required placeholder="Ex: Motion Designer"
+            class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2.5 text-sm text-ink focus:outline-none" />
+        </label>
+        <label class="block font-bold text-muted">E-mail corporativo *
+          <input id="um-email" type="email" required placeholder="nome@martinluz.com.br"
+            class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2.5 text-sm text-ink focus:outline-none" />
+        </label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block font-bold text-muted">Nível de Acesso
+            <select id="um-access" class="mt-1 w-full glass-pill rounded-2xl px-3 py-2.5 text-sm text-ink focus:outline-none">
+              <option value="Colaborador">Colaborador</option>
+              <option value="Gestor">Gestor</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </label>
+          <label class="block font-bold text-muted">Status
+            <select id="um-status" class="mt-1 w-full glass-pill rounded-2xl px-3 py-2.5 text-sm text-ink focus:outline-none">
+              <option value="Ativo">Ativo</option>
+              <option value="Inativo">Inativo</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('user-modal')" class="glass-pill px-4 py-2 rounded-full font-bold text-ink">Cancelar</button>
+        <button type="submit" class="btn-primary px-5 py-2 rounded-full font-display font-extrabold">Salvar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL: CRIAR / EDITAR COMUNICADO RH -->
+  <div id="rh-notice-modal" onclick="if(event.target===this) closeModal('rh-notice-modal')"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-md">
+    <form onsubmit="handleSaveRhNotice(event)" class="glass-modal rounded-[30px] w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-2xl text-xs">
+      <div class="flex items-center justify-between">
+        <h3 id="rh-modal-title" class="font-display text-base font-extrabold text-ink">Novo Comunicado RH</h3>
+        <button type="button" onclick="closeModal('rh-notice-modal')" class="w-8 h-8 rounded-full glass-pill font-bold text-ink">✕</button>
+      </div>
+      <div class="space-y-3">
+        <label class="block font-bold text-muted">Título do Comunicado *
+          <input id="rhm-title" type="text" required placeholder="Ex: Calendário de férias 2027"
+            class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2.5 text-sm text-ink focus:outline-none" />
+        </label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block font-bold text-muted">Prioridade
+            <select id="rhm-priority" class="mt-1 w-full glass-pill rounded-2xl px-3 py-2.5 text-sm text-ink focus:outline-none">
+              <option value="Importante">Importante</option>
+              <option value="Aviso">Aviso</option>
+              <option value="Participe">Participe</option>
+            </select>
+          </label>
+          <label class="block font-bold text-muted">Prazo / Data curta
+            <input id="rhm-deadline" type="text" placeholder="Ex: Prazo: 15 Jan"
+              class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2.5 text-sm text-ink focus:outline-none" />
+          </label>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block font-bold text-muted">Tag / Categoria
+            <input id="rhm-tag" type="text" placeholder="Ex: Cultura & RH"
+              class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2.5 text-sm text-ink focus:outline-none" />
+          </label>
+          <label class="block font-bold text-muted">Publicado por
+            <input id="rhm-author" type="text" value="People & Culture"
+              class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2.5 text-sm text-ink focus:outline-none" />
+          </label>
+        </div>
+        <label class="block font-bold text-muted">Resumo curto (aparece no card) *
+          <textarea id="rhm-desc" rows="2" required placeholder="Resumo em 1 ou 2 linhas..."
+            class="mt-1 w-full glass-pill rounded-2xl p-3 text-sm text-ink resize-none focus:outline-none"></textarea>
+        </label>
+        <label class="block font-bold text-muted">Texto completo (1 parágrafo por linha)
+          <textarea id="rhm-body" rows="3" placeholder="Detalhes completos do comunicado..."
+            class="mt-1 w-full glass-pill rounded-2xl p-3 text-sm text-ink resize-none focus:outline-none"></textarea>
+        </label>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('rh-notice-modal')" class="glass-pill px-4 py-2 rounded-full font-bold text-ink">Cancelar</button>
+        <button type="submit" class="btn-primary px-5 py-2 rounded-full font-display font-extrabold">Publicar Comunicado</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL: CONFIRMAÇÃO DE EXCLUSÃO -->
+  <div id="confirm-modal" onclick="if(event.target===this) closeModal('confirm-modal')"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-md">
+    <div class="glass-modal rounded-[28px] w-full max-w-sm p-6 space-y-4 shadow-2xl text-center">
+      <h3 id="confirm-title" class="font-display text-base font-extrabold text-ink">Confirmar exclusão?</h3>
+      <p id="confirm-desc" class="text-xs text-muted">Essa ação não poderá ser desfeita.</p>
+      <div class="flex justify-center gap-2">
+        <button type="button" onclick="closeModal('confirm-modal')" class="glass-pill px-4 py-2 rounded-full text-xs font-bold text-ink">Cancelar</button>
+        <button type="button" onclick="runConfirmedAction()" class="px-5 py-2 rounded-full bg-rose-600 text-white text-xs font-display font-extrabold">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    const THEME_KEY = 'martinluz_theme_v1';
+    const HUB_USERS_KEY = 'flowhub_agency_v4';
+    const RH_NOTICES_KEY = 'martinluz_rh_announcements_v1';
+    const SOCIAL_POSTS_KEY = 'flowhub_flowsocial_posts_v3';
+    const TOOLS_CFG_KEY = 'martinluz_tools_config_v1';
+    const SYS_CFG_KEY = 'martinluz_sys_config_v1';
+
+    const SUPABASE_URL = 'https://mankroxobwilhaalnmfi.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_sNTGQgWGHxXpk2W2ZbmZgQ_SBsNfIDB';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const DEFAULT_TEAM = [
+      { id: 'u-mariana', name: 'Mariana Costa',    role: 'Design & Criação',     email: 'mariana.costa@martinluz.com.br',    access: 'Colaborador', status: 'Ativo', avatarBg: '#FF3B00', photo: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=160&q=80' },
+      { id: 'u-lucas',   name: 'Lucas Andrade',    role: 'Tráfego & Mídia',      email: 'lucas.andrade@martinluz.com.br',    access: 'Colaborador', status: 'Ativo', avatarBg: '#0066CC', photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80' },
+      { id: 'u-camila',  name: 'Camila Ferreira',  role: 'Social Media',         email: 'camila.ferreira@martinluz.com.br',  access: 'Colaborador', status: 'Ativo', avatarBg: '#F48C06', photo: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80' },
+      { id: 'u-rafael',  name: 'Rafael Mendes',    role: 'Vídeo & Motion',       email: 'rafael.mendes@martinluz.com.br',    access: 'Colaborador', status: 'Ativo', avatarBg: '#008744', photo: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=80' },
+      { id: 'u-gestor',  name: 'Beatriz Nogueira', role: 'Atendimento & Gestão', email: 'beatriz.nogueira@martinluz.com.br', access: 'Gestor',      status: 'Ativo', avatarBg: '#D90429', photo: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=160&q=80' }
+    ];
+
+    const DEFAULT_RH = [
+      { id: 'rh-1', priority: 'Importante', tag: 'Recesso & Notas PJ', deadline: 'Prazo: 05 Jan', author: 'People & Culture', title: 'Recesso de fim de ano e fechamento das Notas PJ', desc: 'Confira as datas de recesso da agência e o prazo de envio das notas fiscais para o ciclo de dezembro.', paragraphs: ['Os dias 24, 25 e 31 de dezembro não terão expediente na Martin Luz.', 'Envie sua Nota Fiscal PJ até 05 de janeiro.'] },
+      { id: 'rh-2', priority: 'Aviso',      tag: 'Cultura & Presencial', deadline: 'Início: 06 Jan', author: 'Gente & Gestão', title: 'Novo calendário híbrido e dias presenciais de Janeiro', desc: 'Marque seus dias presenciais no FlowReembolso para garantir o repasse automático.', paragraphs: ['Retomamos o calendário híbrido oficial em 06 de janeiro.'] },
+      { id: 'rh-3', priority: 'Participe',  tag: 'Escuta Ativa', deadline: 'Até 22 Dez', author: 'People & Culture', title: 'Pesquisa rápida de Clima & Benefícios 2027', desc: 'Leva menos de 2 minutos e ajuda a definir os novos benefícios da Martin Luz.', paragraphs: ['Queremos ouvir o time para planejar 2027.'] }
+    ];
+
+    const ALL_TOOLS = [
+      { id: 'brand', name: 'Brandbook', cat: 'Criação' },
+      { id: 'pulse', name: 'Pulse', cat: 'Mídia & BI' },
+      { id: 'captions', name: 'Legenda Studio', cat: 'IA & Vídeo' },
+      { id: 'qr', name: 'QR Studio', cat: 'Criação' },
+      { id: 'convert', name: 'FlowConvert', cat: 'Criação' },
+      { id: 'reembolso', name: 'Reembolso', cat: 'Gestão & RH' },
+      { id: 'vgif', name: 'V-GIF', cat: 'IA & Vídeo' },
+      { id: 'notas', name: 'Notas', cat: 'Gestão & RH' },
+      { id: 'slides', name: 'Slides', cat: 'Criação' },
+      { id: 'translate', name: 'FlowTranslate', cat: 'IA & Vídeo' },
+      { id: 'ads', name: 'FlowAds', cat: 'Mídia & BI' },
+      { id: 'motion', name: 'FlowMotion', cat: 'IA & Vídeo' },
+      { id: 'cofre', name: 'Cofre', cat: 'Gestão & RH' },
+      { id: 'social', name: 'FlowSocial', cat: 'Gestão & RH' },
+      { id: 'feedback', name: 'Feedback', cat: 'Gestão & RH' },
+      { id: 'grid', name: 'Grid Social', cat: 'Criação' }
+    ];
+
+    const state = {
+      tab: 'overview',
+      team: [],
+      rhNotices: [],
+      socialPosts: [],
+      toolsEnabled: {},
+      sysConfig: { domain: '@martinluz.com.br', wsName: 'Martin Luz Workspace' },
+      editingUserId: null,
+      editingRhId: null,
+      pendingConfirmFn: null
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function getInitials(name) {
+      const p = String(name || 'ML').trim().split(/\s+/);
+      return ((p[0]?.[0] || '') + (p[1]?.[0] || p[0]?.[1] || '')).toUpperCase();
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'btn-dark px-4 py-2.5 rounded-full text-xs font-bold shadow-xl flex items-center gap-2';
+      el.innerHTML = `<span class="w-2 h-2 rounded-full bg-brandOrange"></span><span>${escapeHtml(msg)}</span>`;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2400);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) { el.classList.remove('hidden'); el.classList.add('flex'); }
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+    }
+
+    function askConfirm(title, desc, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-desc').textContent = desc;
+      state.pendingConfirmFn = onConfirm;
+      openModal('confirm-modal');
+    }
+
+    function runConfirmedAction() {
+      const fn = state.pendingConfirmFn;
+      state.pendingConfirmFn = null;
+      closeModal('confirm-modal');
+      if (typeof fn === 'function') fn();
+    }
+
+    // Tema claro / escuro sincronizado
+    function applyAdminTheme(isDark) {
+      document.documentElement.classList.toggle('dark', !!isDark);
+      document.getElementById('admin-icon-moon')?.classList.toggle('hidden', !!isDark);
+      document.getElementById('admin-icon-sun')?.classList.toggle('hidden', !isDark);
+    }
+
+    function toggleAdminTheme() {
+      const next = !document.documentElement.classList.contains('dark');
+      try { localStorage.setItem(THEME_KEY, next ? 'dark' : 'light'); } catch (_) {}
+      applyAdminTheme(next);
+    }
+
+    // Navegação de abas
+    function setAdminTab(tab) {
+      state.tab = tab;
+      ['overview', 'team', 'rh', 'social', 'tools'].forEach(t => {
+        document.getElementById(`tab-${t}`)?.classList.toggle('hidden', t !== tab);
+        document.getElementById(`tab-btn-${t}`)?.classList.toggle('active', t === tab);
+      });
+    }
+
+    // Persistência sincronizada com o restante do Workspace
+    function saveTeam() {
+      try {
+        const prev = JSON.parse(localStorage.getItem(HUB_USERS_KEY) || '{}');
+        localStorage.setItem(HUB_USERS_KEY, JSON.stringify({ ...prev, users: state.team }));
+      } catch (_) {}
+    }
+
+    function saveRhNotices() {
+      try { localStorage.setItem(RH_NOTICES_KEY, JSON.stringify(state.rhNotices)); } catch (_) {}
+    }
+
+    function saveSocialPosts() {
+      try { localStorage.setItem(SOCIAL_POSTS_KEY, JSON.stringify(state.socialPosts)); } catch (_) {}
+    }
+
+    function saveToolsConfig() {
+      try { localStorage.setItem(TOOLS_CFG_KEY, JSON.stringify(state.toolsEnabled)); } catch (_) {}
+    }
+
+    function saveSystemSettings() {
+      state.sysConfig.domain = document.getElementById('inp-cfg-domain')?.value.trim() || '@martinluz.com.br';
+      state.sysConfig.wsName = document.getElementById('inp-cfg-wsname')?.value.trim() || 'Martin Luz Workspace';
+      try { localStorage.setItem(SYS_CFG_KEY, JSON.stringify(state.sysConfig)); } catch (_) {}
+      showToast('Configurações salvas!');
+    }
+
+    // Renderização geral
+    function renderAll() {
+      const activeToolsCount = ALL_TOOLS.filter(t => state.toolsEnabled[t.id] !== false).length;
+
+      document.getElementById('kpi-team').textContent = state.team.length;
+      document.getElementById('kpi-rh').textContent = state.rhNotices.length;
+      document.getElementById('kpi-social').textContent = state.socialPosts.length;
+      document.getElementById('kpi-tools').textContent = activeToolsCount;
+
+      document.getElementById('badge-count-team').textContent = state.team.length;
+      document.getElementById('badge-count-rh').textContent = state.rhNotices.length;
+      document.getElementById('badge-count-social').textContent = state.socialPosts.length;
+
+      renderOverviewPreviews();
+      renderTeamTable();
+      renderRhList();
+      renderSocialList();
+      renderToolsGrid();
+    }
+
+    function renderOverviewPreviews() {
+      const teamBox = document.getElementById('overview-team-preview');
+      teamBox.innerHTML = state.team.slice(0, 4).map(u => `
+        <div class="glass-pill rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-full bg-ink text-white text-[10px] font-display font-extrabold flex items-center justify-center shrink-0">
+              ${escapeHtml(getInitials(u.name))}
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-ink truncate">${escapeHtml(u.name)}</div>
+              <div class="text-[10px] text-muted truncate">${escapeHtml(u.role)}</div>
+            </div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full bg-black/[0.06] dark:bg-white/10 text-[10px] font-bold text-ink shrink-0">${escapeHtml(u.access || 'Colaborador')}</span>
+        </div>
+      `).join('');
+
+      const rhBox = document.getElementById('overview-rh-preview');
+      rhBox.innerHTML = state.rhNotices.slice(0, 3).map(n => `
+        <div class="glass-pill rounded-2xl px-3.5 py-2.5 space-y-0.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-ink truncate">${escapeHtml(n.title)}</span>
+            <span class="text-[10px] font-mono font-bold text-brandOrange shrink-0">${escapeHtml(n.deadline || '')}</span>
+          </div>
+          <p class="text-[11px] text-muted truncate">${escapeHtml(n.desc)}</p>
+        </div>
+      `).join('') || '<p class="text-xs text-muted">Nenhum comunicado ativo.</p>';
+    }
+
+    // Equipe
+    function renderTeamTable() {
+      const q = (document.getElementById('inp-search-team')?.value || '').trim().toLowerCase();
+      const filtered = state.team.filter(u =>
+        !q || u.name.toLowerCase().includes(q) || u.role.toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q)
+      );
+
+      const box = document.getElementById('admin-team-list');
+      if (!filtered.length) {
+        box.innerHTML = '<div class="col-span-full bento-glass rounded-[26px] p-8 text-center text-xs text-muted">Nenhum colaborador encontrado.</div>';
+        return;
+      }
+
+      box.innerHTML = filtered.map(u => `
+        <div class="bento-glass rounded-[26px] p-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            ${u.photo
+              ? `<img src="${u.photo}" onerror="this.src='https://placehold.co/80x80/141413/FFFFFF?text=${encodeURIComponent(getInitials(u.name))}'" alt="${escapeHtml(u.name)}" class="w-11 h-11 rounded-full object-cover shrink-0" />`
+              : `<div class="w-11 h-11 rounded-full text-white font-display font-extrabold text-xs flex items-center justify-center shrink-0" style="background:${u.avatarBg || '#141413'}">${escapeHtml(getInitials(u.name))}</div>`
+            }
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-display text-sm font-extrabold text-ink truncate">${escapeHtml(u.name)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold ${
+                  u.access === 'Admin' ? 'bg-brandOrange text-white' : (u.access === 'Gestor' ? 'bg-brandBlue text-white' : 'bg-black/[0.06] dark:bg-white/10 text-ink')
+                }">${escapeHtml(u.access || 'Colaborador')}</span>
+              </div>
+              <div class="text-xs font-semibold text-ink/80 truncate">${escapeHtml(u.role)}</div>
+              <div class="text-[11px] text-muted truncate">${escapeHtml(u.email || '')}</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="openUserModal('${u.id}')" class="glass-pill px-3 py-1.5 rounded-full text-[11px] font-bold text-ink hover:border-ink">Editar</button>
+            <button type="button" onclick="deleteUser('${u.id}')" class="glass-pill px-2.5 py-1.5 rounded-full text-[11px] font-bold text-rose-600 hover:border-rose-500">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openUserModal(userId = null) {
+      state.editingUserId = userId;
+      const u = userId ? state.team.find(x => x.id === userId) : null;
+      document.getElementById('user-modal-title').textContent = u ? 'Editar Colaborador' : 'Novo Colaborador';
+      document.getElementById('um-name').value = u?.name || '';
+      document.getElementById('um-role').value = u?.role || '';
+      document.getElementById('um-email').value = u?.email || '';
+      document.getElementById('um-access').value = u?.access || 'Colaborador';
+      document.getElementById('um-status').value = u?.status || 'Ativo';
+      openModal('user-modal');
+    }
+
+    function handleSaveUser(e) {
+      e.preventDefault();
+      const name = document.getElementById('um-name').value.trim();
+      const role = document.getElementById('um-role').value.trim();
+      const email = document.getElementById('um-email').value.trim();
+      const access = document.getElementById('um-access').value;
+      const status = document.getElementById('um-status').value;
+      if (!name || !role || !email) return;
+
+      if (state.editingUserId) {
+        const u = state.team.find(x => x.id === state.editingUserId);
+        if (u) Object.assign(u, { name, role, email, access, status });
+        showToast('Colaborador atualizado!');
+      } else {
+        state.team.push({
+          id: 'u-' + Date.now(),
+          name, role, email, access, status,
+          avatarBg: '#141413'
+        });
+        showToast('Colaborador adicionado!');
+      }
+      saveTeam();
+      closeModal('user-modal');
+      renderAll();
+    }
+
+    function deleteUser(userId) {
+      const u = state.team.find(x => x.id === userId);
+      if (!u) return;
+      askConfirm(`Remover ${u.name}?`, 'O colaborador perderá o acesso listado no diretório da equipe.', () => {
+        state.team = state.team.filter(x => x.id !== userId);
+        saveTeam();
+        renderAll();
+        showToast('Colaborador removido.');
+      });
+    }
+
+    // Comunicados RH
+    function renderRhList() {
+      const box = document.getElementById('admin-rh-list');
+      if (!state.rhNotices.length) {
+        box.innerHTML = '<div class="bento-glass rounded-[28px] p-8 text-center text-xs text-muted">Nenhum comunicado publicado.</div>';
+        return;
+      }
+      box.innerHTML = state.rhNotices.map(n => `
+        <div class="bento-glass rounded-[26px] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1.5 min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-0.5 rounded-full bg-brandOrange/15 text-brandOrange text-[10px] font-extrabold">${escapeHtml(n.priority)}</span>
+              <span class="px-2.5 py-0.5 rounded-full glass-pill text-[10px] font-bold text-ink">${escapeHtml(n.tag || 'RH')}</span>
+              <span class="text-[10px] font-mono font-bold text-muted">${escapeHtml(n.deadline || '')}</span>
+            </div>
+            <h3 class="font-display text-base font-extrabold text-ink">${escapeHtml(n.title)}</h3>
+            <p class="text-xs text-muted leading-relaxed">${escapeHtml(n.desc)}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="openRhNoticeModal('${n.id}')" class="glass-pill px-3.5 py-1.5 rounded-full text-xs font-bold text-ink hover:border-ink">Editar</button>
+            <button type="button" onclick="deleteRhNotice('${n.id}')" class="glass-pill px-3 py-1.5 rounded-full text-xs font-bold text-rose-600 hover:border-rose-500">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openRhNoticeModal(noticeId = null) {
+      state.editingRhId = noticeId;
+      const n = noticeId ? state.rhNotices.find(x => x.id === noticeId) : null;
+      document.getElementById('rh-modal-title').textContent = n ? 'Editar Comunicado RH' : 'Novo Comunicado RH';
+      document.getElementById('rhm-title').value = n?.title || '';
+      document.getElementById('rhm-priority').value = n?.priority || 'Importante';
+      document.getElementById('rhm-deadline').value = n?.deadline || '';
+      document.getElementById('rhm-tag').value = n?.tag || 'Cultura & RH';
+      document.getElementById('rhm-author').value = n?.author || 'People & Culture';
+      document.getElementById('rhm-desc').value = n?.desc || '';
+      document.getElementById('rhm-body').value = (n?.paragraphs || []).join('\n');
+      openModal('rh-notice-modal');
+    }
+
+    function handleSaveRhNotice(e) {
+      e.preventDefault();
+      const title = document.getElementById('rhm-title').value.trim();
+      const priority = document.getElementById('rhm-priority').value;
+      const deadline = document.getElementById('rhm-deadline').value.trim();
+      const tag = document.getElementById('rhm-tag').value.trim() || 'RH';
+      const author = document.getElementById('rhm-author').value.trim() || 'People & Culture';
+      const desc = document.getElementById('rhm-desc').value.trim();
+      const paragraphs = document.getElementById('rhm-body').value.split('\n').map(s => s.trim()).filter(Boolean);
+      if (!title || !desc) return;
+
+      if (state.editingRhId) {
+        const n = state.rhNotices.find(x => x.id === state.editingRhId);
+        if (n) Object.assign(n, { title, priority, deadline, tag, author, desc, paragraphs });
+        showToast('Comunicado atualizado!');
+      } else {
+        state.rhNotices.unshift({ id: 'rh-' + Date.now(), title, priority, deadline, tag, author, desc, paragraphs });
+        showToast('Comunicado publicado!');
+      }
+      saveRhNotices();
+      closeModal('rh-notice-modal');
+      renderAll();
+    }
+
+    function deleteRhNotice(noticeId) {
+      askConfirm('Excluir comunicado?', 'Este aviso será removido do painel e da Home.', () => {
+        state.rhNotices = state.rhNotices.filter(x => x.id !== noticeId);
+        saveRhNotices();
+        renderAll();
+        showToast('Comunicado excluído.');
+      });
+    }
+
+    // Moderação FlowSocial
+    function renderSocialList() {
+      const box = document.getElementById('admin-social-list');
+      if (!state.socialPosts.length) {
+        box.innerHTML = '<div class="bento-glass rounded-[28px] p-8 text-center text-xs text-muted">Nenhuma publicação encontrada no FlowSocial.</div>';
+        return;
+      }
+      box.innerHTML = state.socialPosts.map(p => `
+        <div class="bento-glass rounded-[26px] p-4 sm:p-5 flex items-start justify-between gap-4">
+          <div class="space-y-1 min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-display text-xs font-extrabold text-ink">${escapeHtml(p.authorName || 'Equipe')}</span>
+              <span class="px-2 py-0.5 rounded-full glass-pill text-[10px] font-bold text-brandOrange">${escapeHtml(p.tag || 'Post')}</span>
+              <span class="text-[10px] text-muted">${escapeHtml(p.timeLabel || '')} · ${(p.comments || []).length} comentários</span>
+            </div>
+            <p class="text-xs sm:text-sm text-ink/90 line-clamp-2">${escapeHtml(String(p.headline || '').replace(/\*\*/g, ''))}</p>
+          </div>
+          <button type="button" onclick="deleteSocialPost('${p.id}')" class="glass-pill px-3 py-1.5 rounded-full text-xs font-bold text-rose-600 hover:border-rose-500 shrink-0">
+            Remover
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function deleteSocialPost(postId) {
+      askConfirm('Remover post do FlowSocial?', 'A publicação será apagada do mural.', () => {
+        state.socialPosts = state.socialPosts.filter(p => p.id !== postId);
+        saveSocialPosts();
+        renderAll();
+        showToast('Publicação removida.');
+      });
+    }
+
+    // Ferramentas
+    function renderToolsGrid() {
+      const box = document.getElementById('admin-tools-grid');
+      box.innerHTML = ALL_TOOLS.map(t => {
+        const enabled = state.toolsEnabled[t.id] !== false;
+        return `
+          <label class="glass-pill rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer">
+            <div class="min-w-0">
+              <div class="font-display text-xs font-extrabold text-ink truncate">${escapeHtml(t.name)}</div>
+              <div class="text-[10px] text-muted">${escapeHtml(t.cat)}</div>
+            </div>
+            <input type="checkbox" ${enabled ? 'checked' : ''} onchange="toggleToolEnabled('${t.id}', this.checked)"
+              class="w-4 h-4 accent-[#FF3B00] shrink-0" />
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleToolEnabled(toolId, checked) {
+      state.toolsEnabled[toolId] = !!checked;
+      saveToolsConfig();
+      renderAll();
+      showToast(checked ? 'Ferramenta ativada no Hub' : 'Ferramenta ocultada do Hub');
+    }
+
+    // Backup JSON
+    function exportWorkspaceBackup() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        team: state.team,
+        rhNotices: state.rhNotices,
+        socialPosts: state.socialPosts,
+        toolsEnabled: state.toolsEnabled,
+        sysConfig: state.sysConfig
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'martinluz-workspace-backup.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      showToast('Backup JSON baixado!');
+    }
+
+    function handleImportBackup(e) {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (Array.isArray(data.team)) { state.team = data.team; saveTeam(); }
+          if (Array.isArray(data.rhNotices)) { state.rhNotices = data.rhNotices; saveRhNotices(); }
+          if (Array.isArray(data.socialPosts)) { state.socialPosts = data.socialPosts; saveSocialPosts(); }
+          if (data.toolsEnabled && typeof data.toolsEnabled === 'object') { state.toolsEnabled = data.toolsEnabled; saveToolsConfig(); }
+          if (data.sysConfig && typeof data.sysConfig === 'object') {
+            state.sysConfig = data.sysConfig;
+            document.getElementById('inp-cfg-domain').value = state.sysConfig.domain || '@martinluz.com.br';
+            document.getElementById('inp-cfg-wsname').value = state.sysConfig.wsName || 'Martin Luz Workspace';
+            saveSystemSettings();
+          }
+          renderAll();
+          showToast('Backup restaurado com sucesso!');
+        } catch (_) {
+          showToast('Arquivo de backup inválido.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Inicialização
+    window.onload = function () {
+      try {
+        applyAdminTheme(localStorage.getItem(THEME_KEY) === 'dark');
+
+        const hubRaw = JSON.parse(localStorage.getItem(HUB_USERS_KEY) || 'null');
+        state.team = (hubRaw && Array.isArray(hubRaw.users) && hubRaw.users.length) ? hubRaw.users : [...DEFAULT_TEAM];
+
+        const rhRaw = JSON.parse(localStorage.getItem(RH_NOTICES_KEY) || 'null');
+        state.rhNotices = (Array.isArray(rhRaw) && rhRaw.length) ? rhRaw : [...DEFAULT_RH];
+
+        const spRaw = JSON.parse(localStorage.getItem(SOCIAL_POSTS_KEY) || 'null');
+        state.socialPosts = Array.isArray(spRaw) ? spRaw : [];
+
+        const toolsRaw = JSON.parse(localStorage.getItem(TOOLS_CFG_KEY) || 'null');
+        if (toolsRaw && typeof toolsRaw === 'object') state.toolsEnabled = toolsRaw;
+
+        const sysRaw = JSON.parse(localStorage.getItem(SYS_CFG_KEY) || 'null');
+        if (sysRaw && typeof sysRaw === 'object') {
+          state.sysConfig = { ...state.sysConfig, ...sysRaw };
+          document.getElementById('inp-cfg-domain').value = state.sysConfig.domain;
+          document.getElementById('inp-cfg-wsname').value = state.sysConfig.wsName;
+        }
+      } catch (_) {
+        state.team = [...DEFAULT_TEAM];
+        state.rhNotices = [...DEFAULT_RH];
+      }
+
+      renderAll();
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeModal('user-modal');
+          closeModal('rh-notice-modal');
+          closeModal('confirm-modal');
+        }
+      });
+    };
+  </script>
+</body>
+</html>

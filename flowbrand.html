@@ -1,0 +1,2208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Martin Luz — Brand Book</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Montserrat:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+
+  <!-- JSZip para Download do Kit Completo da Marca em 1 Clique -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            canvasBg: '#ECECE8',
+            borderSubtle: 'rgba(20, 20, 19, 0.08)',
+            ink: '#141413',
+            muted: '#6E6D68',
+            brandOrange: '#FF3B00',
+            brandBlue: '#0066CC',
+            brandGreen: '#008744',
+            indigoAcc: '#141413',
+            limepop: '#141413',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      background-color: #ECECE8;
+      background-image:
+        radial-gradient(at 10% 8%, rgba(255, 255, 255, 0.94) 0px, transparent 50%),
+        radial-gradient(at 88% 12%, rgba(212, 212, 208, 0.42) 0px, transparent 46%),
+        radial-gradient(at 50% 92%, rgba(255, 255, 255, 0.85) 0px, transparent 54%);
+      background-attachment: fixed;
+      color: #141413;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: -0.025em;
+    }
+
+    /* Superfícies Liquid Glass editoriais (paleta do ícone Brandbook: Branco + Obsidian) */
+    .liquid-topbar {
+      background: rgba(238, 238, 234, 0.68);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow: 0 4px 20px -12px rgba(20, 20, 19, 0.08);
+    }
+    .bento-glass,
+    .surface,
+    .clean-section {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(20px) saturate(170%);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow: 0 18px 42px -22px rgba(20, 20, 19, 0.09), 0 2px 10px -3px rgba(20, 20, 19, 0.03);
+    }
+    .clean-section {
+      border-radius: 30px;
+    }
+    .glass-pill,
+    .surface-soft {
+      background: rgba(255, 255, 255, 0.84);
+      border: 1px solid rgba(20, 20, 19, 0.09);
+    }
+    .glass-modal {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(36px) saturate(190%);
+      -webkit-backdrop-filter: blur(36px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.98);
+    }
+
+    /* Logo Squircle idêntico ao da nova Home (Monograma B em Obsidian sobre Branco Puro) */
+    .app-squircle-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: #FFFFFF;
+      border: 1px solid rgba(20, 20, 19, 0.09);
+      box-shadow:
+        0 10px 20px -10px rgba(20, 20, 19, 0.28),
+        0 2px 6px -2px rgba(20, 20, 19, 0.06);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .app-squircle-logo:hover {
+      transform: scale(1.06) rotate(-3deg);
+    }
+
+    .btn-primary,
+    .btn-lime {
+      background: #141413;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 10px 22px -10px rgba(20, 20, 19, 0.42);
+      transition: transform 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+    }
+    .btn-primary:hover,
+    .btn-lime:hover {
+      background: #2B2B29;
+      transform: translateY(-1px);
+    }
+
+    .btn-dark {
+      background: #141413;
+      color: #FFFFFF;
+      box-shadow: 0 8px 18px -8px rgba(20, 20, 19, 0.32);
+      transition: background-color 0.14s ease, transform 0.14s ease;
+    }
+    .btn-dark:hover {
+      background: #2B2B29;
+      transform: translateY(-1px);
+    }
+
+    .checker-light {
+      background-color: #F6F6F3;
+      background-image:
+        linear-gradient(45deg, #E8E6DF 25%, transparent 25%),
+        linear-gradient(-45deg, #E8E6DF 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #E8E6DF 75%),
+        linear-gradient(-45deg, transparent 75%, #E8E6DF 75%);
+      background-size: 14px 14px;
+      background-position: 0 0, 0 7px, 7px -7px, -7px 0;
+    }
+    .checker-dark {
+      background-color: #141413;
+      background-image:
+        linear-gradient(45deg, #1E1E1C 25%, transparent 25%),
+        linear-gradient(-45deg, #1E1E1C 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1E1E1C 75%),
+        linear-gradient(-45deg, transparent 75%, #1E1E1C 75%);
+      background-size: 14px 14px;
+      background-position: 0 0, 0 7px, 7px -7px, -7px 0;
+    }
+
+    .logo-bento-card {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(20, 20, 19, 0.08);
+      border-radius: 24px;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .logo-bento-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(20, 20, 19, 0.28);
+      box-shadow: 0 14px 28px -14px rgba(20, 20, 19, 0.14);
+    }
+
+    .swatch-tile {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .swatch-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -10px rgba(20, 20, 19, 0.16);
+    }
+
+    /* Acabamento editorial chamativo para a Capa e Cards do Lobby */
+    .editorial-grid-overlay {
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(circle at 78% 30%, black 0%, transparent 78%);
+      -webkit-mask-image: radial-gradient(circle at 78% 30%, black 0%, transparent 78%);
+    }
+    .lobby-brand-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(22px) saturate(175%);
+      -webkit-backdrop-filter: blur(22px) saturate(175%);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      border-radius: 30px;
+      box-shadow: 0 18px 40px -22px rgba(20, 20, 19, 0.12), 0 2px 10px -3px rgba(20, 20, 19, 0.04);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+    }
+    .lobby-brand-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 28px 54px -22px var(--brand-glow, rgba(20, 20, 19, 0.26)), 0 6px 16px -6px rgba(20, 20, 19, 0.08);
+      border-color: rgba(20, 20, 19, 0.18);
+    }
+    .hero-logo-stage {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.07) 100%);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      box-shadow: 0 20px 36px -16px rgba(0, 0, 0, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+    html.dark .lobby-brand-card {
+      background: rgba(24, 24, 29, 0.88);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    html.dark .lobby-brand-card:hover {
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    input[type="range"].flow-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(20, 20, 19, 0.14);
+      outline: none;
+    }
+    input[type="range"].flow-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #141413;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(20, 20, 19, 0.35);
+      cursor: pointer;
+    }
+
+    /* Dark Mode sincronizado com a Home */
+    html.dark body {
+      background-color: #0D0D0F;
+      background-image:
+        radial-gradient(at 12% 8%, rgba(255, 255, 255, 0.06) 0px, transparent 48%),
+        radial-gradient(at 88% 12%, rgba(161, 161, 170, 0.07) 0px, transparent 46%),
+        radial-gradient(at 50% 92%, rgba(255, 255, 255, 0.04) 0px, transparent 52%);
+      color: #F4F3EF;
+    }
+    html.dark .liquid-topbar {
+      background: rgba(16, 16, 19, 0.72);
+      border-bottom-color: rgba(255, 255, 255, 0.08);
+    }
+    html.dark .bento-glass,
+    html.dark .surface,
+    html.dark .clean-section,
+    html.dark .glass-modal {
+      background: rgba(23, 23, 27, 0.88);
+      border-color: rgba(255, 255, 255, 0.09);
+      box-shadow: 0 20px 48px -20px rgba(0, 0, 0, 0.65);
+    }
+    html.dark .glass-pill,
+    html.dark .surface-soft,
+    html.dark .logo-bento-card {
+      background: rgba(34, 34, 40, 0.84);
+      border-color: rgba(255, 255, 255, 0.1);
+      color: #F4F3EF;
+    }
+    html.dark .logo-bento-card:hover {
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    html.dark .text-ink { color: #F4F3EF !important; }
+    html.dark .text-muted { color: #A1A09A !important; }
+    html.dark .btn-primary,
+    html.dark .btn-lime,
+    html.dark .btn-dark {
+      background: #F4F3EF;
+      color: #141413;
+      border-color: transparent;
+    }
+    html.dark .btn-primary:hover,
+    html.dark .btn-lime:hover,
+    html.dark .btn-dark:hover {
+      background: #FFFFFF;
+      color: #141413;
+    }
+    html.dark .bg-white { background-color: rgba(31, 31, 37, 0.92) !important; }
+    html.dark .bg-canvasBg { background-color: rgba(255, 255, 255, 0.06) !important; }
+    html.dark .border-borderSubtle { border-color: rgba(255, 255, 255, 0.1) !important; }
+    html.dark input[type="range"].flow-slider { background: rgba(255, 255, 255, 0.16); }
+    html.dark input[type="range"].flow-slider::-webkit-slider-thumb { background: #F4F3EF; border-color: #141413; }
+    html.dark select option { background-color: #17171B; color: #F4F3EF; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(110, 109, 104, 0.35); border-radius: 999px; }
+  </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+
+  <!-- ===================================================================== -->
+  <!-- TOPBAR LIQUID GLASS                                                   -->
+  <!-- ===================================================================== -->
+  <header class="h-16 shrink-0 liquid-topbar px-4 sm:px-6 flex items-center justify-between gap-2 z-30">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <a href="./index.html" class="glass-pill px-3 py-1.5 rounded-full text-xs font-bold text-ink inline-flex items-center gap-1.5 no-underline shrink-0 hover:border-ink/30 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/></svg>
+        <span class="hidden sm:inline">Hub</span>
+      </a>
+
+      <button type="button" id="btn-all-brands" onclick="openBrandsLobby()"
+        class="hidden glass-pill hover:border-ink/40 px-3 py-1.5 rounded-full text-xs font-bold text-ink items-center gap-1.5 shrink-0 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        <span>Clientes</span>
+      </button>
+
+      <div class="flex items-center gap-2.5 pl-2 border-l border-borderSubtle min-w-0">
+        <!-- Logo Squircle idêntico ao da nova Home -->
+        <div class="app-squircle-logo" aria-hidden="true">
+          <svg class="w-6 h-6 relative z-10" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M14 11.5C14 9.6 15.6 8 17.5 8H28C32.4 8 35.5 10.6 35.5 14.5C35.5 17.5 33.7 19.7 31.2 20.6C34.5 21.6 36.8 24.3 36.8 28.4C36.8 33.4 33.1 36.5 27.6 36.5H17.5C15.6 36.5 14 34.9 14 33V11.5Z" fill="#141413"/>
+            <circle cx="23.2" cy="15.2" r="3.4" fill="#FFFFFF"/>
+            <circle cx="24.2" cy="28.2" r="4.1" fill="#FFFFFF"/>
+          </svg>
+        </div>
+        <div class="min-w-0 flex items-center gap-2">
+          <span class="font-display font-extrabold text-sm sm:text-base tracking-tight text-ink truncate">Brandbook</span>
+          <span id="topbar-brand-pill" class="hidden text-[10px] font-extrabold px-2.5 py-0.5 rounded-full glass-pill text-ink truncate max-w-[140px] sm:max-w-[200px]">Cliente</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ações Diretas + Alternador de Tema -->
+    <div class="flex items-center gap-2 shrink-0">
+      <div id="topbar-brand-actions" class="hidden items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" onclick="downloadCompleteBrandZip()"
+          class="btn-primary px-3.5 py-2 rounded-full text-xs font-display font-extrabold inline-flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span class="hidden sm:inline">Baixar Kit (.ZIP)</span><span class="sm:hidden">Kit ZIP</span>
+        </button>
+
+        <button type="button" onclick="toggleClientPresentationMode()" id="btn-presentation-mode"
+          class="glass-pill hover:border-ink/40 px-3.5 py-2 rounded-full text-xs font-bold text-ink inline-flex items-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span id="lbl-presentation-mode">Apresentação</span>
+        </button>
+
+        <button type="button" onclick="openShareBrandModal()"
+          class="glass-pill hover:border-ink/40 px-3.5 py-2 rounded-full text-xs font-bold text-ink inline-flex items-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+          </svg>
+          <span class="hidden md:inline">Compartilhar</span>
+        </button>
+
+        <div class="edit-only-control hidden lg:flex items-center glass-pill rounded-full p-0.5">
+          <button type="button" onclick="exportBrandJson()" title="Exportar .fbrand.json" class="px-2.5 py-1 rounded-full text-[11px] font-bold text-ink hover:bg-black/[0.06] dark:hover:bg-white/10 transition">Salvar</button>
+          <button type="button" onclick="document.getElementById('file-import-brand').click()" title="Importar .fbrand.json" class="px-2.5 py-1 rounded-full text-[11px] font-bold text-muted hover:text-ink hover:bg-black/[0.06] dark:hover:bg-white/10 transition">Abrir</button>
+        </div>
+      </div>
+
+      <button type="button" onclick="toggleBrandTheme()" title="Alternar tema" aria-label="Alternar tema"
+        class="w-9 h-9 rounded-full glass-pill flex items-center justify-center text-ink transition">
+        <svg id="br-icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg id="br-icon-sun" class="w-4 h-4 hidden text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Inputs ocultos -->
+  <input type="file" id="file-import-brand" accept=".json,.fbrand.json,application/json" class="hidden" onchange="handleImportBrandJson(event)" />
+  <input type="file" id="file-logo-upload" accept="image/*,.svg" class="hidden" onchange="handleLogoFileSelected(event)" />
+  <input type="file" id="file-graphic-upload" accept="image/*,.svg" multiple class="hidden" onchange="handleGraphicsUpload(event)" />
+  <input type="file" id="file-photo-upload" accept="image/*" multiple class="hidden" onchange="handlePhotosUpload(event)" />
+  <input type="file" id="file-custom-brand-font" accept=".ttf,.otf,.woff,.woff2" class="hidden" onchange="handleCustomBrandFontUpload(event)" />
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: LOBBY DE MARCAS                                               -->
+  <!-- ===================================================================== -->
+  <div id="brands-lobby" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-8">
+    <div class="max-w-5xl mx-auto space-y-6 pb-12">
+      <div class="bento-glass rounded-[32px] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="space-y-1.5">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full glass-pill text-[10px] font-extrabold uppercase tracking-wider text-ink">
+            <span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
+            Identidade Visual · Martin Luz
+          </span>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
+            Manuais &amp; Kits de Marca
+          </h1>
+          <p class="text-xs sm:text-sm text-muted max-w-xl leading-relaxed">
+            Identidade visual com download imediato de logos, cores, fontes e diretrizes verbais por cliente.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="document.getElementById('file-import-brand').click()"
+            class="glass-pill hover:border-ink/40 px-4 py-2.5 rounded-full text-xs font-bold text-ink inline-flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <span>Importar</span>
+          </button>
+          <button type="button" onclick="openNewClientModal()" class="btn-primary px-5 py-2.5 rounded-full text-xs font-display font-extrabold">
+            + Nova Marca
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de Busca de Marcas -->
+      <div class="bento-glass rounded-full p-2 pl-4 flex items-center gap-2.5">
+        <svg class="w-4 h-4 text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <line x1="20" y1="20" x2="16.2" y2="16.2" />
+        </svg>
+        <input
+          id="inp-lobby-search"
+          type="text"
+          oninput="renderBrandsLobby()"
+          placeholder="Buscar marca por nome, segmento ou descrição..."
+          class="flex-1 min-w-0 bg-transparent text-xs sm:text-sm font-medium text-ink placeholder:text-muted/80 focus:outline-none py-1.5"
+        />
+        <button
+          type="button"
+          id="btn-clear-lobby-search"
+          onclick="clearLobbySearch()"
+          aria-label="Limpar busca"
+          class="hidden w-7 h-7 rounded-full glass-pill text-muted hover:text-ink items-center justify-center shrink-0 transition"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+        <span id="lobby-count-badge" class="px-3 py-1.5 rounded-full glass-pill text-[11px] font-mono font-bold text-muted shrink-0">0</span>
+      </div>
+
+      <div id="lobby-brands-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: BRAND BOOK CLEAN & MINIMALISTA (VISUAL PRIMEIRO, VERBAL FIM)  -->
+  <!-- ===================================================================== -->
+  <div id="brand-workspace" class="hidden flex-1 min-h-0 flex-col overflow-hidden">
+
+    <!-- Índice Minimalista -->
+    <nav class="liquid-topbar px-4 sm:px-6 shrink-0">
+      <div class="max-w-5xl mx-auto flex items-center justify-between gap-2 overflow-x-auto no-scrollbar py-2.5">
+        <div class="flex items-center gap-1.5 shrink-0 text-xs">
+          <button type="button" onclick="scrollToSection('brand-hero-card')" class="px-3.5 py-1.5 rounded-full font-display font-extrabold bg-ink text-white transition">Marca</button>
+          <button type="button" onclick="scrollToSection('section-logos')"   class="px-3.5 py-1.5 rounded-full font-display font-bold glass-pill text-muted hover:text-ink transition">01. Logos</button>
+          <button type="button" onclick="scrollToSection('section-colors')"  class="px-3.5 py-1.5 rounded-full font-display font-bold glass-pill text-muted hover:text-ink transition">02. Cores &amp; Tipo</button>
+          <button type="button" onclick="scrollToSection('section-visuals')" class="px-3.5 py-1.5 rounded-full font-display font-bold glass-pill text-muted hover:text-ink transition">03. Grafismos &amp; Fotos</button>
+          <button type="button" onclick="scrollToSection('section-verbal')"  class="px-3.5 py-1.5 rounded-full font-display font-bold glass-pill text-muted hover:text-ink transition">04. Identidade Verbal</button>
+        </div>
+
+        <button type="button" onclick="syncBrandToFlowHub()" class="edit-only-control shrink-0 glass-pill px-3 py-1.5 rounded-full text-[11px] font-bold text-ink hover:border-ink/40 hidden sm:inline-flex items-center gap-1 transition">
+          <span>Enviar p/ Ads Studio</span>
+          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Conteúdo Rolável com Alto Respiro -->
+    <main id="brand-scroll-area" class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-6 py-6 sm:py-8">
+      <div class="max-w-5xl mx-auto space-y-8 pb-24">
+
+        <!-- =============================================================== -->
+        <!-- CAPA EDITORIAL DO CLIENTE (LOGO PROTAGONISTA + FUNDO)           -->
+        <!-- =============================================================== -->
+        <section id="brand-hero-card" class="clean-section overflow-hidden shadow-xl">
+          <div id="hero-banner-bg" class="relative min-h-[250px] sm:min-h-[320px] p-8 sm:p-12 flex items-center justify-center overflow-hidden" style="background:#141413; color:#FFFFFF;">
+            <!-- Camadas sutis de luz e textura no fundo -->
+            <div class="pointer-events-none absolute inset-0 editorial-grid-overlay opacity-60"></div>
+            <div id="hero-glow-1" class="pointer-events-none absolute -right-20 -top-24 w-96 h-96 rounded-full opacity-40 blur-3xl"></div>
+            <div id="hero-glow-3" class="pointer-events-none absolute left-1/4 -bottom-28 w-80 h-80 rounded-full opacity-25 blur-3xl"></div>
+            <div id="hero-glow-2" class="pointer-events-none absolute -right-8 -bottom-28 w-72 h-72 rounded-full border-[22px] opacity-15"></div>
+
+            <!-- Ações discretas no canto superior direito -->
+            <div class="absolute top-4 right-4 z-20 flex items-center gap-1.5 opacity-85 hover:opacity-100 transition">
+              <button type="button" onclick="openEditBrandHeaderModal()"
+                class="edit-only-control px-3.5 py-1.5 rounded-full bg-black/25 hover:bg-black/45 backdrop-blur-md border border-white/20 text-[11px] font-bold text-white transition">
+                Editar Capa
+              </button>
+              <button type="button" onclick="exportCssVariables()"
+                class="px-3.5 py-1.5 rounded-full bg-black/25 hover:bg-black/45 backdrop-blur-md border border-white/20 text-[11px] font-mono font-bold text-white transition">
+                { } Tokens
+              </button>
+              <button type="button" onclick="confirmDeleteActiveBrand()"
+                class="edit-only-control px-3 py-1.5 rounded-full bg-rose-500/35 hover:bg-rose-600/75 backdrop-blur-md border border-rose-300/30 text-[11px] font-bold text-white transition"
+                title="Excluir este manual de marca">
+                Excluir
+              </button>
+            </div>
+
+            <!-- Logo Protagonista Centralizada (sem caixa pesada, só logo + fundo) -->
+            <div onclick="triggerLogoSlotUpload('hero')" title="Clique para alterar a logo da capa"
+              class="relative z-10 max-w-[82%] sm:max-w-[540px] w-full flex items-center justify-center cursor-pointer group py-4">
+              <img id="hero-logo-img" src="" alt="Logo da Marca"
+                class="max-h-28 sm:max-h-40 max-w-full object-contain drop-shadow-[0_14px_32px_rgba(0,0,0,0.28)] group-hover:scale-[1.03] transition-transform duration-300" />
+              <span id="hero-logo-fallback" class="hidden font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-center leading-none">MARCA</span>
+            </div>
+          </div>
+
+          <!-- Faixa limpa de identificação abaixo da capa -->
+          <div class="px-6 py-4 bg-white border-b border-borderSubtle flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 flex-wrap min-w-0">
+              <h1 id="hero-brand-name" class="font-display text-lg sm:text-xl font-extrabold text-ink tracking-tight truncate">Nome da Marca</h1>
+              <span id="hero-segment-badge" class="px-3 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-ink text-white shrink-0">Segmento</span>
+            </div>
+            <p id="hero-tagline" class="text-xs text-muted max-w-xl sm:text-right leading-relaxed truncate">Posicionamento da marca.</p>
+          </div>
+
+          <div id="hero-swatches-bar" class="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-borderSubtle bg-white"></div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 01. LOGOS OFICIAIS & VARIAÇÕES COMPLETAS                        -->
+        <!-- =============================================================== -->
+        <section id="section-logos" class="clean-section p-6 sm:p-8 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-ink text-white font-mono text-[10px] font-extrabold">01</span>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-muted">Sistema de Assinaturas</span>
+              </div>
+              <h2 class="font-display text-xl sm:text-2xl font-extrabold text-ink mt-1">Logos &amp; Variações Oficiais</h2>
+              <p class="text-xs text-muted">Todas as reduções e versões de aplicação com download individual ou pacote completo.</p>
+            </div>
+
+            <div class="flex items-center gap-1.5 flex-wrap text-[11px]">
+              <span class="text-muted font-semibold mr-1">Fundo:</span>
+              <button type="button" onclick="setLogoLabBg('auto')"    id="ll-bg-auto"    class="px-3 py-1 rounded-full font-bold bg-ink text-white transition">Padrão</button>
+              <button type="button" onclick="setLogoLabBg('light')"   id="ll-bg-light"   class="px-3 py-1 rounded-full font-semibold glass-pill text-ink transition">Claro</button>
+              <button type="button" onclick="setLogoLabBg('dark')"    id="ll-bg-dark"    class="px-3 py-1 rounded-full font-semibold glass-pill text-ink transition">Escuro</button>
+              <button type="button" onclick="setLogoLabBg('primary')" id="ll-bg-primary" class="px-3 py-1 rounded-full font-semibold glass-pill text-ink transition">Cor Marca</button>
+              <button type="button" onclick="setLogoLabBg('accent')"  id="ll-bg-accent"  class="px-3 py-1 rounded-full font-semibold glass-pill text-ink transition">Destaque</button>
+              <button type="button" onclick="openAddLogoVariantModal()" class="edit-only-control ml-1 px-3 py-1 rounded-full btn-primary font-extrabold">+ Variação</button>
+            </div>
+          </div>
+
+          <div id="logos-grid" class="grid grid-cols-1 md:grid-cols-12 gap-4"></div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 02. PALETA DE CORES & TIPOGRAFIA                                -->
+        <!-- =============================================================== -->
+        <section id="section-colors" class="clean-section p-6 sm:p-8 space-y-6">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-ink text-white font-mono text-[10px] font-extrabold">02</span>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-muted">Cromática &amp; Letras</span>
+              </div>
+              <h2 class="font-display text-lg sm:text-xl font-extrabold text-ink mt-1">Paleta de Cores &amp; Tipografia</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openAddColorModal()" class="edit-only-control glass-pill hover:border-ink/40 px-3.5 py-1.5 rounded-full text-xs font-bold text-ink transition">
+                + Cor
+              </button>
+              <button type="button" onclick="openFontStudioModal()" class="edit-only-control glass-pill hover:border-ink/40 px-3.5 py-1.5 rounded-full text-xs font-bold text-ink transition">
+                Fontes
+              </button>
+            </div>
+          </div>
+
+          <div id="colors-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3.5"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-3 border-t border-borderSubtle">
+            <div id="typography-cards" class="lg:col-span-5 space-y-2.5"></div>
+
+            <div id="type-tester-box" class="lg:col-span-7 rounded-3xl p-5 border border-borderSubtle bg-canvasBg flex flex-col justify-between gap-3 transition-colors">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-muted">Provador Tipográfico (Clique para digitar)</span>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="toggleTypeTesterFontRole()" id="btn-tt-role" class="px-2.5 py-1 rounded-full bg-white border border-borderSubtle text-[10px] font-bold text-ink">Título</button>
+                  <button type="button" onclick="toggleTypeTesterTheme()" id="btn-tt-theme" class="px-2.5 py-1 rounded-full bg-white border border-borderSubtle text-[10px] font-bold text-ink">Contraste</button>
+                </div>
+              </div>
+
+              <div id="type-tester-editable" contenteditable="true" spellcheck="false"
+                class="outline-none font-extrabold leading-tight py-1 cursor-text" style="font-size: 28px;">
+                Clareza visual e consistência em cada detalhe.
+              </div>
+
+              <div class="flex items-center gap-2 pt-1">
+                <input type="range" min="18" max="50" value="28" oninput="updateTypeTesterSize(this.value)" class="flow-slider flex-1" />
+                <span id="lbl-tt-size" class="text-[10px] font-mono font-bold opacity-70 w-9 text-right">28px</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 03. GRAFISMOS & MOODBOARD                                       -->
+        <!-- =============================================================== -->
+        <section id="section-visuals" class="clean-section p-6 sm:p-8 space-y-6">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-ink text-white font-mono text-[10px] font-extrabold">03</span>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-muted">Apoio Visual</span>
+              </div>
+              <h2 class="font-display text-lg sm:text-xl font-extrabold text-ink mt-1">Grafismos &amp; Universo Fotográfico</h2>
+            </div>
+            <div class="flex items-center gap-2 edit-only-control">
+              <button type="button" onclick="document.getElementById('file-graphic-upload').click()" class="glass-pill hover:border-ink/40 px-3.5 py-1.5 rounded-full text-xs font-bold text-ink transition">
+                + Grafismo
+              </button>
+              <button type="button" onclick="document.getElementById('file-photo-upload').click()" class="glass-pill hover:border-ink/40 px-3.5 py-1.5 rounded-full text-xs font-bold text-ink transition">
+                + Foto
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2.5"
+            ondragover="event.preventDefault()"
+            ondrop="handleSectionDrop(event, 'graphics')">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-muted">Grafismos &amp; Elementos</div>
+            <div id="graphics-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3.5"></div>
+          </div>
+
+          <div class="space-y-2.5 pt-3 border-t border-borderSubtle"
+            ondragover="event.preventDefault()"
+            ondrop="handleSectionDrop(event, 'photos')">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-muted">Moodboard &amp; Fotografia</div>
+            <div id="photos-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5"></div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 04. IDENTIDADE VERBAL & ESTRATÉGIA                              -->
+        <!-- =============================================================== -->
+        <section id="section-verbal" class="clean-section p-6 sm:p-8 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-borderSubtle pb-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-ink text-white font-mono text-[10px] font-extrabold">04</span>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-muted">Voz &amp; Posicionamento</span>
+              </div>
+              <h2 class="font-display text-lg sm:text-xl font-extrabold text-ink mt-1">Identidade Verbal &amp; Estratégia</h2>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="copyBrandSummaryPrompt()" class="glass-pill hover:border-ink/40 px-3.5 py-1.5 rounded-full text-xs font-bold text-ink transition">
+                Copiar Briefing
+              </button>
+              <button type="button" onclick="openEditVerbalModal()" class="edit-only-control btn-primary px-4 py-1.5 rounded-full text-xs font-bold">
+                Editar Verbal
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-[#141413] text-white rounded-3xl p-6 flex flex-col justify-between gap-4 border border-white/10">
+              <div class="space-y-2">
+                <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-white/60">Manifesto</span>
+                <blockquote id="vb-manifesto" class="text-sm sm:text-base leading-relaxed text-white/95 font-medium italic"></blockquote>
+              </div>
+              <div class="pt-3 border-t border-white/15">
+                <span class="text-[10px] uppercase text-white/50 block font-bold">Promessa Central</span>
+                <strong id="vb-promise" class="text-white font-display text-xs sm:text-sm"></strong>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 flex flex-col justify-between gap-4">
+              <div class="glass-pill rounded-3xl p-4 space-y-1.5 flex-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-muted">Arquétipos</span>
+                  <span id="vb-archetypes-badge" class="px-2.5 py-0.5 rounded-full bg-white border border-borderSubtle text-[10px] font-bold text-ink"></span>
+                </div>
+                <p id="vb-archetype-desc" class="text-xs text-ink leading-relaxed"></p>
+              </div>
+
+              <div class="glass-pill rounded-3xl p-4 space-y-1.5 flex-1">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-muted block">Público-Alvo</span>
+                <p id="vb-audience" class="text-xs text-ink leading-relaxed"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-pill rounded-3xl p-5 space-y-3.5">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-[11px] font-display font-extrabold uppercase tracking-wider text-ink">Régua de Tom de Voz</span>
+              <span id="vb-voice-summary" class="text-xs font-semibold text-muted"></span>
+            </div>
+            <div id="personality-sliders" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3"></div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 space-y-2">
+              <div class="text-[11px] font-display font-extrabold uppercase tracking-wider text-muted">Pilares de Conteúdo</div>
+              <div id="vb-pillars-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+            </div>
+
+            <div class="lg:col-span-5 glass-pill rounded-3xl p-4 space-y-3">
+              <div class="text-[11px] font-display font-extrabold uppercase tracking-wider text-ink">Vocabulário da Marca</div>
+              <div class="space-y-1.5">
+                <span class="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 block">Palavras-Chave</span>
+                <div id="vb-keywords-list" class="flex flex-wrap gap-1.5"></div>
+              </div>
+              <div class="space-y-1.5 pt-2 border-t border-borderSubtle">
+                <span class="text-[10px] font-bold text-rose-700 dark:text-rose-400 block">Evitar</span>
+                <div id="vb-forbidden-list" class="flex flex-wrap gap-1.5"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-emerald-500/10 border border-emerald-500/20 rounded-3xl p-5 space-y-2">
+              <div class="text-[11px] font-display font-extrabold uppercase text-emerald-800 dark:text-emerald-300">Sempre Fazer (On-Brand)</div>
+              <p id="vb-dos" class="text-xs text-ink leading-relaxed whitespace-pre-line"></p>
+              <div id="vb-sample-onbrand" class="bg-white border border-emerald-500/20 rounded-2xl p-3 text-xs text-ink font-medium"></div>
+            </div>
+
+            <div class="bg-rose-500/10 border border-rose-500/20 rounded-3xl p-5 space-y-2">
+              <div class="text-[11px] font-display font-extrabold uppercase text-rose-800 dark:text-rose-300">Evitar (Off-Brand)</div>
+              <p id="vb-donts" class="text-xs text-ink leading-relaxed whitespace-pre-line"></p>
+              <div id="vb-sample-offbrand" class="bg-white border border-rose-500/20 rounded-2xl p-3 text-xs text-muted line-through"></div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAIS LIQUID GLASS                                                   -->
+  <!-- ===================================================================== -->
+  <div id="font-studio-modal" onclick="if(event.target===this) closeModal('font-studio-modal')" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="glass-modal rounded-[30px] max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between shrink-0">
+        <h3 class="font-display text-base font-extrabold text-ink">Tipografia da Marca</h3>
+        <button type="button" onclick="closeModal('font-studio-modal')" aria-label="Fechar" class="w-8 h-8 rounded-full glass-pill text-ink flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5 glass-pill p-1 rounded-full shrink-0">
+        <button type="button" onclick="setFontStudioTarget('primary')" id="fs-target-primary" class="py-2 rounded-full text-xs font-extrabold bg-ink text-white">1. Títulos</button>
+        <button type="button" onclick="setFontStudioTarget('secondary')" id="fs-target-secondary" class="py-2 rounded-full text-xs font-bold text-muted hover:text-ink">2. Corpo</button>
+      </div>
+      <div class="flex-1 min-h-0 overflow-y-auto space-y-3 pr-1">
+        <div class="glass-pill rounded-2xl p-3.5 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-ink">Ativa: <strong id="fs-active-name">Plus Jakarta Sans</strong></span>
+            <select id="fs-weight-select" onchange="updateBrandFontWeight(this.value)" class="bg-white border border-borderSubtle rounded-xl px-2.5 py-1 text-xs font-bold text-ink">
+              <option value="400">Regular (400)</option>
+              <option value="500">Medium (500)</option>
+              <option value="600">SemiBold (600)</option>
+              <option value="700" selected>Bold (700)</option>
+              <option value="800">ExtraBold (800)</option>
+            </select>
+          </div>
+          <input id="fs-usage-note" type="text" oninput="updateBrandFontNote(this.value)" class="w-full bg-white border border-borderSubtle rounded-xl px-3 py-1.5 text-xs text-ink" />
+        </div>
+        <div class="glass-pill rounded-2xl p-3.5 space-y-2">
+          <div class="flex gap-1.5">
+            <input id="inp-fs-search" type="text" oninput="renderFontStudioCatalog()" placeholder="Filtrar ou digitar Google Font..." class="flex-1 bg-white border border-borderSubtle rounded-full px-3.5 py-2 text-xs font-semibold text-ink focus:outline-none" />
+            <button type="button" onclick="applyCustomGoogleFontFromModal()" class="btn-dark px-4 py-2 rounded-full text-xs font-bold shrink-0">Carregar</button>
+          </div>
+          <button type="button" onclick="document.getElementById('file-custom-brand-font').click()" class="w-full py-2 rounded-full border border-dashed border-ink/25 hover:border-ink bg-white text-[11px] font-bold text-ink transition">
+            + Subir Fonte Própria (.ttf, .otf, .woff, .woff2)
+          </button>
+        </div>
+        <div id="fs-catalog-list" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+      </div>
+      <div class="flex justify-end pt-2 border-t border-borderSubtle shrink-0">
+        <button type="button" onclick="closeModal('font-studio-modal')" class="btn-primary px-5 py-2 rounded-full text-xs font-display font-extrabold">Concluir</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="edit-verbal-modal" onclick="if(event.target===this) closeModal('edit-verbal-modal')" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="glass-modal rounded-[30px] max-w-2xl w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-base font-extrabold text-ink">Identidade Verbal &amp; Estratégia</h3>
+        <button type="button" onclick="closeModal('edit-verbal-modal')" aria-label="Fechar" class="w-8 h-8 rounded-full glass-pill text-ink flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="block font-bold text-muted">Arquétipos
+            <input id="ev-archetypes" type="text" class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 font-bold text-ink focus:outline-none" />
+          </label>
+          <label class="block font-bold text-muted">Síntese do Tom de Voz
+            <input id="ev-voice-short" type="text" class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 font-bold text-ink focus:outline-none" />
+          </label>
+        </div>
+        <label class="block font-bold text-muted">Perfil Arquetípico
+          <textarea id="ev-archetype-desc" rows="2" class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 text-ink focus:outline-none"></textarea>
+        </label>
+        <label class="block font-bold text-muted">Manifesto da Marca
+          <textarea id="ev-manifesto" rows="3" class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 text-ink focus:outline-none"></textarea>
+        </label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="block font-bold text-muted">Promessa Central
+            <input id="ev-promise" type="text" class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 font-semibold text-ink focus:outline-none" />
+          </label>
+          <label class="block font-bold text-muted">Público-Alvo
+            <input id="ev-audience" type="text" class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 text-ink focus:outline-none" />
+          </label>
+        </div>
+        <div class="glass-pill rounded-2xl p-3.5 space-y-2">
+          <div class="text-[10px] font-extrabold uppercase text-muted">3 Pilares de Conteúdo (Título — Descrição)</div>
+          <input id="ev-pillar-1" type="text" class="w-full bg-white border border-borderSubtle rounded-xl px-3 py-1.5 text-ink" />
+          <input id="ev-pillar-2" type="text" class="w-full bg-white border border-borderSubtle rounded-xl px-3 py-1.5 text-ink" />
+          <input id="ev-pillar-3" type="text" class="w-full bg-white border border-borderSubtle rounded-xl px-3 py-1.5 text-ink" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="block font-bold text-emerald-700 dark:text-emerald-400">Palavras-Chave (vírgula)
+            <input id="ev-keywords" type="text" class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 text-ink focus:outline-none" />
+          </label>
+          <label class="block font-bold text-rose-700 dark:text-rose-400">Termos Banidos (vírgula)
+            <input id="ev-forbidden" type="text" class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 text-ink focus:outline-none" />
+          </label>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="block font-bold text-emerald-700 dark:text-emerald-400">Do's + Exemplo On-Brand
+            <textarea id="ev-dos" rows="2" class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 text-ink focus:outline-none"></textarea>
+            <input id="ev-sample-on" type="text" class="mt-1.5 w-full bg-white border border-borderSubtle rounded-xl px-3 py-1.5 text-ink" />
+          </label>
+          <label class="block font-bold text-rose-700 dark:text-rose-400">Don'ts + Exemplo Off-Brand
+            <textarea id="ev-donts" rows="2" class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 text-ink focus:outline-none"></textarea>
+            <input id="ev-sample-off" type="text" class="mt-1.5 w-full bg-white border border-borderSubtle rounded-xl px-3 py-1.5 text-ink" />
+          </label>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-borderSubtle">
+        <button type="button" onclick="closeModal('edit-verbal-modal')" class="glass-pill px-4 py-2 rounded-full text-xs font-bold text-muted">Cancelar</button>
+        <button type="button" onclick="saveEditVerbal()" class="btn-primary px-5 py-2 rounded-full text-xs font-display font-extrabold">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="asset-lightbox-modal" onclick="if(event.target===this) closeModal('asset-lightbox-modal')" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-modal rounded-[30px] max-w-2xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+      <div class="px-5 py-3.5 border-b border-borderSubtle flex items-center justify-between gap-2">
+        <h3 id="lb-title" class="font-display text-sm font-extrabold text-ink truncate">Asset</h3>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="lb-download-btn" class="btn-primary px-4 py-1.5 rounded-full text-xs font-extrabold">Baixar</button>
+          <button type="button" onclick="closeModal('asset-lightbox-modal')" aria-label="Fechar" class="w-8 h-8 rounded-full glass-pill text-ink flex items-center justify-center">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="lb-stage" class="flex-1 min-h-[300px] checker-light p-6 flex items-center justify-center overflow-auto">
+        <img id="lb-img" src="" alt="Preview" class="max-w-full max-h-[62vh] object-contain rounded-2xl" />
+      </div>
+    </div>
+  </div>
+
+  <div id="new-client-modal" onclick="if(event.target===this) closeModal('new-client-modal')" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="glass-modal rounded-[30px] max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-base font-extrabold text-ink">Nova Marca</h3>
+        <button type="button" onclick="closeModal('new-client-modal')" aria-label="Fechar" class="w-8 h-8 rounded-full glass-pill text-ink flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form onsubmit="handleCreateClientHub(event)" class="space-y-3 text-xs">
+        <label class="block font-bold text-muted">Nome da Marca *
+          <input id="nc-name" type="text" required maxlength="50" class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2.5 text-sm font-bold text-ink focus:outline-none" />
+        </label>
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="block font-bold text-muted">Segmento
+            <input id="nc-segment" type="text" class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 font-semibold text-ink focus:outline-none" />
+          </label>
+          <label class="block font-bold text-muted">Cor Principal
+            <input id="nc-color" type="color" value="#141413" class="mt-1 w-full h-9 glass-pill rounded-2xl p-1 cursor-pointer" />
+          </label>
+        </div>
+        <label class="block font-bold text-muted">Posicionamento
+          <input id="nc-tagline" type="text" class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 text-ink focus:outline-none" />
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('new-client-modal')" class="glass-pill px-4 py-2 rounded-full font-bold text-muted">Cancelar</button>
+          <button type="submit" class="btn-primary px-5 py-2 rounded-full font-display font-extrabold">Criar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="edit-header-modal" onclick="if(event.target===this) closeModal('edit-header-modal')" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="glass-modal rounded-[30px] max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-sm font-extrabold text-ink">Editar Capa</h3>
+        <button type="button" onclick="closeModal('edit-header-modal')" aria-label="Fechar" class="w-8 h-8 rounded-full glass-pill text-ink flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="glass-pill rounded-2xl p-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="eh-logo-thumb-box" class="w-12 h-12 rounded-xl bg-ink p-2 flex items-center justify-center shrink-0 overflow-hidden">
+              <img id="eh-logo-thumb" src="" alt="Logo Capa" class="max-w-full max-h-full object-contain" />
+            </div>
+            <div class="min-w-0">
+              <div class="font-extrabold text-ink">Logo da Capa</div>
+              <div class="text-[10px] text-muted">PNG, SVG ou JPG</div>
+            </div>
+          </div>
+          <button type="button" onclick="triggerLogoSlotUpload('hero')" class="btn-dark px-3.5 py-1.5 rounded-full text-[11px] font-bold shrink-0">
+            Trocar Logo
+          </button>
+        </div>
+        <label class="block font-bold text-muted">Nome da Marca
+          <input id="eh-name" type="text" class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 font-bold text-ink focus:outline-none" />
+        </label>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="block font-bold text-muted">Segmento
+            <input id="eh-segment" type="text" class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 text-ink focus:outline-none" />
+          </label>
+          <label class="block font-bold text-muted">Cor da Capa
+            <input id="eh-hero-bg" type="color" class="mt-1 w-full h-9 glass-pill rounded-2xl p-1 cursor-pointer" />
+          </label>
+        </div>
+        <label class="block font-bold text-muted">Posicionamento
+          <textarea id="eh-tagline" rows="2" class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 text-ink focus:outline-none"></textarea>
+        </label>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-borderSubtle">
+        <button type="button" onclick="closeModal('edit-header-modal')" class="glass-pill px-4 py-2 rounded-full text-xs font-bold text-muted">Cancelar</button>
+        <button type="button" onclick="saveEditBrandHeader()" class="btn-primary px-5 py-2 rounded-full text-xs font-extrabold">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Confirmar Exclusão de Manual -->
+  <div id="delete-brand-modal" onclick="if(event.target===this) closeModal('delete-brand-modal')" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="glass-modal rounded-[30px] max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-sm font-extrabold text-ink">Excluir Manual de Marca</h3>
+        <button type="button" onclick="closeModal('delete-brand-modal')" aria-label="Fechar" class="w-8 h-8 rounded-full glass-pill text-ink flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p class="text-xs text-muted leading-relaxed">
+        Tem certeza que deseja excluir o manual <strong id="del-brand-name-lbl" class="text-ink">Marca</strong>? Esta ação remove todas as logos, paleta, fotos e diretrizes deste manual.
+      </p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeModal('delete-brand-modal')" class="glass-pill px-4 py-2 rounded-full text-xs font-bold text-muted">Cancelar</button>
+        <button type="button" onclick="executeDeleteBrand()" class="px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">Excluir Manual</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Nova Variação Extra de Logo -->
+  <div id="add-logo-variant-modal" onclick="if(event.target===this) closeModal('add-logo-variant-modal')" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="glass-modal rounded-[30px] max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-sm font-extrabold text-ink">+ Nova Variação de Logo</h3>
+        <button type="button" onclick="closeModal('add-logo-variant-modal')" aria-label="Fechar" class="w-8 h-8 rounded-full glass-pill text-ink flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form onsubmit="handleAddExtraLogoVariant(event)" class="space-y-3 text-xs">
+        <label class="block font-bold text-muted">Nome da Variação *
+          <input id="alv-title" type="text" required placeholder="Ex: Assinatura Comemorativa, Selo..."
+            class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 font-bold text-ink focus:outline-none" />
+        </label>
+        <label class="block font-bold text-muted">Aplicação / Uso
+          <input id="alv-sub" type="text" placeholder="Ex: Embalagens, campanhas sazonais..."
+            class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 text-ink focus:outline-none" />
+        </label>
+        <label class="block font-bold text-muted">Arquivo da Logo (SVG / PNG) *
+          <input id="alv-file" type="file" accept="image/*,.svg" required
+            class="mt-1 w-full glass-pill rounded-2xl px-3 py-2 text-ink" />
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('add-logo-variant-modal')" class="glass-pill px-4 py-2 rounded-full font-bold text-muted">Cancelar</button>
+          <button type="submit" class="btn-primary px-5 py-2 rounded-full font-extrabold">Adicionar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Adicionar Cor -->
+  <div id="add-color-modal" onclick="if(event.target===this) closeModal('add-color-modal')" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="glass-modal rounded-[30px] max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-sm font-extrabold text-ink">Adicionar Cor</h3>
+        <button type="button" onclick="closeModal('add-color-modal')" aria-label="Fechar" class="w-8 h-8 rounded-full glass-pill text-ink flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form onsubmit="handleAddBrandColor(event)" class="space-y-3 text-xs">
+        <div class="flex items-center gap-2.5">
+          <input id="ac-picker" type="color" value="#141413" oninput="document.getElementById('ac-hex').value=this.value.toUpperCase()" class="w-12 h-11 rounded-2xl border border-borderSubtle cursor-pointer bg-white p-0.5 shrink-0" />
+          <label class="flex-1 block font-bold text-muted">HEX
+            <input id="ac-hex" type="text" value="#141413" maxlength="7" required class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 font-mono font-extrabold uppercase text-ink focus:outline-none" />
+          </label>
+        </div>
+        <label class="block font-bold text-muted">Nome da Cor *
+          <input id="ac-name" type="text" required class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 font-semibold text-ink focus:outline-none" />
+        </label>
+        <label class="block font-bold text-muted">Uso
+          <select id="ac-role" class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 font-bold text-ink focus:outline-none">
+            <option value="Primária (60%)">Primária (60%)</option>
+            <option value="Secundária (30%)">Secundária (30%)</option>
+            <option value="Destaque (10%)">Destaque (10%)</option>
+            <option value="Apoio">Apoio</option>
+          </select>
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('add-color-modal')" class="glass-pill px-4 py-2 rounded-full font-bold text-muted">Cancelar</button>
+          <button type="submit" class="btn-primary px-5 py-2 rounded-full font-extrabold">Adicionar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Compartilhar -->
+  <div id="share-brand-modal" onclick="if(event.target===this) closeModal('share-brand-modal')" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="glass-modal rounded-[30px] max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-sm font-extrabold text-ink">Compartilhar Marca</h3>
+        <button type="button" onclick="closeModal('share-brand-modal')" aria-label="Fechar" class="w-8 h-8 rounded-full glass-pill text-ink flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="flex items-center gap-2">
+        <input id="share-brand-url" type="text" readonly onclick="this.select()" class="flex-1 glass-pill rounded-full px-4 py-2 text-xs font-mono text-ink focus:outline-none" />
+        <button type="button" onclick="copyShareBrandUrl()" class="btn-primary px-4 py-2 rounded-full text-xs font-extrabold shrink-0">Copiar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    const THEME_KEY = 'martinluz_theme_v1';
+    const STORAGE_KEY = 'flowhub_brand_hubs_v3';
+
+    const GOOGLE_FONTS_LIST = [
+      'Plus Jakarta Sans', 'Inter', 'Montserrat', 'Space Grotesk', 'DM Sans', 'Poppins',
+      'Playfair Display', 'Fraunces', 'Cormorant Garamond', 'Lora', 'Merriweather',
+      'Outfit', 'Manrope', 'Sora', 'Syne', 'Bricolage Grotesque', 'Work Sans', 'Raleway',
+      'Oswald', 'Anton', 'Bebas Neue', 'JetBrains Mono', 'IBM Plex Sans', 'Nunito'
+    ];
+
+    const app = {
+      brands: [],
+      activeId: null,
+      pendingDeleteId: null,
+      presentationMode: false,
+      uploadLogoSlot: 'main',
+      logoLabBg: 'auto',
+      ttRole: 'primary',
+      ttDark: false,
+      fontStudioTarget: 'primary',
+      customFonts: [],
+      customFontFiles: {},
+      loadedFonts: new Set(['Plus Jakarta Sans', 'Inter', 'Montserrat', 'Playfair Display', 'Space Grotesk']),
+    };
+
+    function applyBrandTheme(isDark) {
+      document.documentElement.classList.toggle('dark', !!isDark);
+      document.getElementById('br-icon-moon')?.classList.toggle('hidden', !!isDark);
+      document.getElementById('br-icon-sun')?.classList.toggle('hidden', !isDark);
+    }
+
+    function toggleBrandTheme() {
+      const next = !document.documentElement.classList.contains('dark');
+      try { localStorage.setItem(THEME_KEY, next ? 'dark' : 'light'); } catch (_) {}
+      applyBrandTheme(next);
+    }
+
+    function showToast(msg, isErr = false) {
+      const box = document.getElementById('toast-container');
+      if (!box) return;
+      const el = document.createElement('div');
+      el.className = `bg-[#141413] text-white border border-white/15 px-4 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2 shadow-xl`;
+      el.innerHTML = `<span class="w-2 h-2 rounded-full ${isErr ? 'bg-rose-500' : 'bg-white'}"></span><span>${escapeHtml(msg)}</span>`;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function copyTextSafe(text, okMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.top = '-9999px';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+        showToast(okMsg || 'Copiado!');
+      } catch (_) {}
+    }
+
+    function hexToRgbString(hex) {
+      const clean = String(hex || '#141413').replace('#', '');
+      if (clean.length !== 6) return '20, 20, 19';
+      return `${parseInt(clean.slice(0, 2), 16)}, ${parseInt(clean.slice(2, 4), 16)}, ${parseInt(clean.slice(4, 6), 16)}`;
+    }
+
+    function getContrastColor(hex) {
+      const clean = String(hex || '#141413').replace('#', '');
+      if (clean.length !== 6) return '#FFFFFF';
+      const yiq = (parseInt(clean.slice(0, 2), 16) * 299 + parseInt(clean.slice(2, 4), 16) * 587 + parseInt(clean.slice(4, 6), 16) * 114) / 1000;
+      return yiq >= 150 ? '#141413' : '#FFFFFF';
+    }
+
+    async function ensureGoogleFontLoaded(fontName) {
+      const clean = String(fontName || '').trim();
+      if (!clean || app.loadedFonts.has(clean) || app.customFonts.includes(clean)) return;
+      app.loadedFonts.add(clean);
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(clean)}:wght@400;500;600;700;800&display=swap`;
+      document.head.appendChild(link);
+      try { await document.fonts.load(`700 24px "${clean}"`); } catch (_) {}
+    }
+
+    function makeDemoSvgDataUrl(svgInner, w = 260, h = 80) {
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${svgInner}</svg>`);
+    }
+
+    function makeDemoPhotoDataUrl(c1, c2, accent, title) {
+      const c = document.createElement('canvas'); c.width = 640; c.height = 440;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 640, 440);
+      g.addColorStop(0, c1); g.addColorStop(1, c2);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 640, 440);
+      ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(490, 220, 130, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '800 32px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(title, 44, 240);
+      return c.toDataURL('image/jpeg', 0.85);
+    }
+
+    function createDemoClientHub() {
+      return {
+        id: 'marca-aura-demo',
+        name: 'Aura Studio & Skincare',
+        segment: 'Beleza & Bem-Estar',
+        heroBg: '#1C2E2A',
+        tagline: 'Cosméticos botânicos de alta performance com estética minimalista, natural e contemporânea.',
+        updatedAt: Date.now(),
+        logos: {
+          main: makeDemoSvgDataUrl(`<rect x="10" y="16" width="48" height="48" rx="14" fill="#D4F268"/><circle cx="34" cy="40" r="11" fill="#1C2E2A"/><text x="72" y="48" fill="#1C2E2A" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="30">AURA</text>`, 210, 80),
+          vertical: makeDemoSvgDataUrl(`<rect x="46" y="10" width="48" height="48" rx="14" fill="#1C2E2A"/><circle cx="70" cy="34" r="11" fill="#D4F268"/><text x="70" y="84" text-anchor="middle" fill="#1C2E2A" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="22">AURA</text><text x="70" y="100" text-anchor="middle" fill="#6E6D68" font-family="Inter, sans-serif" font-weight="700" font-size="9" letter-spacing="3">SKINCARE</text>`, 140, 114),
+          compact: makeDemoSvgDataUrl(`<rect x="8" y="8" width="64" height="64" rx="18" fill="#1C2E2A"/><circle cx="40" cy="40" r="16" fill="#D4F268"/>`, 80, 80),
+          inverse: makeDemoSvgDataUrl(`<rect x="10" y="16" width="48" height="48" rx="14" fill="#D4F268"/><circle cx="34" cy="40" r="11" fill="#1C2E2A"/><text x="72" y="48" fill="#FFFFFF" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="30">AURA</text>`, 210, 80),
+          mono: makeDemoSvgDataUrl(`<rect x="10" y="16" width="48" height="48" rx="14" fill="none" stroke="#141413" stroke-width="4"/><circle cx="34" cy="40" r="10" fill="#141413"/><text x="72" y="48" fill="#141413" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="30">AURA</text>`, 210, 80),
+        },
+        extraLogos: [],
+        colors: [
+          { id: 'c1', name: 'Verde Botânico',  hex: '#1C2E2A', role: 'Primária (60%)' },
+          { id: 'c2', name: 'Areia Natural',   hex: '#F5EFE6', role: 'Secundária (30%)' },
+          { id: 'c3', name: 'Lima Energia',    hex: '#D4F268', role: 'Destaque (10%)' },
+          { id: 'c4', name: 'Terracota Suave', hex: '#C87D55', role: 'Apoio' },
+        ],
+        typography: {
+          primaryName: 'Plus Jakarta Sans', primaryWeight: '700', primaryWeights: 'Bold 700 · ExtraBold 800',
+          secondaryName: 'Inter', secondaryWeight: '400', secondaryWeights: 'Regular 400 · Medium 500',
+        },
+        graphics: [
+          { id: 'g1', name: 'Arcos Botânicos', url: makeDemoSvgDataUrl(`<circle cx="100" cy="100" r="76" fill="none" stroke="#1C2E2A" stroke-width="6"/><circle cx="100" cy="100" r="52" fill="none" stroke="#D4F268" stroke-width="10"/>`, 200, 200) },
+          { id: 'g2', name: 'Estrela Orgânica', url: makeDemoSvgDataUrl(`<path d="M100,15 L122,78 L185,100 L122,122 L100,185 L78,122 L15,100 L78,78 Z" fill="#D4F268"/>`, 200, 200) },
+          { id: 'g3', name: 'Selo Minimal', url: makeDemoSvgDataUrl(`<rect x="24" y="24" width="152" height="152" rx="76" fill="none" stroke="#C87D55" stroke-width="8" stroke-dasharray="14 10"/><circle cx="100" cy="100" r="28" fill="#1C2E2A"/>`, 200, 200) },
+        ],
+        photos: [
+          { id: 'ph1', name: 'Campanha Principal', url: makeDemoPhotoDataUrl('#1C2E2A', '#2F4F47', '#D4F268', 'LINHA BOTÂNICA') },
+          { id: 'ph2', name: 'Textura & Produto',  url: makeDemoPhotoDataUrl('#C87D55', '#8C4A2B', '#F5EFE6', 'TEXTURA NATURAL') },
+          { id: 'ph3', name: 'Ritual Diário',      url: makeDemoPhotoDataUrl('#283D3B', '#197278', '#D4F268', 'RITUAL CLEAN') },
+        ],
+        personality: { modern: 82, friendly: 74, exclusive: 78, bold: 60 },
+        verbal: {
+          archetypes: 'Criador + Sábio',
+          archetypeDesc: 'Combina precisão científica com estética autoral para educar sem complicar e transformar o autocuidado em um momento de presença.',
+          manifesto: 'Acreditamos que cuidar da pele não precisa ser uma rotina exaustiva de dez etapas. Unimos ciência botânica limpa e design consciente para devolver clareza, respiro e resultado real ao seu dia.',
+          promise: 'Ciência botânica limpa com resultados visíveis desde a primeira semana.',
+          voiceSummary: 'Acolhedor, consultivo, sereno e direto ao ponto',
+          pillars: [
+            { title: 'Ciência Transparente', desc: 'Explicar cada ativo botânico sem jargões difíceis.' },
+            { title: 'Ritual Essencial', desc: 'Menos etapas, mais constância e prazer sensorial.' },
+            { title: 'Beleza Consciente', desc: 'Fórmulas veganas, embalagens recicláveis e pele real.' }
+          ],
+          keywords: ['ritual diário', 'ciência botânica', 'pele real', 'essencial', 'alta performance', 'respiro'],
+          forbidden: ['fórmula milagrosa', 'imperdível', 'barato', 'anti-idade agressivo', 'segredo escondido'],
+          sampleOn: '“Três gotas antes de dormir: hidratação profunda com ativo botânico puro, sem pesar.”',
+          sampleOff: '“CORRA! Últimas unidades do sérum milagroso que apaga rugas em 24h!!!”'
+        },
+        strategy: {
+          audience: 'Mulheres e homens de 24 a 45 anos que valorizam autocuidado consciente, fórmulas limpas e design sofisticado.',
+          voice: 'Acolhedor, direto, educativo e elegante — sem promessas milagrosas ou linguagem agressiva.',
+          dos: 'Usar respiro visual amplo, frases curtas com ritmo sereno, verbos no infinitivo ou presente e CTAs claros.',
+          donts: 'Evitar excesso de pontos de exclamação, gatilhos de escassez apelativos ou poluição visual.',
+        },
+      };
+    }
+
+    function persistBrandsLocal() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(app.brands)); } catch (_) {} }
+    function saveBrandEverywhere(brand) { if (!brand) return; brand.updatedAt = Date.now(); persistBrandsLocal(); }
+    function getActiveBrand() { return app.brands.find(b => b.id === app.activeId) || null; }
+
+    function openBrandsLobby() {
+      app.activeId = null;
+      document.getElementById('brands-lobby').classList.remove('hidden');
+      const ws = document.getElementById('brand-workspace'); ws.classList.add('hidden'); ws.classList.remove('flex');
+      document.getElementById('btn-all-brands').classList.add('hidden');
+      document.getElementById('topbar-brand-pill').classList.add('hidden');
+      document.getElementById('topbar-brand-actions').classList.add('hidden');
+      document.getElementById('topbar-brand-actions').classList.remove('flex');
+      renderBrandsLobby();
+    }
+
+    function openBrandHub(brandId) {
+      const brand = app.brands.find(b => b.id === brandId);
+      if (!brand) { openBrandsLobby(); return; }
+      app.activeId = brand.id;
+      document.getElementById('brands-lobby').classList.add('hidden');
+      const ws = document.getElementById('brand-workspace'); ws.classList.remove('hidden'); ws.classList.add('flex');
+      const btnBack = document.getElementById('btn-all-brands'); btnBack.classList.remove('hidden'); btnBack.classList.add('flex');
+      const pill = document.getElementById('topbar-brand-pill'); pill.classList.remove('hidden'); pill.textContent = brand.name;
+      const acts = document.getElementById('topbar-brand-actions'); acts.classList.remove('hidden'); acts.classList.add('flex');
+      renderActiveBrandHub();
+    }
+
+    function scrollToSection(id) {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function toggleClientPresentationMode() {
+      app.presentationMode = !app.presentationMode;
+      const btn = document.getElementById('btn-presentation-mode');
+      const lbl = document.getElementById('lbl-presentation-mode');
+      if (lbl) lbl.textContent = app.presentationMode ? 'Editar' : 'Apresentação';
+      if (btn) {
+        btn.className = app.presentationMode
+          ? 'btn-primary px-3.5 py-2 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 transition'
+          : 'glass-pill hover:border-ink/40 px-3.5 py-2 rounded-full text-xs font-bold text-ink inline-flex items-center gap-1.5 transition';
+      }
+      document.querySelectorAll('.edit-only-control').forEach(el => el.classList.toggle('hidden', app.presentationMode));
+      renderActiveBrandHub();
+    }
+
+    function renderBrandsLobby() {
+      const grid = document.getElementById('lobby-brands-grid');
+      const searchInp = document.getElementById('inp-lobby-search');
+      const clearBtn = document.getElementById('btn-clear-lobby-search');
+      const countBadge = document.getElementById('lobby-count-badge');
+      const q = String(searchInp?.value || '').trim().toLowerCase();
+
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', !q);
+        clearBtn.classList.toggle('flex', !!q);
+      }
+
+      const filteredBrands = app.brands.filter(b => {
+        if (!q) return true;
+        return `${b.name || ''} ${b.segment || ''} ${b.tagline || ''}`.toLowerCase().includes(q);
+      });
+
+      if (countBadge) {
+        countBadge.textContent = `${filteredBrands.length} ${filteredBrands.length === 1 ? 'marca' : 'marcas'}`;
+      }
+
+      if (q && !filteredBrands.length) {
+        grid.innerHTML = `
+          <div class="col-span-full bento-glass rounded-[30px] p-10 text-center space-y-3">
+            <div class="w-11 h-11 rounded-2xl glass-pill text-muted mx-auto flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" /><line x1="20" y1="20" x2="16.2" y2="16.2" />
+              </svg>
+            </div>
+            <div class="font-display text-sm font-extrabold text-ink">Nenhuma marca encontrada</div>
+            <p class="text-xs text-muted">Não encontramos resultados para "${escapeHtml(searchInp.value.trim())}".</p>
+            <button type="button" onclick="clearLobbySearch()" class="btn-primary px-4 py-2 rounded-full text-xs font-display font-bold">
+              Limpar busca
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const closeSvg = `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+      const cardsHtml = filteredBrands.map(b => {
+        const colors = b.colors || [];
+        const heroBg = b.heroBg || colors[0]?.hex || '#141413';
+        const accentHex = colors[2]?.hex || colors[1]?.hex || '#D4F268';
+        const secHex = colors[1]?.hex || '#FFFFFF';
+        const heroFg = getContrastColor(heroBg);
+        const logoSrc = b.logos?.hero || (heroFg === '#FFFFFF' ? (b.logos?.inverse || b.logos?.main) : (b.logos?.main || b.logos?.inverse)) || '';
+        const coverStyle = `background: radial-gradient(circle at 86% 18%, ${accentHex}66 0%, transparent 56%), radial-gradient(circle at 12% 88%, ${secHex}35 0%, transparent 54%), linear-gradient(135deg, ${heroBg} 0%, ${heroBg} 100%); color:${heroFg};`;
+
+        return `
+          <div onclick="openBrandHub('${escapeHtml(b.id)}')" style="--brand-glow:${escapeHtml(heroBg)}55;"
+            class="lobby-brand-card overflow-hidden cursor-pointer flex flex-col justify-between group relative">
+            <button type="button" onclick="event.stopPropagation(); requestDeleteBrand('${escapeHtml(b.id)}')"
+              title="Excluir manual de marca" aria-label="Excluir manual de marca"
+              class="absolute top-3.5 right-3.5 z-20 w-7 h-7 rounded-full bg-black/45 hover:bg-rose-600 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+              ${closeSvg}
+            </button>
+            <div>
+              <div class="h-44 px-6 py-6 flex flex-col items-center justify-center relative overflow-hidden" style="${coverStyle}">
+                <div class="pointer-events-none absolute inset-0 editorial-grid-overlay opacity-75"></div>
+                <div class="relative z-10 w-full flex items-center justify-center">
+                  ${logoSrc
+                    ? `<img src="${logoSrc}" class="max-h-20 max-w-[200px] object-contain drop-shadow-md group-hover:scale-105 transition-transform duration-300" />`
+                    : `<span class="font-display font-extrabold text-2xl tracking-tight">${escapeHtml(b.name)}</span>`
+                  }
+                </div>
+              </div>
+              <div class="p-5 space-y-1.5">
+                <h2 class="font-display text-base font-extrabold text-ink truncate">${escapeHtml(b.name)}</h2>
+                <p class="text-xs text-muted line-clamp-2 leading-relaxed">${escapeHtml(b.tagline || '')}</p>
+              </div>
+            </div>
+            <div class="px-5 py-3.5 border-t border-borderSubtle flex items-center justify-end gap-2 text-xs font-bold text-ink">
+              <span class="inline-flex items-center gap-1 font-display font-extrabold group-hover:translate-x-0.5 transition-transform">
+                <span>Abrir Manual</span>
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.innerHTML = cardsHtml + `
+        <button type="button" onclick="openNewClientModal()" class="border-2 border-dashed border-borderSubtle hover:border-ink/40 bento-glass rounded-[30px] p-6 min-h-[290px] flex flex-col items-center justify-center gap-2.5 text-muted hover:text-ink transition cursor-pointer">
+          <span class="w-12 h-12 rounded-2xl btn-primary flex items-center justify-center text-xl font-extrabold">+</span>
+          <span class="font-display text-sm font-extrabold text-ink">Nova Marca</span>
+          <span class="text-[11px] text-muted">Criar manual e kit de assets</span>
+        </button>
+      `;
+    }
+
+    function clearLobbySearch() {
+      const inp = document.getElementById('inp-lobby-search');
+      if (inp) {
+        inp.value = '';
+        inp.focus();
+      }
+      renderBrandsLobby();
+    }
+
+    async function renderActiveBrandHub() {
+      const b = getActiveBrand();
+      if (!b) return;
+
+      const primaryFont = b.typography?.primaryName || 'Plus Jakarta Sans';
+      const secondaryFont = b.typography?.secondaryName || 'Inter';
+      await ensureGoogleFontLoaded(primaryFont);
+      await ensureGoogleFontLoaded(secondaryFont);
+
+      document.getElementById('topbar-brand-pill').textContent = b.name;
+
+      const colors = b.colors && b.colors.length ? b.colors : [
+        { id: 'def1', name: 'Primária', hex: b.heroBg || '#141413', role: 'Primária (60%)' },
+        { id: 'def2', name: 'Secundária', hex: '#F7F6F2', role: 'Secundária (30%)' },
+        { id: 'def3', name: 'Destaque', hex: '#D4F268', role: 'Destaque (10%)' },
+      ];
+
+      const heroBg = b.heroBg || colors[0]?.hex || '#141413';
+      const heroFg = getContrastColor(heroBg);
+      const secHex = colors[1]?.hex || '#FFFFFF';
+      const accentHex = colors[2]?.hex || colors[1]?.hex || '#D4F268';
+      const heroEl = document.getElementById('hero-banner-bg');
+      if (heroEl) {
+        heroEl.style.background = `radial-gradient(circle at 86% 18%, ${accentHex}42 0%, transparent 56%), radial-gradient(circle at 12% 88%, ${secHex}24 0%, transparent 56%), linear-gradient(135deg, ${heroBg} 0%, ${heroBg} 100%)`;
+        heroEl.style.backgroundColor = heroBg;
+        heroEl.style.color = heroFg;
+      }
+
+      const glow1 = document.getElementById('hero-glow-1');
+      const glow2 = document.getElementById('hero-glow-2');
+      const glow3 = document.getElementById('hero-glow-3');
+      if (glow1) glow1.style.backgroundColor = accentHex;
+      if (glow2) glow2.style.borderColor = heroFg;
+      if (glow3) glow3.style.backgroundColor = secHex;
+
+      const segBadge = document.getElementById('hero-segment-badge');
+      if (segBadge) {
+        segBadge.textContent = b.segment || 'Marca';
+        segBadge.style.backgroundColor = accentHex;
+        segBadge.style.color = getContrastColor(accentHex);
+      }
+
+      const heroTitleEl = document.getElementById('hero-brand-name');
+      if (heroTitleEl) {
+        heroTitleEl.textContent = b.name;
+        heroTitleEl.style.fontFamily = `'${primaryFont}', sans-serif`;
+      }
+      const heroTaglineEl = document.getElementById('hero-tagline');
+      if (heroTaglineEl) heroTaglineEl.textContent = b.tagline || '';
+
+      const heroLogo = document.getElementById('hero-logo-img');
+      const heroFallback = document.getElementById('hero-logo-fallback');
+      const heroLogoSrc = b.logos?.hero || (heroFg === '#FFFFFF' ? (b.logos?.inverse || b.logos?.main) : (b.logos?.main || b.logos?.inverse)) || '';
+      if (heroLogo && heroFallback) {
+        if (heroLogoSrc) {
+          heroLogo.src = heroLogoSrc;
+          heroLogo.classList.remove('hidden');
+          heroFallback.classList.add('hidden');
+        } else {
+          heroLogo.classList.add('hidden');
+          heroFallback.classList.remove('hidden');
+          heroFallback.textContent = b.name;
+        }
+      }
+
+      const ehThumb = document.getElementById('eh-logo-thumb');
+      const ehBox = document.getElementById('eh-logo-thumb-box');
+      if (ehBox) ehBox.style.backgroundColor = heroBg;
+      if (ehThumb) ehThumb.src = heroLogoSrc || '';
+
+      const swatchesBar = document.getElementById('hero-swatches-bar');
+      if (swatchesBar) {
+        swatchesBar.innerHTML = colors.slice(0, 4).map(c => `
+          <button type="button" onclick="copyTextSafe('${escapeHtml(c.hex)}', 'HEX ${escapeHtml(c.hex)} copiado!')"
+            class="px-4 py-3.5 flex items-center justify-between gap-2 hover:bg-black/[0.03] dark:hover:bg-white/5 transition text-left">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-4 h-4 rounded-full border border-black/15 shrink-0" style="background:${escapeHtml(c.hex)}"></span>
+              <span class="text-xs font-bold text-ink truncate">${escapeHtml(c.name)}</span>
+            </div>
+            <span class="font-mono text-[11px] font-bold text-muted">${escapeHtml(c.hex)}</span>
+          </button>
+        `).join('');
+      }
+
+      renderInteractiveLogoLab(b, colors);
+      renderColorAndTypography(b, colors, primaryFont, secondaryFont);
+      renderVisualGallery(b);
+      renderVerbalIdentitySection(b);
+
+      document.querySelectorAll('.edit-only-control').forEach(el => el.classList.toggle('hidden', app.presentationMode));
+    }
+
+    function setLogoLabBg(mode) {
+      app.logoLabBg = mode;
+      ['auto', 'light', 'dark', 'primary', 'accent'].forEach(k => {
+        const btn = document.getElementById(`ll-bg-${k}`);
+        if (btn) btn.className = k === mode ? 'px-3 py-1 rounded-full font-bold bg-ink text-white transition' : 'px-3 py-1 rounded-full font-semibold glass-pill text-ink transition';
+      });
+      renderActiveBrandHub();
+    }
+
+    function renderInteractiveLogoLab(b, colors) {
+      const primaryHex = colors[0]?.hex || b.heroBg || '#141413';
+      const accentHex = colors[2]?.hex || colors[1]?.hex || '#D4F268';
+      const closeSvg = `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+      const slots = [
+        { key: 'main',     title: 'Logo Principal (Horizontal)', sub: 'Uso padrão em cabeçalhos, sites e assinaturas', span: 'md:col-span-6', height: 'h-48', defaultDark: false },
+        { key: 'vertical', title: 'Logo Vertical / Empilhada',   sub: 'Avatares amplos, capas e materiais verticais',   span: 'md:col-span-6', height: 'h-48', defaultDark: false },
+        { key: 'compact',  title: 'Símbolo / Ícone',             sub: 'Favicon, avatar social e marca d’água',         span: 'md:col-span-4', height: 'h-40', defaultDark: false },
+        { key: 'inverse',  title: 'Versão Negativa / Clara',     sub: 'Aplicação sobre fundos escuros e fotos',        span: 'md:col-span-4', height: 'h-40', defaultDark: true  },
+        { key: 'mono',     title: 'Monocromática / Carimbo',     sub: 'Impressão 1 cor, gravação e baixo relevo',      span: 'md:col-span-4', height: 'h-40', defaultDark: false },
+      ];
+
+      const baseCards = slots.map(sl => {
+        const src = b.logos?.[sl.key] || '';
+        const isSvg = src.startsWith('data:image/svg');
+        let stageClass = sl.defaultDark ? 'checker-dark' : 'checker-light', stageStyle = '';
+        if (app.logoLabBg === 'light') stageClass = 'checker-light';
+        else if (app.logoLabBg === 'dark') stageClass = 'checker-dark';
+        else if (app.logoLabBg === 'primary') { stageClass = ''; stageStyle = `background:${escapeHtml(primaryHex)};`; }
+        else if (app.logoLabBg === 'accent') { stageClass = ''; stageStyle = `background:${escapeHtml(accentHex)};`; }
+
+        return `
+          <div ondragover="event.preventDefault()" ondrop="handleLogoCardDrop(event, '${sl.key}')"
+            class="${sl.span} logo-bento-card overflow-hidden flex flex-col justify-between">
+            <div class="${sl.height} ${stageClass} p-6 flex items-center justify-center relative" style="${stageStyle}">
+              ${src
+                ? `<img src="${src}" alt="${sl.title}" class="max-h-full max-w-full object-contain transition-transform duration-200 hover:scale-105" />`
+                : `<button type="button" onclick="triggerLogoSlotUpload('${sl.key}')" class="px-4 py-2 rounded-full border border-dashed border-current/30 text-xs font-bold opacity-70 hover:opacity-100">+ Enviar ${sl.title}</button>`
+              }
+            </div>
+            <div class="px-4 py-3 bg-white border-t border-borderSubtle flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-display text-xs font-extrabold text-ink truncate">${sl.title}</div>
+                <div class="text-[10px] text-muted truncate">${sl.sub}</div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="triggerLogoSlotUpload('${sl.key}')" class="edit-only-control px-2.5 py-1 rounded-full glass-pill hover:border-ink/40 text-[10px] font-bold text-ink transition">
+                  ${src ? 'Trocar' : 'Subir'}
+                </button>
+                ${src ? `
+                  ${isSvg ? `<button type="button" onclick="downloadDataAsset('${src}', '${escapeHtml(b.id)}-${sl.key}')" class="px-2.5 py-1 rounded-full glass-pill hover:border-ink/40 text-[10px] font-mono font-bold text-ink transition">.SVG</button>` : ''}
+                  <button type="button" onclick="downloadLogoAsPng('${src}', '${escapeHtml(b.id)}-${sl.key}')" class="btn-primary px-2.5 py-1 rounded-full text-[10px] font-mono font-extrabold">.PNG</button>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const extras = (b.extraLogos || []).map((ex, idx) => {
+        const isSvg = (ex.url || '').startsWith('data:image/svg');
+        let stageClass = 'checker-light', stageStyle = '';
+        if (app.logoLabBg === 'dark') stageClass = 'checker-dark';
+        else if (app.logoLabBg === 'primary') { stageClass = ''; stageStyle = `background:${escapeHtml(primaryHex)};`; }
+        else if (app.logoLabBg === 'accent') { stageClass = ''; stageStyle = `background:${escapeHtml(accentHex)};`; }
+
+        return `
+          <div class="md:col-span-4 logo-bento-card overflow-hidden flex flex-col justify-between">
+            <div class="h-40 ${stageClass} p-6 flex items-center justify-center" style="${stageStyle}">
+              <img src="${ex.url}" alt="${escapeHtml(ex.title)}" class="max-h-full max-w-full object-contain" />
+            </div>
+            <div class="px-4 py-3 bg-white border-t border-borderSubtle flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-display text-xs font-extrabold text-ink truncate">${escapeHtml(ex.title)}</div>
+                <div class="text-[10px] text-muted truncate">${escapeHtml(ex.sub || 'Variação oficial')}</div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                ${isSvg ? `<button type="button" onclick="downloadDataAsset('${ex.url}', '${escapeHtml(b.id)}-var-${idx + 1}')" class="px-2.5 py-1 rounded-full glass-pill hover:border-ink/40 text-[10px] font-mono font-bold text-ink transition">.SVG</button>` : ''}
+                <button type="button" onclick="downloadLogoAsPng('${ex.url}', '${escapeHtml(b.id)}-var-${idx + 1}')" class="btn-primary px-2.5 py-1 rounded-full text-[10px] font-mono font-extrabold">.PNG</button>
+                <button type="button" onclick="removeExtraLogoVariant(${idx})" aria-label="Remover" class="edit-only-control w-6 h-6 rounded-full bg-rose-500/15 text-rose-600 flex items-center justify-center">${closeSvg}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('logos-grid').innerHTML = baseCards + extras;
+    }
+
+    function openAddLogoVariantModal() {
+      openModal('add-logo-variant-modal');
+    }
+
+    async function handleAddExtraLogoVariant(e) {
+      e.preventDefault();
+      const b = getActiveBrand();
+      const file = document.getElementById('alv-file')?.files?.[0];
+      if (!b || !file) return;
+      const title = document.getElementById('alv-title').value.trim();
+      const sub = document.getElementById('alv-sub').value.trim();
+      const url = await readFileAsDataUrl(file);
+      if (!b.extraLogos) b.extraLogos = [];
+      b.extraLogos.push({ title, sub, url });
+      saveBrandEverywhere(b);
+      e.target.reset();
+      closeModal('add-logo-variant-modal');
+      renderActiveBrandHub();
+      showToast(`Variação "${title}" adicionada!`);
+    }
+
+    function removeExtraLogoVariant(idx) {
+      const b = getActiveBrand();
+      if (!b || !Array.isArray(b.extraLogos)) return;
+      b.extraLogos.splice(idx, 1);
+      saveBrandEverywhere(b);
+      renderActiveBrandHub();
+    }
+
+    function renderColorAndTypography(b, colors, primaryFont, secondaryFont) {
+      const closeSvg = `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+      document.getElementById('colors-grid').innerHTML = colors.map(c => {
+        const fg = getContrastColor(c.hex);
+        const rgb = hexToRgbString(c.hex);
+        return `
+          <div class="swatch-tile rounded-3xl overflow-hidden border border-borderSubtle bg-white flex flex-col justify-between">
+            <div onclick="copyTextSafe('${escapeHtml(c.hex)}', 'HEX ${escapeHtml(c.hex)} copiado!')"
+              class="h-28 p-3.5 flex flex-col justify-between cursor-pointer" style="background:${escapeHtml(c.hex)}; color:${fg};">
+              <span class="text-[9px] font-extrabold uppercase tracking-wider opacity-80">${escapeHtml(c.role || '')}</span>
+              <span class="font-mono text-sm font-extrabold">${escapeHtml(c.hex)}</span>
+            </div>
+            <div class="p-3 bg-white flex items-center justify-between gap-1">
+              <div class="min-w-0">
+                <div class="text-xs font-display font-extrabold text-ink truncate">${escapeHtml(c.name)}</div>
+                <div class="text-[9px] font-mono text-muted">RGB ${rgb}</div>
+              </div>
+              <button type="button" onclick="removeBrandColor('${escapeHtml(c.id)}')" aria-label="Remover cor" class="edit-only-control w-6 h-6 rounded-full text-muted hover:text-rose-600 hover:bg-rose-500/10 flex items-center justify-center transition">${closeSvg}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const tp = b.typography || {};
+      document.getElementById('typography-cards').innerHTML = `
+        <div onclick="openFontStudioModal(); setFontStudioTarget('primary');" class="glass-pill hover:border-ink/40 cursor-pointer rounded-2xl p-4 space-y-1.5 transition">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-muted">Títulos</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="event.stopPropagation(); copyTextSafe('${escapeHtml(primaryFont)}', 'Fonte copiada!')" class="px-2.5 py-0.5 rounded-full glass-pill hover:border-ink/40 text-[10px] font-bold text-ink transition">Copiar</button>
+              <button type="button" onclick="event.stopPropagation(); downloadBrandFont('${escapeHtml(primaryFont)}')" class="btn-primary px-2.5 py-0.5 rounded-full text-[10px] font-extrabold inline-flex items-center gap-1">
+                <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Baixar</span>
+              </button>
+            </div>
+          </div>
+          <div class="text-xl font-extrabold text-ink truncate" style="font-family:'${escapeHtml(primaryFont)}', sans-serif; font-weight:${tp.primaryWeight || 700};">
+            ${escapeHtml(primaryFont)}
+          </div>
+          <div class="text-[11px] text-muted">${escapeHtml(tp.primaryWeights || 'Bold 700 · ExtraBold 800')}</div>
+        </div>
+
+        <div onclick="openFontStudioModal(); setFontStudioTarget('secondary');" class="glass-pill hover:border-ink/40 cursor-pointer rounded-2xl p-4 space-y-1.5 transition">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-muted">Corpo &amp; Texto</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="event.stopPropagation(); copyTextSafe('${escapeHtml(secondaryFont)}', 'Fonte copiada!')" class="px-2.5 py-0.5 rounded-full glass-pill hover:border-ink/40 text-[10px] font-bold text-ink transition">Copiar</button>
+              <button type="button" onclick="event.stopPropagation(); downloadBrandFont('${escapeHtml(secondaryFont)}')" class="btn-primary px-2.5 py-0.5 rounded-full text-[10px] font-extrabold inline-flex items-center gap-1">
+                <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Baixar</span>
+              </button>
+            </div>
+          </div>
+          <div class="text-lg text-ink truncate" style="font-family:'${escapeHtml(secondaryFont)}', sans-serif; font-weight:${tp.secondaryWeight || 400};">
+            ${escapeHtml(secondaryFont)}
+          </div>
+          <div class="text-[11px] text-muted">${escapeHtml(tp.secondaryWeights || 'Regular 400 · Medium 500')}</div>
+        </div>
+      `;
+
+      const testerBox = document.getElementById('type-tester-box');
+      const editable = document.getElementById('type-tester-editable');
+      const activeFont = app.ttRole === 'primary' ? primaryFont : secondaryFont;
+      const activeWeight = app.ttRole === 'primary' ? (tp.primaryWeight || 700) : (tp.secondaryWeight || 400);
+      editable.style.fontFamily = `'${activeFont}', sans-serif`;
+      editable.style.fontWeight = activeWeight;
+      document.getElementById('btn-tt-role').textContent = app.ttRole === 'primary' ? 'Título' : 'Corpo';
+
+      const darkBg = colors[0]?.hex || '#141413';
+      if (app.ttDark) {
+        testerBox.style.backgroundColor = darkBg;
+        testerBox.style.color = getContrastColor(darkBg);
+      } else {
+        testerBox.style.backgroundColor = '';
+        testerBox.style.color = '';
+      }
+    }
+
+    function renderVisualGallery(b) {
+      const closeSvg = `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+      const gfxList = b.graphics || [];
+      document.getElementById('graphics-grid').innerHTML = gfxList.length
+        ? gfxList.map((g, idx) => `
+          <div class="logo-bento-card overflow-hidden flex flex-col justify-between group">
+            <div onclick="openAssetLightbox('graphic', ${idx})" class="h-32 checker-light p-4 flex items-center justify-center cursor-pointer">
+              <img src="${g.url}" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform" />
+            </div>
+            <div class="px-3 py-2.5 bg-white border-t border-borderSubtle flex items-center justify-between gap-1.5">
+              <span class="text-[11px] font-bold text-ink truncate">${escapeHtml(g.name)}</span>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="downloadDataAsset('${g.url}', '${escapeHtml(g.name)}')" class="btn-primary px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">Baixar</button>
+                <button type="button" onclick="removeBrandGraphic('${escapeHtml(g.id)}')" aria-label="Remover" class="edit-only-control w-6 h-6 rounded-full bg-rose-500/15 text-rose-600 flex items-center justify-center">${closeSvg}</button>
+              </div>
+            </div>
+          </div>
+        `).join('')
+        : `<div onclick="document.getElementById('file-graphic-upload').click()" class="col-span-full py-8 border-2 border-dashed border-borderSubtle rounded-3xl text-center text-xs text-muted cursor-pointer">+ Subir grafismos SVG ou PNG</div>`;
+
+      const phList = b.photos || [];
+      document.getElementById('photos-grid').innerHTML = phList.length
+        ? phList.map((p, idx) => `
+          <div class="logo-bento-card overflow-hidden flex flex-col justify-between group">
+            <div onclick="openAssetLightbox('photo', ${idx})" class="h-36 bg-ink overflow-hidden cursor-pointer">
+              <img src="${p.url}" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+            </div>
+            <div class="px-3 py-2.5 bg-white border-t border-borderSubtle flex items-center justify-between gap-1.5">
+              <span class="text-[11px] font-bold text-ink truncate">${escapeHtml(p.name)}</span>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="downloadDataAsset('${p.url}', '${escapeHtml(p.name)}')" class="btn-primary px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">Baixar</button>
+                <button type="button" onclick="removeBrandPhoto('${escapeHtml(p.id)}')" aria-label="Remover" class="edit-only-control w-6 h-6 rounded-full bg-rose-500/15 text-rose-600 flex items-center justify-center">${closeSvg}</button>
+              </div>
+            </div>
+          </div>
+        `).join('')
+        : `<div onclick="document.getElementById('file-photo-upload').click()" class="col-span-full py-8 border-2 border-dashed border-borderSubtle rounded-3xl text-center text-xs text-muted cursor-pointer">+ Adicionar fotos do moodboard</div>`;
+    }
+
+    function renderVerbalIdentitySection(b) {
+      const vb = b.verbal || {};
+      const st = b.strategy || {};
+      document.getElementById('vb-manifesto').textContent = `"${vb.manifesto || b.tagline || ''}"`;
+      document.getElementById('vb-promise').textContent = vb.promise || b.tagline || '';
+      document.getElementById('vb-archetypes-badge').textContent = vb.archetypes || 'Criador';
+      document.getElementById('vb-archetype-desc').textContent = vb.archetypeDesc || '';
+      document.getElementById('vb-audience').textContent = st.audience || '';
+      document.getElementById('vb-voice-summary').textContent = vb.voiceSummary || st.voice || '';
+
+      if (!b.personality) b.personality = { modern: 75, friendly: 70, exclusive: 65, bold: 60 };
+      const axes = [
+        { key: 'modern',    left: 'Clássica',  right: 'Moderna' },
+        { key: 'friendly',  left: 'Séria',     right: 'Próxima' },
+        { key: 'exclusive', left: 'Acessível', right: 'Exclusiva' },
+        { key: 'bold',      left: 'Serena',    right: 'Ousada' },
+      ];
+      document.getElementById('personality-sliders').innerHTML = axes.map(ax => {
+        const val = Number(b.personality[ax.key] ?? 50);
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-[11px] font-bold">
+              <span class="${val < 45 ? 'text-ink' : 'text-muted'}">${ax.left}</span>
+              <span class="font-mono text-[10px] text-ink">${val}%</span>
+              <span class="${val > 55 ? 'text-ink' : 'text-muted'}">${ax.right}</span>
+            </div>
+            <input type="range" min="0" max="100" value="${val}" ${app.presentationMode ? 'disabled' : ''}
+              onchange="updatePersonalityAxis('${ax.key}', this.value)" class="flow-slider w-full" />
+          </div>
+        `;
+      }).join('');
+
+      const pillars = vb.pillars || [];
+      document.getElementById('vb-pillars-grid').innerHTML = pillars.map((p, idx) => `
+        <div class="glass-pill rounded-2xl p-4 space-y-1">
+          <span class="font-mono text-[10px] font-extrabold text-muted">0${idx + 1}</span>
+          <div class="font-display text-xs font-extrabold text-ink">${escapeHtml(p.title)}</div>
+          <p class="text-[11px] text-muted leading-relaxed">${escapeHtml(p.desc)}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('vb-keywords-list').innerHTML = (vb.keywords || []).map(kw => `
+        <button type="button" onclick="copyTextSafe('${escapeHtml(kw)}', 'Termo copiado!')"
+          class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/25 text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
+          ${escapeHtml(kw)}
+        </button>
+      `).join('');
+
+      document.getElementById('vb-forbidden-list').innerHTML = (vb.forbidden || []).map(fb => `
+        <span class="px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/25 text-[11px] font-semibold text-rose-800 dark:text-rose-300 line-through">
+          ${escapeHtml(fb)}
+        </span>
+      `).join('');
+
+      document.getElementById('vb-dos').textContent = st.dos || '';
+      document.getElementById('vb-donts').textContent = st.donts || '';
+      document.getElementById('vb-sample-onbrand').textContent = vb.sampleOn || '';
+      document.getElementById('vb-sample-offbrand').textContent = vb.sampleOff || '';
+    }
+
+    function updatePersonalityAxis(key, val) {
+      const b = getActiveBrand(); if (!b) return;
+      b.personality[key] = Number(val); saveBrandEverywhere(b); renderVerbalIdentitySection(b);
+    }
+
+    // Cores, Grafismos e Fotos
+    function openAddColorModal() { openModal('add-color-modal'); }
+    function handleAddBrandColor(e) {
+      e.preventDefault();
+      const b = getActiveBrand(); if (!b) return;
+      let hex = (document.getElementById('ac-hex').value || '').trim().toUpperCase();
+      if (!hex.startsWith('#')) hex = '#' + hex;
+      const name = document.getElementById('ac-name').value.trim();
+      const role = document.getElementById('ac-role').value;
+      if (!name) return;
+      if (!b.colors) b.colors = [];
+      b.colors.push({ id: 'c-' + Date.now(), name, hex, role });
+      saveBrandEverywhere(b);
+      e.target.reset();
+      closeModal('add-color-modal');
+      renderActiveBrandHub();
+      showToast(`Cor "${name}" adicionada!`);
+    }
+
+    async function handleGraphicsUpload(e) {
+      const files = Array.from(e.target.files || []); e.target.value = '';
+      const b = getActiveBrand(); if (!b || !files.length) return;
+      if (!b.graphics) b.graphics = [];
+      for (const f of files) {
+        const url = await readFileAsDataUrl(f);
+        b.graphics.push({ id: 'g-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5), name: f.name.replace(/\.[^.]+$/, ''), url });
+      }
+      saveBrandEverywhere(b); renderActiveBrandHub();
+      showToast(`${files.length} grafismo(s) adicionado(s)!`);
+    }
+
+    async function handlePhotosUpload(e) {
+      const files = Array.from(e.target.files || []); e.target.value = '';
+      const b = getActiveBrand(); if (!b || !files.length) return;
+      if (!b.photos) b.photos = [];
+      for (const f of files) {
+        const url = await readFileAsDataUrl(f);
+        b.photos.push({ id: 'ph-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5), name: f.name.replace(/\.[^.]+$/, ''), url });
+      }
+      saveBrandEverywhere(b); renderActiveBrandHub();
+      showToast(`${files.length} foto(s) adicionada(s)!`);
+    }
+
+    async function handleSectionDrop(e, kind) {
+      e.preventDefault();
+      const files = Array.from(e.dataTransfer?.files || []);
+      if (!files.length) return;
+      if (kind === 'graphics') await handleGraphicsUpload({ target: { files } });
+      else if (kind === 'photos') await handlePhotosUpload({ target: { files } });
+    }
+
+    function removeBrandGraphic(id) {
+      const b = getActiveBrand(); if (!b) return;
+      b.graphics = (b.graphics || []).filter(g => g.id !== id);
+      saveBrandEverywhere(b); renderActiveBrandHub();
+    }
+
+    function removeBrandPhoto(id) {
+      const b = getActiveBrand(); if (!b) return;
+      b.photos = (b.photos || []).filter(p => p.id !== id);
+      saveBrandEverywhere(b); renderActiveBrandHub();
+    }
+
+    async function downloadCompleteBrandZip() {
+      const b = getActiveBrand();
+      if (!b || !window.JSZip) return;
+
+      const zip = new JSZip();
+      const slug = (b.name || 'marca').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-');
+
+      const addDataUrlToZip = (folder, filename, dataUrl) => {
+        if (!dataUrl || !dataUrl.startsWith('data:')) return;
+        if (dataUrl.startsWith('data:image/svg+xml')) {
+          const raw = dataUrl.includes(';base64,') ? atob(dataUrl.split(',')[1]) : decodeURIComponent(dataUrl.split(',')[1]);
+          folder.file(`${filename}.svg`, raw);
+        } else {
+          const ext = dataUrl.startsWith('data:image/jpeg') ? 'jpg' : 'png';
+          const b64 = dataUrl.split(',')[1];
+          if (b64) folder.file(`${filename}.${ext}`, b64, { base64: true });
+        }
+      };
+
+      const logosFolder = zip.folder('01-Logos');
+      if (b.logos?.main)     addDataUrlToZip(logosFolder, '01-logo-principal', b.logos.main);
+      if (b.logos?.vertical) addDataUrlToZip(logosFolder, '02-logo-vertical', b.logos.vertical);
+      if (b.logos?.compact)  addDataUrlToZip(logosFolder, '03-simbolo-icone', b.logos.compact);
+      if (b.logos?.inverse)  addDataUrlToZip(logosFolder, '04-logo-negativa', b.logos.inverse);
+      if (b.logos?.mono)     addDataUrlToZip(logosFolder, '05-logo-monocromatica', b.logos.mono);
+      (b.extraLogos || []).forEach((ex, i) => addDataUrlToZip(logosFolder, `06-variacao-${i + 1}-${ex.title || 'extra'}`, ex.url));
+
+      const gfxFolder = zip.folder('02-Grafismos');
+      (b.graphics || []).forEach((g, i) => addDataUrlToZip(gfxFolder, `${i + 1}-${g.name || 'grafismo'}`, g.url));
+
+      const phFolder = zip.folder('03-Moodboard');
+      (b.photos || []).forEach((p, i) => addDataUrlToZip(phFolder, `${i + 1}-${p.name || 'foto'}`, p.url));
+
+      const guideTxt = [
+        `BRAND BOOK — ${b.name} (${b.segment})`,
+        `==================================================`,
+        `Posicionamento: ${b.tagline}`,
+        ``,
+        `PALETA DE CORES:`,
+        ...(b.colors || []).map(c => `- ${c.name}: ${c.hex} (${c.role})`),
+        ``,
+        `TIPOGRAFIA:`,
+        `- Títulos: ${b.typography?.primaryName}`,
+        `- Corpo: ${b.typography?.secondaryName}`,
+        ``,
+        `IDENTIDADE VERBAL:`,
+        `- Arquétipos: ${b.verbal?.archetypes}`,
+        `- Manifesto: ${b.verbal?.manifesto}`,
+        `- Promessa: ${b.verbal?.promise}`,
+        `- Tom de Voz: ${b.verbal?.voiceSummary}`,
+        `- Palavras-Chave: ${(b.verbal?.keywords || []).join(', ')}`,
+        `- Evitar: ${(b.verbal?.forbidden || []).join(', ')}`,
+      ].join('\n');
+      zip.file('Guia-da-Marca.txt', guideTxt);
+
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const u = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = u; a.download = `kit-marca-${slug}.zip`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(u), 3000);
+      showToast(`Kit completo de "${b.name}" baixado (.ZIP)!`);
+    }
+
+    function toggleTypeTesterFontRole() { app.ttRole = app.ttRole === 'primary' ? 'secondary' : 'primary'; renderActiveBrandHub(); }
+    function updateTypeTesterSize(px) { document.getElementById('type-tester-editable').style.fontSize = `${px}px`; document.getElementById('lbl-tt-size').textContent = `${px}px`; }
+    function toggleTypeTesterTheme() { app.ttDark = !app.ttDark; renderActiveBrandHub(); }
+
+    function openFontStudioModal() { app.fontStudioTarget = 'primary'; syncFontStudioModal(); openModal('font-studio-modal'); }
+    function setFontStudioTarget(target) { app.fontStudioTarget = target; syncFontStudioModal(); }
+    function syncFontStudioModal() {
+      const b = getActiveBrand(); if (!b) return;
+      const isPri = app.fontStudioTarget === 'primary';
+      document.getElementById('fs-target-primary').className = isPri ? 'py-2 rounded-full text-xs font-extrabold bg-ink text-white' : 'py-2 rounded-full text-xs font-bold text-muted hover:text-ink';
+      document.getElementById('fs-target-secondary').className = !isPri ? 'py-2 rounded-full text-xs font-extrabold bg-ink text-white' : 'py-2 rounded-full text-xs font-bold text-muted hover:text-ink';
+      document.getElementById('fs-active-name').textContent = isPri ? (b.typography?.primaryName || 'Plus Jakarta Sans') : (b.typography?.secondaryName || 'Inter');
+      document.getElementById('fs-weight-select').value = String(isPri ? (b.typography?.primaryWeight || '700') : (b.typography?.secondaryWeight || '400'));
+      document.getElementById('fs-usage-note').value = isPri ? (b.typography?.primaryWeights || '') : (b.typography?.secondaryWeights || '');
+      renderFontStudioCatalog();
+    }
+    function renderFontStudioCatalog() {
+      const b = getActiveBrand(); if (!b) return;
+      const isPri = app.fontStudioTarget === 'primary';
+      const curFont = isPri ? (b.typography?.primaryName || 'Plus Jakarta Sans') : (b.typography?.secondaryName || 'Inter');
+      const q = (document.getElementById('inp-fs-search')?.value || '').toLowerCase().trim();
+      const all = [...app.customFonts, ...GOOGLE_FONTS_LIST].filter(f => !q || f.toLowerCase().includes(q));
+      document.getElementById('fs-catalog-list').innerHTML = all.map(f => {
+        ensureGoogleFontLoaded(f);
+        const active = f === curFont;
+        return `<button type="button" onclick="selectBrandFont('${escapeHtml(f)}')" class="px-3.5 py-2 rounded-2xl border text-left flex items-center justify-between gap-2 transition ${active ? 'bg-ink text-white border-ink font-extrabold' : 'glass-pill hover:border-ink/40 text-ink font-semibold'}">
+          <span class="text-xs truncate" style="font-family:'${escapeHtml(f)}', sans-serif;">${escapeHtml(f)}</span>
+          ${active ? '<span class="text-[10px]">Ativa</span>' : ''}
+        </button>`;
+      }).join('');
+    }
+    async function selectBrandFont(fontName) {
+      const b = getActiveBrand(); if (!b) return;
+      await ensureGoogleFontLoaded(fontName);
+      if (!b.typography) b.typography = {};
+      if (app.fontStudioTarget === 'primary') b.typography.primaryName = fontName; else b.typography.secondaryName = fontName;
+      saveBrandEverywhere(b); syncFontStudioModal(); renderActiveBrandHub();
+    }
+    async function applyCustomGoogleFontFromModal() {
+      const inp = document.getElementById('inp-fs-search'), name = (inp?.value || '').trim(); if (!name) return;
+      if (!GOOGLE_FONTS_LIST.includes(name)) GOOGLE_FONTS_LIST.unshift(name);
+      await selectBrandFont(name); inp.value = '';
+    }
+    async function handleCustomBrandFontUpload(e) {
+      const file = e.target.files?.[0]; e.target.value = ''; if (!file) return;
+      const name = file.name.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9 _-]/g, '').trim() || 'FonteMarca';
+      const [buf, dataUrl] = await Promise.all([file.arrayBuffer(), readFileAsDataUrl(file)]);
+      const face = new FontFace(name, buf); await face.load();
+      document.fonts.add(face);
+      if (!app.customFonts.includes(name)) app.customFonts.unshift(name);
+      app.customFontFiles[name] = { dataUrl, fileName: file.name };
+      const b = getActiveBrand();
+      if (b) {
+        if (!b.typography) b.typography = {};
+        if (!b.typography.customFiles) b.typography.customFiles = {};
+        b.typography.customFiles[name] = { dataUrl, fileName: file.name };
+      }
+      await selectBrandFont(name);
+      showToast(`Fonte "${name}" carregada e disponível para download!`);
+    }
+    function downloadBrandFont(fontName) {
+      const b = getActiveBrand();
+      const savedFile = app.customFontFiles[fontName] || b?.typography?.customFiles?.[fontName];
+      if (savedFile && savedFile.dataUrl) {
+        const a = document.createElement('a');
+        a.href = savedFile.dataUrl;
+        a.download = savedFile.fileName || `${fontName}.ttf`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast(`Baixando ${savedFile.fileName || fontName}...`);
+        return;
+      }
+      const url = `https://fonts.google.com/specimen/${encodeURIComponent(fontName).replace(/%20/g, '+')}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+      showToast(`Abrindo "${fontName}" no Google Fonts para download!`);
+    }
+    function updateBrandFontWeight(w) { const b = getActiveBrand(); if (!b) return; if (app.fontStudioTarget === 'primary') b.typography.primaryWeight = w; else b.typography.secondaryWeight = w; saveBrandEverywhere(b); renderActiveBrandHub(); }
+    function updateBrandFontNote(val) { const b = getActiveBrand(); if (!b) return; if (app.fontStudioTarget === 'primary') b.typography.primaryWeights = val; else b.typography.secondaryWeights = val; saveBrandEverywhere(b); renderActiveBrandHub(); }
+
+    function openEditVerbalModal() {
+      const b = getActiveBrand(); if (!b) return;
+      const vb = b.verbal || {}, st = b.strategy || {}, pillars = vb.pillars || [];
+      document.getElementById('ev-archetypes').value = vb.archetypes || '';
+      document.getElementById('ev-voice-short').value = vb.voiceSummary || '';
+      document.getElementById('ev-archetype-desc').value = vb.archetypeDesc || '';
+      document.getElementById('ev-manifesto').value = vb.manifesto || '';
+      document.getElementById('ev-promise').value = vb.promise || '';
+      document.getElementById('ev-audience').value = st.audience || '';
+      document.getElementById('ev-pillar-1').value = pillars[0] ? `${pillars[0].title} — ${pillars[0].desc}` : '';
+      document.getElementById('ev-pillar-2').value = pillars[1] ? `${pillars[1].title} — ${pillars[1].desc}` : '';
+      document.getElementById('ev-pillar-3').value = pillars[2] ? `${pillars[2].title} — ${pillars[2].desc}` : '';
+      document.getElementById('ev-keywords').value = (vb.keywords || []).join(', ');
+      document.getElementById('ev-forbidden').value = (vb.forbidden || []).join(', ');
+      document.getElementById('ev-dos').value = st.dos || '';
+      document.getElementById('ev-donts').value = st.donts || '';
+      document.getElementById('ev-sample-on').value = vb.sampleOn || '';
+      document.getElementById('ev-sample-off').value = vb.sampleOff || '';
+      openModal('edit-verbal-modal');
+    }
+    function parsePillarLine(raw, fallback) {
+      const parts = String(raw || '').trim().split(/\s*[—:-]\s*/);
+      return { title: parts[0] || fallback, desc: parts.slice(1).join(' — ') || parts[0] || '' };
+    }
+    function saveEditVerbal() {
+      const b = getActiveBrand(); if (!b) return;
+      b.verbal = {
+        archetypes: document.getElementById('ev-archetypes').value.trim(),
+        voiceSummary: document.getElementById('ev-voice-short').value.trim(),
+        archetypeDesc: document.getElementById('ev-archetype-desc').value.trim(),
+        manifesto: document.getElementById('ev-manifesto').value.trim(),
+        promise: document.getElementById('ev-promise').value.trim(),
+        pillars: [
+          parsePillarLine(document.getElementById('ev-pillar-1').value, 'Pilar 01'),
+          parsePillarLine(document.getElementById('ev-pillar-2').value, 'Pilar 02'),
+          parsePillarLine(document.getElementById('ev-pillar-3').value, 'Pilar 03'),
+        ],
+        keywords: document.getElementById('ev-keywords').value.split(',').map(s => s.trim()).filter(Boolean),
+        forbidden: document.getElementById('ev-forbidden').value.split(',').map(s => s.trim()).filter(Boolean),
+        sampleOn: document.getElementById('ev-sample-on').value.trim(),
+        sampleOff: document.getElementById('ev-sample-off').value.trim(),
+      };
+      b.strategy.audience = document.getElementById('ev-audience').value.trim();
+      b.strategy.voice = b.verbal.voiceSummary;
+      b.strategy.dos = document.getElementById('ev-dos').value.trim();
+      b.strategy.donts = document.getElementById('ev-donts').value.trim();
+      saveBrandEverywhere(b); closeModal('edit-verbal-modal'); renderActiveBrandHub();
+    }
+
+    function openAssetLightbox(kind, index) {
+      const b = getActiveBrand(); if (!b) return;
+      const item = kind === 'graphic' ? b.graphics?.[index] : b.photos?.[index]; if (!item) return;
+      document.getElementById('lb-title').textContent = item.name || 'Asset';
+      document.getElementById('lb-img').src = item.url;
+      document.getElementById('lb-download-btn').onclick = () => downloadDataAsset(item.url, item.name || 'asset');
+      openModal('asset-lightbox-modal');
+    }
+
+    function exportCssVariables() {
+      const b = getActiveBrand(); if (!b) return;
+      const lines = [`:root {`, ...(b.colors || []).map((c, i) => `  --brand-${i + 1}: ${c.hex};`), `}`];
+      copyTextSafe(lines.join('\n'), 'CSS Variables copiadas!');
+    }
+
+    function openNewClientModal() { openModal('new-client-modal'); }
+    function handleCreateClientHub(e) {
+      e.preventDefault();
+      const name = document.getElementById('nc-name').value.trim();
+      const segment = document.getElementById('nc-segment').value.trim() || 'Marca';
+      const heroBg = document.getElementById('nc-color').value || '#141413';
+      const tagline = document.getElementById('nc-tagline').value.trim() || 'Identidade visual e diretrizes da marca.';
+      if (!name) return;
+      const demo = createDemoClientHub();
+      const newBrand = { ...demo, id: 'marca-' + Date.now(), name, segment, heroBg, tagline, logos: { main: '', compact: '', inverse: '' }, graphics: [], photos: [] };
+      app.brands.unshift(newBrand); saveBrandEverywhere(newBrand); closeModal('new-client-modal'); e.target.reset(); openBrandHub(newBrand.id);
+    }
+
+    function triggerLogoSlotUpload(slotKey) { app.uploadLogoSlot = slotKey; document.getElementById('file-logo-upload').click(); }
+    function readFileAsDataUrl(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = ev => res(ev.target.result); r.onerror = rej; r.readAsDataURL(file); }); }
+    async function handleLogoFileSelected(e) {
+      const file = e.target.files?.[0]; e.target.value = ''; const b = getActiveBrand(); if (!file || !b) return;
+      const dataUrl = await readFileAsDataUrl(file);
+      if (!b.logos) b.logos = {};
+      b.logos[app.uploadLogoSlot] = dataUrl;
+      if (app.uploadLogoSlot === 'hero' && !b.logos.main) b.logos.main = dataUrl;
+      saveBrandEverywhere(b); renderActiveBrandHub();
+      showToast(app.uploadLogoSlot === 'hero' ? 'Logo da capa atualizada!' : 'Logo atualizada!');
+    }
+    async function handleLogoCardDrop(e, slotKey) { e.preventDefault(); const file = e.dataTransfer?.files?.[0]; const b = getActiveBrand(); if (!file || !b) return; b.logos[slotKey] = await readFileAsDataUrl(file); saveBrandEverywhere(b); renderActiveBrandHub(); }
+
+    function requestDeleteBrand(brandId) {
+      const b = app.brands.find(x => x.id === brandId);
+      if (!b) return;
+      app.pendingDeleteId = brandId;
+      document.getElementById('del-brand-name-lbl').textContent = b.name;
+      openModal('delete-brand-modal');
+    }
+    function confirmDeleteActiveBrand() {
+      if (app.activeId) requestDeleteBrand(app.activeId);
+    }
+    function executeDeleteBrand() {
+      const targetId = app.pendingDeleteId;
+      if (!targetId) return;
+      const removed = app.brands.find(x => x.id === targetId);
+      app.brands = app.brands.filter(x => x.id !== targetId);
+      app.pendingDeleteId = null;
+      persistBrandsLocal();
+      closeModal('delete-brand-modal');
+      if (app.activeId === targetId) openBrandsLobby();
+      else renderBrandsLobby();
+      showToast(`Manual "${removed?.name || 'Marca'}" excluído!`);
+    }
+    function removeBrandColor(id) { const b = getActiveBrand(); if (b) { b.colors = b.colors.filter(x => x.id !== id); saveBrandEverywhere(b); renderActiveBrandHub(); } }
+
+    function openEditBrandHeaderModal() {
+      const b = getActiveBrand(); if (!b) return;
+      document.getElementById('eh-name').value = b.name || '';
+      document.getElementById('eh-segment').value = b.segment || '';
+      document.getElementById('eh-hero-bg').value = b.heroBg || '#141413';
+      document.getElementById('eh-tagline').value = b.tagline || '';
+      const heroFg = getContrastColor(b.heroBg || '#141413');
+      const heroLogoSrc = b.logos?.hero || (heroFg === '#FFFFFF' ? (b.logos?.inverse || b.logos?.main) : (b.logos?.main || b.logos?.inverse)) || '';
+      const ehBox = document.getElementById('eh-logo-thumb-box');
+      const ehThumb = document.getElementById('eh-logo-thumb');
+      if (ehBox) ehBox.style.backgroundColor = b.heroBg || '#141413';
+      if (ehThumb) ehThumb.src = heroLogoSrc;
+      openModal('edit-header-modal');
+    }
+    function saveEditBrandHeader() {
+      const b = getActiveBrand(); if (!b) return;
+      b.name = document.getElementById('eh-name').value.trim() || b.name;
+      b.segment = document.getElementById('eh-segment').value.trim();
+      b.heroBg = document.getElementById('eh-hero-bg').value;
+      b.tagline = document.getElementById('eh-tagline').value.trim();
+      saveBrandEverywhere(b); closeModal('edit-header-modal'); renderActiveBrandHub();
+    }
+
+    function syncBrandToFlowHub() {
+      const b = getActiveBrand(); if (!b) return;
+      try {
+        localStorage.setItem('flowhub_shared_brandkit', JSON.stringify({
+          name: b.name, logoMain: b.logos?.main || '', logoCompact: b.logos?.compact || '',
+          colors: (b.colors || []).map(c => c.hex), fontFamily: b.typography?.primaryName || 'Montserrat',
+        }));
+        showToast(`Identidade de "${b.name}" enviada para o FlowAds!`);
+      } catch (_) {}
+    }
+
+    function copyBrandSummaryPrompt() {
+      const b = getActiveBrand(); if (!b) return;
+      const vb = b.verbal || {};
+      copyTextSafe([
+        `MARCA: ${b.name} (${b.segment})`,
+        `Posicionamento: ${b.tagline}`,
+        `Paleta: ${(b.colors || []).map(c => `${c.name} (${c.hex})`).join(' | ')}`,
+        `Tipografia: ${b.typography?.primaryName} + ${b.typography?.secondaryName}`,
+        `Arquétipos: ${vb.archetypes}`,
+        `Manifesto: ${vb.manifesto}`,
+        `Tom de Voz: ${vb.voiceSummary}`,
+        `Palavras-Chave: ${(vb.keywords || []).join(', ')}`,
+      ].join('\n'), 'Briefing completo copiado!');
+    }
+
+    function openShareBrandModal() {
+      const b = getActiveBrand(); if (!b) return;
+      let url = window.location.href;
+      try { const u = new URL(window.location.href); u.searchParams.set('marca', b.id); url = u.toString(); } catch (_) {}
+      document.getElementById('share-brand-url').value = url;
+      openModal('share-brand-modal');
+    }
+    function copyShareBrandUrl() { copyTextSafe(document.getElementById('share-brand-url').value, 'Link copiado!'); }
+    function downloadDataAsset(dataUrl, baseName) {
+      const ext = dataUrl.startsWith('data:image/svg') ? 'svg' : 'png';
+      const a = document.createElement('a'); a.href = dataUrl; a.download = `${baseName}.${ext}`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    }
+    function downloadLogoAsPng(dataUrl, baseName) {
+      if (!dataUrl) return;
+      if (dataUrl.startsWith('data:image/png')) {
+        downloadDataAsset(dataUrl, baseName);
+        showToast(`${baseName}.png baixado!`);
+        return;
+      }
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        const w = img.naturalWidth || img.width || 800;
+        const h = img.naturalHeight || img.height || 300;
+        const targetMax = 1600;
+        const scale = Math.max(1, targetMax / Math.max(w, h));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(w * scale);
+        canvas.height = Math.round(h * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(blob => {
+          if (!blob) return;
+          const u = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = u;
+          a.download = `${baseName}.png`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(u), 2500);
+          showToast(`${baseName}.png (HD) baixado!`);
+        }, 'image/png');
+      };
+      img.onerror = () => {
+        downloadDataAsset(dataUrl, baseName);
+      };
+      img.src = dataUrl;
+    }
+    function exportBrandJson() {
+      const b = getActiveBrand(); if (!b) return;
+      const blob = new Blob([JSON.stringify({ format: 'flowbrand-hub', version: 3, brand: b }, null, 2)], { type: 'application/json' });
+      const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = `brandbook-${b.id}.fbrand.json`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    }
+    async function handleImportBrandJson(e) {
+      const file = e.target.files?.[0]; e.target.value = ''; if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        const b = parsed.brand || parsed;
+        if (!b || !b.name) throw new Error();
+        b.id = b.id || ('marca-' + Date.now());
+        app.brands.unshift(b); saveBrandEverywhere(b); openBrandHub(b.id);
+      } catch (_) { showToast('Arquivo inválido.', true); }
+    }
+    function openModal(id) { const m = document.getElementById(id); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); } }
+    function closeModal(id) { const m = document.getElementById(id); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
+
+    window.onload = function () {
+      try {
+        if (localStorage.getItem(THEME_KEY) === 'dark') applyBrandTheme(true);
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) app.brands = parsed;
+        }
+      } catch (_) {}
+      if (!app.brands.length) {
+        app.brands = [createDemoClientHub()];
+        persistBrandsLocal();
+      }
+      const targetId = new URLSearchParams(window.location.search).get('marca');
+      if (targetId && app.brands.some(b => b.id === targetId)) openBrandHub(targetId);
+      else openBrandsLobby();
+    };
+  </script>
+</body>
+</html>

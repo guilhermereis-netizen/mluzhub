@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Martin Luz — FlowNotas (RH & Envio de NFs)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- jsPDF para geração do Recibo Oficial em PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            canvasBg: '#ECECE8',
+            borderSubtle: 'rgba(20, 20, 19, 0.08)',
+            ink: '#141413',
+            muted: '#6E6D68',
+            brandOrange: '#FF3B00',
+            brandRed: '#FF2400',
+            mintBg: '#E6F7ED',
+            mintText: '#15803D',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      background-color: #ECECE8;
+      background-image:
+        radial-gradient(at 10% 8%, rgba(255, 255, 255, 0.94) 0px, transparent 50%),
+        radial-gradient(at 88% 12%, rgba(255, 59, 0, 0.1) 0px, transparent 44%),
+        radial-gradient(at 50% 92%, rgba(255, 236, 226, 0.42) 0px, transparent 54%);
+      background-attachment: fixed;
+      color: #141413;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: -0.025em;
+    }
+
+    /* Superfícies Liquid Glass leves e fluidas */
+    .liquid-topbar {
+      background: rgba(238, 238, 234, 0.68);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow: 0 4px 20px -12px rgba(20, 20, 19, 0.08);
+    }
+    .bento-glass,
+    .surface {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(20px) saturate(170%);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow: 0 18px 42px -22px rgba(20, 20, 19, 0.09), 0 2px 10px -3px rgba(20, 20, 19, 0.03);
+    }
+    .glass-pill,
+    .surface-soft {
+      background: rgba(255, 255, 255, 0.84);
+      border: 1px solid rgba(20, 20, 19, 0.09);
+    }
+    .glass-modal {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(36px) saturate(190%);
+      -webkit-backdrop-filter: blur(36px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.98);
+    }
+
+    /* Logo Squircle idêntico ao da nova Home (Documento Obsidian + Dobra Laranja) */
+    .app-squircle-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: #FFFFFF;
+      border: 1px solid rgba(20, 20, 19, 0.09);
+      box-shadow:
+        0 10px 20px -10px rgba(255, 59, 0, 0.28),
+        0 2px 6px -2px rgba(20, 20, 19, 0.06);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .app-squircle-logo:hover {
+      transform: scale(1.06) rotate(-3deg);
+    }
+
+    .btn-primary,
+    .btn-lime {
+      background: linear-gradient(135deg, #FF4D17 0%, #FF3B00 100%);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 59, 0, 0.35);
+      box-shadow: 0 10px 22px -10px rgba(255, 59, 0, 0.52);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-primary:hover:not(:disabled),
+    .btn-lime:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-primary:disabled,
+    .btn-lime:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-dark {
+      background: #141413;
+      color: #FFFFFF;
+      box-shadow: 0 8px 18px -8px rgba(20, 20, 19, 0.34);
+      transition: background-color 0.14s ease, transform 0.14s ease;
+    }
+    .btn-dark:hover:not(:disabled) { background: #2A2A28; transform: translateY(-1px); }
+
+    .rh-card {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      border-radius: 26px;
+      box-shadow: 0 14px 32px -18px rgba(20, 20, 19, 0.08);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .rh-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(20, 20, 19, 0.18);
+      box-shadow: 0 20px 40px -20px rgba(20, 20, 19, 0.14);
+    }
+
+    .drop-zone-nf {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 59, 0, 0.06) 0%, transparent 54%),
+        rgba(255, 255, 255, 0.72);
+      border: 2px dashed rgba(20, 20, 19, 0.16);
+      transition: all 0.18s ease;
+    }
+    .drop-zone-nf:hover,
+    .drop-zone-nf.dragover {
+      border-color: #FF3B00;
+      background: rgba(255, 59, 0, 0.06);
+    }
+
+    .no-spin::-webkit-outer-spin-button,
+    .no-spin::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .no-spin { -moz-appearance: textfield; appearance: textfield; }
+
+    /* Dark Mode sincronizado com a Home */
+    html.dark body {
+      background-color: #0E0E11;
+      background-image:
+        radial-gradient(at 12% 8%, rgba(255, 59, 0, 0.1) 0px, transparent 46%),
+        radial-gradient(at 88% 12%, rgba(255, 255, 255, 0.05) 0px, transparent 46%),
+        radial-gradient(at 50% 92%, rgba(255, 59, 0, 0.06) 0px, transparent 52%);
+      color: #F4F3EF;
+    }
+    html.dark .liquid-topbar {
+      background: rgba(18, 18, 22, 0.72);
+      border-bottom-color: rgba(255, 255, 255, 0.08);
+    }
+    html.dark .bento-glass,
+    html.dark .surface,
+    html.dark .rh-card,
+    html.dark .glass-modal {
+      background: rgba(24, 24, 29, 0.88);
+      border-color: rgba(255, 255, 255, 0.09);
+      box-shadow: 0 20px 48px -20px rgba(0, 0, 0, 0.65);
+    }
+    html.dark .glass-pill,
+    html.dark .surface-soft {
+      background: rgba(34, 34, 42, 0.84);
+      border-color: rgba(255, 255, 255, 0.1);
+      color: #F4F3EF;
+    }
+    html.dark .drop-zone-nf {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+    html.dark .drop-zone-nf:hover,
+    html.dark .drop-zone-nf.dragover {
+      border-color: #FF3B00;
+      background: rgba(255, 59, 0, 0.1);
+    }
+    html.dark .text-ink { color: #F4F3EF !important; }
+    html.dark .text-muted { color: #A1A09A !important; }
+    html.dark .btn-dark { background: #F4F3EF; color: #141413; }
+    html.dark .btn-dark:hover:not(:disabled) { background: #FFFFFF; }
+    html.dark .bg-white { background-color: rgba(31, 31, 37, 0.92) !important; }
+    html.dark .bg-canvasBg { background-color: rgba(255, 255, 255, 0.06) !important; }
+    html.dark .border-borderSubtle { border-color: rgba(255, 255, 255, 0.1) !important; }
+    html.dark select option { background-color: #18181D; color: #F4F3EF; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(110, 109, 104, 0.35); border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- TOPBAR LIQUID GLASS (COLABORADOR vs PAINEL RH)                        -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 liquid-topbar px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <a id="btn-back-hub" href="./index.html" class="glass-pill hover:border-ink/30 px-3 py-1.5 rounded-full text-xs font-bold text-ink inline-flex items-center gap-1.5 no-underline shrink-0 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/></svg>
+        <span class="hidden sm:inline">Hub</span>
+      </a>
+
+      <div class="flex items-center gap-2.5 pl-2 border-l border-borderSubtle min-w-0">
+        <!-- Logo Squircle idêntico ao da nova Home -->
+        <div class="app-squircle-logo" aria-hidden="true">
+          <svg class="w-6 h-6 relative z-10" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M13 8H28L36 16V37C36 38.7 34.7 40 33 40H13C11.3 40 10 38.7 10 37V11C10 9.3 11.3 8 13 8Z" fill="#141413"/>
+            <path d="M28 8V16H36L28 8Z" fill="#FF3B00"/>
+            <ellipse cx="19" cy="24" rx="2.4" ry="3.4" fill="#FFFFFF"/>
+            <ellipse cx="27" cy="24" rx="2.4" ry="3.4" fill="#FFFFFF"/>
+            <path d="M20 31.5C21.6 33.2 24.4 33.2 26 31.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="min-w-0 flex items-center gap-2">
+          <span class="font-display font-extrabold text-sm sm:text-base tracking-tight text-ink truncate">Notas</span>
+          <span id="sync-pill" class="hidden md:inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full glass-pill text-muted shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span>Sincronizado</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alternador Central: Colaborador vs Painel RH -->
+    <div id="role-switcher" class="flex items-center glass-pill rounded-full p-1 shrink-0">
+      <button type="button" id="tab-role-emp" onclick="switchRole('employee')"
+        class="px-3.5 py-1.5 rounded-full text-xs font-display font-extrabold bg-ink text-white inline-flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        <span>Colaborador</span>
+      </button>
+      <button type="button" id="tab-role-rh" onclick="switchRole('rh')"
+        class="px-3.5 py-1.5 rounded-full text-xs font-display font-bold text-muted hover:text-ink inline-flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6"/><path d="M9 13h6"/><path d="M9 17h4"/>
+        </svg>
+        <span>Painel RH</span>
+        <span id="rh-pending-badge" class="px-1.5 py-0.2 rounded-full bg-brandOrange/15 text-brandOrange text-[10px] font-mono font-extrabold">0</span>
+      </button>
+    </div>
+
+    <!-- Ações Rápidas (Undo/Redo, Links p/ Equipe, CSV, Backup & Tema) -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <div class="hidden sm:flex items-center glass-pill rounded-full p-0.5">
+        <button type="button" id="btn-undo" onclick="undoAction()" disabled title="Desfazer (Ctrl+Z)" aria-label="Desfazer"
+          class="w-7 h-7 rounded-full flex items-center justify-center text-ink hover:bg-black/[0.06] dark:hover:bg-white/10 disabled:opacity-30 transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+          </svg>
+        </button>
+        <button type="button" id="btn-redo" onclick="redoAction()" disabled title="Refazer (Ctrl+Y)" aria-label="Refazer"
+          class="w-7 h-7 rounded-full flex items-center justify-center text-ink hover:bg-black/[0.06] dark:hover:bg-white/10 disabled:opacity-30 transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="rh-top-tools" class="hidden items-center gap-1.5">
+        <button type="button" onclick="openShareModal()" class="btn-primary px-3.5 py-2 rounded-full text-xs font-display font-extrabold inline-flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+          <span class="hidden md:inline">Links p/ Equipe</span>
+        </button>
+        <button type="button" onclick="exportMonthCsv()" title="Exportar fechamento do mês (.CSV)" class="glass-pill hover:border-ink/40 px-3 py-2 rounded-full text-xs font-bold text-ink hidden md:inline-flex items-center gap-1 transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>CSV</span>
+        </button>
+        <button type="button" onclick="exportBackupJson()" title="Salvar backup (.fnotas.json)" aria-label="Salvar backup"
+          class="w-9 h-9 rounded-full glass-pill hover:border-ink/40 flex items-center justify-center text-ink transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+          </svg>
+        </button>
+        <button type="button" onclick="document.getElementById('file-import-backup').click()" title="Importar backup" aria-label="Importar backup"
+          class="w-9 h-9 rounded-full glass-pill hover:border-ink/40 flex items-center justify-center text-ink transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </button>
+      </div>
+
+      <button type="button" onclick="toggleNotasTheme()" title="Alternar tema" aria-label="Alternar tema"
+        class="w-9 h-9 rounded-full glass-pill flex items-center justify-center text-ink transition">
+        <svg id="nf-icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg id="nf-icon-sun" class="w-4 h-4 hidden text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <input type="file" id="file-import-backup" accept=".json,.fnotas.json,application/json" class="hidden" onchange="handleImportBackup(event)" />
+
+  <!-- ===================================================================== -->
+  <!-- TELA 1: PORTAL DO COLABORADOR                                         -->
+  <!-- ===================================================================== -->
+  <main id="view-employee" class="flex-1 max-w-[960px] w-full mx-auto px-4 sm:px-6 py-7 space-y-6 pb-20">
+
+    <!-- Cabeçalho: Quem sou eu + Mês Vigente -->
+    <section class="bento-glass rounded-[32px] p-5 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="space-y-1.5">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brandOrange/10 text-brandOrange text-[10px] font-extrabold uppercase tracking-wider">
+          <span class="w-1.5 h-1.5 rounded-full bg-brandOrange"></span>
+          Envio Mensal de Nota Fiscal PJ
+        </span>
+        <h1 id="emp-greeting-title" class="font-display text-xl sm:text-2xl font-extrabold text-ink tracking-tight">
+          Sua Nota Fiscal do Mês
+        </h1>
+        <p class="text-xs text-muted max-w-xl leading-relaxed">
+          Anexe o PDF, XML ou imagem da sua nota fiscal referente ao mês selecionado. Ao enviar, seu protocolo e recibo ficam prontos na hora.
+        </p>
+      </div>
+
+      <!-- Seletor de Colaborador + Competência -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+        <select id="emp-person-select" onchange="onChangePortalEmployee(this.value)"
+          class="glass-pill rounded-full px-4 py-2.5 text-xs font-bold text-ink focus:outline-none">
+        </select>
+
+        <div class="flex items-center justify-between glass-pill rounded-full px-1.5 py-1 gap-1">
+          <button type="button" onclick="shiftActiveMonth(-1)" aria-label="Mês anterior" class="w-7 h-7 rounded-full hover:bg-black/[0.06] dark:hover:bg-white/10 flex items-center justify-center text-ink transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <span id="emp-month-label" class="px-2 font-display text-xs font-extrabold text-ink capitalize whitespace-nowrap">Dezembro 2026</span>
+          <button type="button" onclick="shiftActiveMonth(1)" aria-label="Próximo mês" class="w-7 h-7 rounded-full hover:bg-black/[0.06] dark:hover:bg-white/10 flex items-center justify-center text-ink transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Banner de Status quando a NF do mês já foi enviada ao RH -->
+    <div id="emp-submitted-banner" class="hidden bento-glass rounded-[26px] px-5 py-4 border-l-4 border-l-emerald-500 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span id="emp-submitted-icon" class="w-9 h-9 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <div>
+          <div id="emp-submitted-title" class="font-display text-xs sm:text-sm font-extrabold text-ink">Nota Fiscal deste mês enviada ao RH</div>
+          <div id="emp-submitted-sub" class="text-[11px] text-muted">Você pode baixar seu recibo de protocolo ou reenviar caso precise corrigir.</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="openViewedForCurrentPortal()"
+          class="glass-pill hover:border-ink/40 px-3.5 py-2 rounded-full text-xs font-bold text-ink inline-flex items-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Ver Arquivo</span>
+        </button>
+        <button type="button" onclick="openReceiptForCurrentPortal()"
+          class="btn-dark px-4 py-2 rounded-full text-xs font-display font-bold inline-flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span>Recibo</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- CARD INTERATIVO DO MÊS VIGENTE (2 BLOCOS LADO A LADO) -->
+    <form onsubmit="submitMonthlyInvoiceCard(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- BLOCO A: ANEXO DA NOTA FISCAL (7 COLUNAS) -->
+      <section class="lg:col-span-7 bento-glass rounded-[30px] p-5 sm:p-6 space-y-5">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-brandOrange text-white font-mono text-[10px] font-extrabold flex items-center justify-center">1</span>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-muted">Documento Fiscal</span>
+            </div>
+            <h2 class="font-display text-base sm:text-lg font-extrabold text-ink mt-1">Anexe sua Nota Fiscal</h2>
+            <p class="text-xs text-muted">Aceita arquivo PDF, XML da NFS-e ou foto/print legível da nota.</p>
+          </div>
+          <span id="emp-cnpj-pill" class="px-3 py-1 rounded-full glass-pill font-mono text-[10px] font-bold text-muted shrink-0">
+            CNPJ —
+          </span>
+        </div>
+
+        <!-- Área de Upload Drag & Drop -->
+        <div id="nf-dropzone"
+          onclick="document.getElementById('inp-nf-file').click()"
+          ondragover="event.preventDefault(); this.classList.add('dragover');"
+          ondragleave="this.classList.remove('dragover');"
+          ondrop="handleInvoiceFileDrop(event)"
+          class="drop-zone-nf rounded-[24px] p-7 text-center cursor-pointer space-y-2.5">
+          <div id="nf-file-icon" class="w-12 h-12 rounded-2xl bg-ink text-white mx-auto flex items-center justify-center shadow-md">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <div id="nf-file-label" class="font-display text-xs sm:text-sm font-extrabold text-ink">
+            Clique para selecionar ou arraste o PDF / XML aqui
+          </div>
+          <div id="nf-file-sub" class="text-[11px] text-muted">
+            O documento fica salvo e protocolado diretamente no painel do RH
+          </div>
+        </div>
+        <input id="inp-nf-file" type="file" accept=".pdf,.xml,image/*,application/pdf,text/xml" class="hidden" onchange="handleInvoiceFileSelect(event)" />
+
+        <!-- Campos da Nota Fiscal -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <label class="block text-[11px] font-bold text-muted">Valor da Nota (R$) *
+            <div class="relative mt-1.5">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[11px] font-mono font-bold text-muted">R$</span>
+              <input id="inp-nf-amount" type="number" step="0.01" min="0.01" required placeholder="0,00"
+                oninput="updatePortalSummaryBox()"
+                class="no-spin w-full glass-pill rounded-2xl pl-9 pr-3 py-2.5 text-xs font-mono font-extrabold text-ink focus:outline-none focus:border-ink" />
+            </div>
+          </label>
+
+          <label class="block text-[11px] font-bold text-muted">Data de Emissão *
+            <input id="inp-nf-issue-date" type="date" required
+              class="mt-1.5 w-full glass-pill rounded-2xl px-3.5 py-2.5 text-xs font-mono font-bold text-ink focus:outline-none focus:border-ink" />
+          </label>
+        </div>
+      </section>
+
+      <!-- BLOCO B: RESUMO & ENVIO AO RH (5 COLUNAS) -->
+      <section class="lg:col-span-5 space-y-5">
+        <div class="bento-glass rounded-[30px] p-5 sm:p-6 space-y-3.5">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-brandOrange text-white font-mono text-[10px] font-extrabold flex items-center justify-center">2</span>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-muted">Dados de Recebimento</span>
+            </div>
+            <h2 class="font-display text-base font-extrabold text-ink mt-1">Conferência cadastral</h2>
+          </div>
+
+          <div class="glass-pill rounded-2xl p-3.5 space-y-2 text-xs">
+            <div class="flex justify-between gap-2">
+              <span class="text-muted">Prestador PJ:</span>
+              <strong id="sum-emp-name" class="text-ink text-right truncate">—</strong>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span class="text-muted">Área / Cargo:</span>
+              <strong id="sum-emp-role" class="text-ink text-right truncate">—</strong>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span class="text-muted">Chave PIX:</span>
+              <strong id="sum-emp-pix" class="font-mono text-brandOrange text-right truncate">—</strong>
+            </div>
+            <div class="flex justify-between gap-2 pt-2 border-t border-borderSubtle">
+              <span class="text-muted">Valor base contrato:</span>
+              <strong id="sum-emp-base" class="font-mono text-ink">R$ 0,00</strong>
+            </div>
+          </div>
+
+          <textarea id="inp-nf-notes" rows="2" maxlength="220"
+            placeholder="Observação opcional para o RH (ex: reembolso aprovado, horas extras)..."
+            class="w-full glass-pill rounded-2xl px-3.5 py-2.5 text-xs text-ink placeholder:text-muted focus:outline-none focus:border-ink resize-none"></textarea>
+        </div>
+
+        <!-- Card Escuro de Envio + Geração de Recibo -->
+        <div class="bg-[#141413] text-white rounded-[30px] p-5 sm:p-6 space-y-4 shadow-xl border border-white/10">
+          <div class="space-y-2 text-xs">
+            <div class="flex items-center justify-between text-white/70">
+              <span>Competência</span>
+              <strong id="sum-comp-label" class="capitalize text-white">Dezembro 2026</strong>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-white/15">
+              <span class="text-[11px] text-white/70">Valor da Nota Fiscal</span>
+              <strong id="sum-nf-total" class="font-mono text-xl font-extrabold text-brandOrange">R$ 0,00</strong>
+            </div>
+          </div>
+
+          <button type="submit"
+            class="w-full btn-primary py-3.5 rounded-full text-xs sm:text-sm font-display font-extrabold inline-flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <span id="lbl-submit-nf-btn">Enviar Nota Fiscal &amp; Gerar Recibo</span>
+          </button>
+        </div>
+      </section>
+    </form>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- TELA 2: PAINEL DO RH                                                  -->
+  <!-- ===================================================================== -->
+  <main id="view-rh" class="hidden flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-6 space-y-5 pb-20">
+
+    <!-- Barra Superior de Controle do RH -->
+    <section class="bento-glass rounded-[30px] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-3 flex-wrap">
+        <div class="flex items-center glass-pill rounded-full p-1 gap-1">
+          <button type="button" onclick="shiftActiveMonth(-1)" aria-label="Mês anterior" class="w-8 h-8 rounded-full hover:bg-black/[0.06] dark:hover:bg-white/10 flex items-center justify-center text-ink transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <span id="rh-month-label" class="px-3 font-display text-sm font-extrabold text-ink capitalize">Dezembro 2026</span>
+          <button type="button" onclick="shiftActiveMonth(1)" aria-label="Próximo mês" class="w-8 h-8 rounded-full hover:bg-black/[0.06] dark:hover:bg-white/10 flex items-center justify-center text-ink transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <span class="text-xs text-muted hidden md:inline">
+          Receba, confira o arquivo da NF, aprove e marque como paga em cada card.
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2 justify-end">
+        <button type="button" onclick="openEmployeeModal()"
+          class="btn-primary px-4 py-2 rounded-full text-xs font-display font-extrabold">
+          + Colaborador PJ
+        </button>
+      </div>
+    </section>
+
+    <!-- 4 KPIs de Fechamento Mensal do RH -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div class="bento-glass rounded-[26px] p-5 space-y-1">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-muted">Notas Recebidas</span>
+        <div id="rh-kpi-received" class="font-display text-2xl font-extrabold text-ink">0 / 0</div>
+        <p id="rh-kpi-missing-sub" class="text-[11px] text-muted">0 faltam enviar</p>
+      </div>
+
+      <div onclick="setRhFilter('submitted')" class="bento-glass hover:border-brandOrange/40 cursor-pointer rounded-[26px] p-5 space-y-1 transition">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-muted">Para Conferir</span>
+        <div id="rh-kpi-review" class="font-display text-2xl font-extrabold text-brandOrange">0 notas</div>
+        <p id="rh-kpi-correction-sub" class="text-[11px] text-muted">0 ajustes solicitados</p>
+      </div>
+
+      <div onclick="setRhFilter('approved')" class="bento-glass hover:border-emerald-500/40 cursor-pointer rounded-[26px] p-5 space-y-1 transition">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-muted">Aprovadas no Mês</span>
+        <div id="rh-kpi-approved" class="font-display text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">0 notas</div>
+        <p class="text-[11px] text-muted">Prontas para pagamento</p>
+      </div>
+
+      <div class="bg-[#141413] text-white rounded-[26px] p-5 space-y-1 border border-white/10 shadow-lg">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-white/55">Total em Notas Fiscais</span>
+          <span id="rh-kpi-paid-pill" class="px-2.5 py-0.5 rounded-full bg-white/10 text-brandOrange text-[10px] font-mono font-bold">0 pagas</span>
+        </div>
+        <div id="rh-kpi-grand-total" class="font-display text-2xl font-extrabold text-white">R$ 0,00</div>
+        <p id="rh-kpi-base-sub" class="text-[11px] text-white/60">Previsto base: R$ 0,00</p>
+      </div>
+    </section>
+
+    <!-- Filtros Rápidos + Busca -->
+    <section class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button type="button" onclick="setRhFilter('all')"        id="rflt-all"        class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-ink text-white transition">Todos</button>
+        <button type="button" onclick="setRhFilter('submitted')"  id="rflt-submitted"  class="px-3.5 py-1.5 rounded-full text-xs font-semibold glass-pill text-muted hover:text-ink transition">Recebidas</button>
+        <button type="button" onclick="setRhFilter('approved')"   id="rflt-approved"   class="px-3.5 py-1.5 rounded-full text-xs font-semibold glass-pill text-muted hover:text-ink transition">Aprovadas</button>
+        <button type="button" onclick="setRhFilter('paid')"       id="rflt-paid"       class="px-3.5 py-1.5 rounded-full text-xs font-semibold glass-pill text-muted hover:text-ink transition">Pagas</button>
+        <button type="button" onclick="setRhFilter('correction')" id="rflt-correction" class="px-3.5 py-1.5 rounded-full text-xs font-semibold glass-pill text-muted hover:text-ink transition">Com Ajuste</button>
+        <button type="button" onclick="setRhFilter('missing')"    id="rflt-missing"    class="px-3.5 py-1.5 rounded-full text-xs font-semibold glass-pill text-muted hover:text-ink transition">Não Enviaram</button>
+      </div>
+
+      <div class="relative flex items-center glass-pill rounded-full px-3.5 py-1.5 w-full sm:w-64">
+        <svg class="w-3.5 h-3.5 text-muted mr-2 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/>
+        </svg>
+        <input id="inp-rh-search" type="text" oninput="renderRhDashboard()" placeholder="Buscar colaborador, CNPJ..."
+          class="w-full bg-transparent text-xs font-medium text-ink placeholder:text-muted/80 focus:outline-none" />
+      </div>
+    </section>
+
+    <!-- Grid de Cards de Notas Fiscais por Colaborador -->
+    <section id="rh-cards-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: VISUALIZADOR E CONFERÊNCIA DA NOTA FISCAL                    -->
+  <!-- ===================================================================== -->
+  <div id="invoice-viewer-modal" onclick="if(event.target===this) closeModal('invoice-viewer-modal')" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/65 backdrop-blur-sm">
+    <div class="glass-modal rounded-[30px] max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-borderSubtle flex items-center justify-between gap-3 flex-wrap">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="vw-status-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-brandOrange/15 text-brandOrange">Recebida</span>
+          <h3 id="vw-title" class="font-display text-sm sm:text-base font-extrabold text-ink truncate">Nota Fiscal</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="downloadViewedInvoice()" class="btn-primary px-4 py-1.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Baixar Arquivo</span>
+          </button>
+          <button type="button" onclick="closeModal('invoice-viewer-modal')" aria-label="Fechar" class="w-8 h-8 rounded-full glass-pill text-ink flex items-center justify-center">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
+        <div id="vw-preview-stage" class="flex-1 min-h-[280px] bg-[#141413] flex items-center justify-center p-4 overflow-auto"></div>
+
+        <aside class="w-full lg:w-[320px] border-t lg:border-t-0 lg:border-l border-borderSubtle p-4 sm:p-5 overflow-y-auto space-y-4 shrink-0">
+          <div class="glass-pill rounded-2xl p-3.5 space-y-2 text-xs">
+            <div class="flex justify-between"><span class="text-muted">Colaborador:</span><strong id="vw-emp-name" class="text-ink text-right">—</strong></div>
+            <div class="flex justify-between"><span class="text-muted">Competência:</span><strong id="vw-comp" class="capitalize text-ink">—</strong></div>
+            <div class="flex justify-between"><span class="text-muted">Nº da Nota:</span><strong id="vw-number" class="font-mono text-ink">—</strong></div>
+            <div class="flex justify-between"><span class="text-muted">Valor:</span><strong id="vw-amount" class="font-mono text-emerald-600 dark:text-emerald-400 text-sm">R$ 0,00</strong></div>
+            <div class="flex justify-between"><span class="text-muted">Enviada em:</span><strong id="vw-sent-at" class="font-mono text-[11px] text-ink">—</strong></div>
+          </div>
+
+          <div id="vw-emp-notes-box" class="hidden space-y-1">
+            <div class="text-[10px] font-extrabold uppercase text-muted">Observação do Colaborador</div>
+            <p id="vw-emp-notes" class="text-xs glass-pill rounded-2xl p-3 text-ink"></p>
+          </div>
+
+          <div id="vw-rh-controls" class="space-y-2 pt-2 border-t border-borderSubtle">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-brandOrange">Parecer do RH</div>
+            <textarea id="vw-hr-feedback" rows="2" placeholder="Mensagem opcional ao colaborador..."
+              class="w-full glass-pill rounded-2xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-ink resize-none"></textarea>
+
+            <button type="button" onclick="updateViewedInvoiceStatus('approved')" class="w-full py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
+              Aprovar Nota Fiscal
+            </button>
+            <button type="button" onclick="updateViewedInvoiceStatus('paid')" class="w-full py-2.5 rounded-full btn-primary text-xs font-extrabold">
+              Marcar como Paga
+            </button>
+            <button type="button" onclick="updateViewedInvoiceStatus('correction')" class="w-full py-2.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 text-xs font-extrabold transition">
+              Solicitar Ajuste
+            </button>
+            <button type="button" onclick="deleteViewedInvoice()" class="w-full py-1.5 rounded-full text-[11px] font-bold text-rose-600 hover:bg-rose-500/10 transition">
+              Excluir registro deste mês
+            </button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: RECIBO DE PROTOCOLO DA NOTA FISCAL                           -->
+  <!-- ===================================================================== -->
+  <div id="receipt-modal" onclick="if(event.target===this) closeModal('receipt-modal')" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="glass-modal rounded-[30px] max-w-lg w-full overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+      <div class="px-6 py-4 bg-[#141413] text-white flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-brandOrange text-white flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <div>
+            <h3 class="font-display text-sm font-extrabold">Protocolo de Envio de Nota Fiscal</h3>
+            <p id="rcp-protocol" class="font-mono text-[10px] text-brandOrange">PROTOCOLO #NF-0000</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('receipt-modal')" aria-label="Fechar" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div id="receipt-body" class="p-6 overflow-y-auto space-y-4 text-xs"></div>
+
+      <div class="px-6 py-4 border-t border-borderSubtle flex items-center justify-between gap-2 flex-wrap">
+        <button type="button" onclick="downloadReceiptPng()"
+          class="glass-pill hover:border-ink/40 px-4 py-2 rounded-full text-xs font-bold text-ink transition">
+          Baixar Imagem (.PNG)
+        </button>
+        <button type="button" onclick="downloadReceiptPdf()"
+          class="btn-primary px-5 py-2 rounded-full text-xs font-display font-extrabold inline-flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Baixar Recibo (.PDF)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: CADASTRAR / EDITAR COLABORADOR PJ                            -->
+  <!-- ===================================================================== -->
+  <div id="employee-modal" onclick="if(event.target===this) closeModal('employee-modal')" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="glass-modal rounded-[30px] max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="emp-modal-title" class="font-display text-base font-extrabold text-ink">Colaborador PJ</h3>
+        <button type="button" onclick="closeModal('employee-modal')" aria-label="Fechar" class="w-8 h-8 rounded-full glass-pill text-ink flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <form onsubmit="handleSaveEmployee(event)" class="space-y-3 text-xs">
+        <label class="block font-bold text-muted">Nome Completo *
+          <input id="fm-emp-name" type="text" required maxlength="60" placeholder="Ex: Mariana Costa"
+            class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2.5 text-sm font-bold text-ink focus:outline-none" />
+        </label>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="block font-bold text-muted">Área / Cargo *
+            <input id="fm-emp-role" type="text" required placeholder="Ex: Design"
+              class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 font-semibold text-ink focus:outline-none" />
+          </label>
+          <label class="block font-bold text-muted">Valor Mensal Base (R$)
+            <input id="fm-emp-amount" type="number" step="0.01" min="0" placeholder="7500.00"
+              class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 font-mono font-extrabold text-ink focus:outline-none" />
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="block font-bold text-muted">CNPJ
+            <input id="fm-emp-cnpj" type="text" placeholder="00.000.000/0001-00"
+              class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 font-mono text-ink focus:outline-none" />
+          </label>
+          <label class="block font-bold text-muted">Chave PIX
+            <input id="fm-emp-pix" type="text" placeholder="CNPJ, E-mail ou Celular"
+              class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2 font-mono text-ink focus:outline-none" />
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-borderSubtle">
+          <button type="button" id="btn-del-emp" onclick="handleDeleteEmployee()" class="hidden px-3.5 py-2 rounded-full bg-rose-500/15 text-rose-600 font-bold">Excluir</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeModal('employee-modal')" class="glass-pill px-4 py-2 rounded-full font-bold text-muted">Cancelar</button>
+            <button type="submit" class="btn-primary px-5 py-2 rounded-full font-display font-extrabold">Salvar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: LINKS INDIVIDUAIS PARA ENVIAR À EQUIPE                       -->
+  <!-- ===================================================================== -->
+  <div id="share-modal" onclick="if(event.target===this) closeModal('share-modal')" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="glass-modal rounded-[30px] max-w-lg w-full p-6 space-y-4 shadow-2xl max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-base font-extrabold text-ink">Links de Envio de Notas</h3>
+          <p class="text-xs text-muted">Envie o link geral do portal ou o link direto de cada colaborador</p>
+        </div>
+        <button type="button" onclick="closeModal('share-modal')" aria-label="Fechar" class="w-8 h-8 rounded-full glass-pill text-ink flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="glass-pill rounded-2xl p-3.5 space-y-2">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-brandOrange">Link Geral do Portal do Colaborador</div>
+        <div class="flex items-center gap-2">
+          <input id="inp-share-general" type="text" readonly onclick="this.select()"
+            class="flex-1 bg-white border border-borderSubtle rounded-full px-3.5 py-2 text-xs font-mono text-ink focus:outline-none" />
+          <button type="button" onclick="copyTextSafe(document.getElementById('inp-share-general').value, 'Link geral copiado!')"
+            class="btn-primary px-4 py-2 rounded-full text-xs font-extrabold shrink-0">Copiar</button>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-muted">Links Individuais</div>
+        <div id="share-individual-list" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- SINCRONIZAÇÃO EM TEMPO REAL OPCIONAL (FIRESTORE)                      -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'flownotas-default';
+    let db = null, auth = null, user = null, ready = false;
+
+    async function initCloud() {
+      if (typeof __firebase_config === 'undefined' || !__firebase_config) return false;
+      try {
+        const cfg = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        const app = initializeApp(cfg);
+        db = getFirestore(app);
+        auth = getAuth(app);
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          user = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          user = cred.user;
+        }
+        ready = !!user;
+        return ready;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function stateDoc(wsId) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'flownotas_ws', wsId);
+    }
+
+    window.FlowNotasCloud = {
+      initCloud,
+      isReady: () => ready && !!user,
+      subscribe(wsId, onUpdate) {
+        if (!ready || !user || !wsId) return () => {};
+        return onSnapshot(stateDoc(wsId), (snap) => {
+          if (snap.exists()) onUpdate(snap.data());
+        }, () => {});
+      },
+      async pushState(wsId, payload) {
+        if (!ready || !user || !wsId) return false;
+        await setDoc(stateDoc(wsId), payload);
+        return true;
+      }
+    };
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- MOTOR PRINCIPAL — FLOWNOTAS                                           -->
+  <!-- ===================================================================== -->
+  <script>
+    const THEME_KEY = 'martinluz_theme_v1';
+    const STORAGE_KEY = 'flowhub_flownotas_v2';
+    const SESSION_ID = 'nfs-' + Math.random().toString(36).slice(2, 8);
+
+    const STATUS_META = {
+      missing:    { label: 'Não Enviada',  pill: 'glass-pill text-muted' },
+      submitted:  { label: 'Recebida',     pill: 'bg-brandOrange/15 border border-brandOrange/25 text-brandOrange' },
+      approved:   { label: 'Aprovada',     pill: 'bg-emerald-500/15 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400' },
+      paid:       { label: 'Paga',         pill: 'bg-ink text-white' },
+      correction: { label: 'Pedir Ajuste', pill: 'bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300' },
+    };
+
+    const SVG_UPLOAD = `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`;
+    const SVG_CHECK = `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+    const SVG_FILE = `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`;
+
+    const nowObj = new Date();
+    const state = {
+      workspaceId: 'empresa-principal',
+      roleView: 'employee',
+      lockedEmployeeId: null,
+      activeMonth: `${nowObj.getFullYear()}-${String(nowObj.getMonth() + 1).padStart(2, '0')}`,
+      portalEmployeeId: null,
+      rhFilter: 'all',
+      editingEmployeeId: null,
+      pendingUploadFile: null,
+      viewingInvoiceKey: null,
+      receiptViewKey: null,
+      cloudReady: false,
+      employees: [],
+      invoices: {}
+    };
+
+    const historyStack = { past: [], future: [] };
+
+    function applyNotasTheme(isDark) {
+      document.documentElement.classList.toggle('dark', !!isDark);
+      document.getElementById('nf-icon-moon')?.classList.toggle('hidden', !!isDark);
+      document.getElementById('nf-icon-sun')?.classList.toggle('hidden', !isDark);
+    }
+
+    function toggleNotasTheme() {
+      const next = !document.documentElement.classList.contains('dark');
+      try { localStorage.setItem(THEME_KEY, next ? 'dark' : 'light'); } catch (_) {}
+      applyNotasTheme(next);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatBRL(val) {
+      return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatMonthTitle(ym) {
+      const [y, m] = String(ym).split('-').map(Number);
+      const d = new Date(y, (m || 1) - 1, 1);
+      return d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    }
+
+    function invoiceKey(empId, ym) { return `${empId}_${ym}`; }
+
+    function getInitials(name) {
+      const parts = String(name || 'PJ').trim().split(/\s+/);
+      return ((parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')).toUpperCase();
+    }
+
+    function showToast(msg, isErr = false) {
+      const box = document.getElementById('toast-container');
+      if (!box) return;
+      const el = document.createElement('div');
+      el.className = 'bg-[#141413] text-white border border-white/15 px-4 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2 shadow-xl transition-opacity duration-200';
+      el.innerHTML = `<span class="w-2 h-2 rounded-full ${isErr ? 'bg-rose-500' : 'bg-brandOrange'}"></span><span>${escapeHtml(msg)}</span>`;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 220);
+      }, 2600);
+    }
+
+    function copyTextSafe(text, okMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(okMsg || 'Copiado!');
+      } catch (_) {
+        showToast('Não foi possível copiar.', true);
+      }
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function buildSampleInvoiceDataUrl(empName, cnpj, nfNum, monthTitle, amount) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="680" height="460" viewBox="0 0 680 460">
+          <rect width="680" height="460" fill="#FFFFFF"/>
+          <rect x="24" y="24" width="632" height="412" rx="16" fill="#FAF9F6" stroke="#141413" stroke-width="2"/>
+          <rect x="24" y="24" width="632" height="72" rx="16" fill="#141413"/>
+          <text x="48" y="58" fill="#FF3B00" font-family="Arial, sans-serif" font-weight="bold" font-size="17">NFS-e · NOTA FISCAL DE SERVIÇOS ELETRÔNICA</text>
+          <text x="48" y="80" fill="#CBD5E1" font-family="monospace" font-size="12">Competência: ${monthTitle}</text>
+          <text x="630" y="64" text-anchor="end" fill="#FFFFFF" font-family="monospace" font-weight="bold" font-size="20">${nfNum}</text>
+
+          <text x="48" y="134" fill="#6E6D68" font-family="Arial, sans-serif" font-size="11" font-weight="bold">PRESTADOR DE SERVIÇOS (PJ)</text>
+          <text x="48" y="158" fill="#141413" font-family="Arial, sans-serif" font-size="18" font-weight="bold">${empName}</text>
+          <text x="48" y="180" fill="#475569" font-family="monospace" font-size="13">CNPJ: ${cnpj || '—'}</text>
+
+          <line x1="48" y1="204" x2="632" y2="204" stroke="#E5E3DC" stroke-width="2"/>
+          <text x="48" y="234" fill="#6E6D68" font-family="Arial, sans-serif" font-size="11" font-weight="bold">DISCRIMINAÇÃO DOS SERVIÇOS</text>
+          <text x="48" y="258" fill="#141413" font-family="Arial, sans-serif" font-size="13">Prestação de serviços profissionais referente à competência ${monthTitle}.</text>
+
+          <rect x="48" y="320" width="584" height="84" rx="12" fill="#FFFFFF" stroke="#E5E3DC" stroke-width="2"/>
+          <text x="72" y="352" fill="#6E6D68" font-family="Arial, sans-serif" font-size="11" font-weight="bold">VALOR LÍQUIDO DA NOTA FISCAL</text>
+          <text x="72" y="384" fill="#141413" font-family="monospace" font-size="25" font-weight="bold">${formatBRL(amount)}</text>
+          <rect x="476" y="344" width="132" height="36" rx="18" fill="#FF3B00"/>
+          <text x="542" y="367" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-weight="bold" font-size="12">AUTENTICADA</text>
+        </svg>
+      `;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function seedInitialDemoData() {
+      const ym = state.activeMonth;
+      const monthTitle = formatMonthTitle(ym);
+
+      state.employees = [
+        { id: 'emp-mariana', name: 'Mariana Costa',   role: 'Product Designer',   cnpj: '41.892.104/0001-55', baseAmount: 7800, pix: '41.892.104/0001-55' },
+        { id: 'emp-lucas',   name: 'Lucas Andrade',   role: 'Dev Full-Stack',     cnpj: '38.440.912/0001-19', baseAmount: 9500, pix: 'lucas.dev@pj.com.br' },
+        { id: 'emp-camila',  name: 'Camila Ferreira', role: 'Gestora de Tráfego', cnpj: '50.123.778/0001-80', baseAmount: 6400, pix: '50.123.778/0001-80' },
+        { id: 'emp-rafael',  name: 'Rafael Mendes',   role: 'Motion & Vídeo',     cnpj: '45.998.321/0001-04', baseAmount: 6900, pix: 'rafael.motion@studio.com' },
+      ];
+      state.portalEmployeeId = state.employees[0].id;
+
+      state.invoices[invoiceKey('emp-lucas', ym)] = {
+        empId: 'emp-lucas',
+        ym,
+        protocol: 'NF-2026-4102',
+        nfNumber: 'NF-0089',
+        amount: 9500,
+        issueDate: `${ym}-04`,
+        sentAt: 'Ontem, 17:40',
+        status: 'submitted',
+        notes: 'Serviços mensais conforme contrato PJ.',
+        hrFeedback: '',
+        fileName: `NF_Lucas_${ym}.svg`,
+        fileMime: 'image/svg+xml',
+        fileDataUrl: buildSampleInvoiceDataUrl('Lucas Andrade', '38.440.912/0001-19', 'NF-0089', monthTitle, 9500)
+      };
+
+      state.invoices[invoiceKey('emp-camila', ym)] = {
+        empId: 'emp-camila',
+        ym,
+        protocol: 'NF-2026-4088',
+        nfNumber: 'NF-0214',
+        amount: 6400,
+        issueDate: `${ym}-03`,
+        sentAt: '03/' + ym.slice(5, 7) + ' às 11:20',
+        status: 'approved',
+        notes: '',
+        hrFeedback: 'Conferida! Pagamento agendado.',
+        fileName: `NF_Camila_${ym}.svg`,
+        fileMime: 'image/svg+xml',
+        fileDataUrl: buildSampleInvoiceDataUrl('Camila Ferreira', '50.123.778/0001-80', 'NF-0214', monthTitle, 6400)
+      };
+    }
+
+    function recordHistory(label = 'Alteração') {
+      historyStack.past.push({
+        label,
+        snap: JSON.stringify({ employees: state.employees, invoices: state.invoices })
+      });
+      if (historyStack.past.length > 40) historyStack.past.shift();
+      historyStack.future = [];
+      syncUndoRedoUI();
+    }
+
+    function undoAction() {
+      if (!historyStack.past.length) return;
+      const prev = historyStack.past.pop();
+      historyStack.future.push({ label: prev.label, snap: JSON.stringify({ employees: state.employees, invoices: state.invoices }) });
+      const parsed = JSON.parse(prev.snap);
+      state.employees = parsed.employees || [];
+      state.invoices = parsed.invoices || {};
+      persistAll();
+      syncUndoRedoUI();
+      renderAll();
+      showToast(`Desfeito: ${prev.label}`);
+    }
+
+    function redoAction() {
+      if (!historyStack.future.length) return;
+      const next = historyStack.future.pop();
+      historyStack.past.push({ label: next.label, snap: JSON.stringify({ employees: state.employees, invoices: state.invoices }) });
+      const parsed = JSON.parse(next.snap);
+      state.employees = parsed.employees || [];
+      state.invoices = parsed.invoices || {};
+      persistAll();
+      syncUndoRedoUI();
+      renderAll();
+      showToast(`Refeito: ${next.label}`);
+    }
+
+    function syncUndoRedoUI() {
+      const u = document.getElementById('btn-undo');
+      const r = document.getElementById('btn-redo');
+      if (u) u.disabled = historyStack.past.length === 0;
+      if (r) r.disabled = historyStack.future.length === 0;
+    }
+
+    async function persistAll() {
+      const payload = {
+        updatedAt: Date.now(),
+        lastSession: SESSION_ID,
+        employees: state.employees,
+        invoices: state.invoices
+      };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (_) {}
+
+      if (state.cloudReady && window.FlowNotasCloud?.isReady()) {
+        try { await window.FlowNotasCloud.pushState(state.workspaceId, payload); } catch (err) { console.error(err); }
+      }
+    }
+
+    function switchRole(role) {
+      state.roleView = role;
+      const isEmp = role === 'employee';
+      document.getElementById('view-employee').classList.toggle('hidden', !isEmp);
+      document.getElementById('view-rh').classList.toggle('hidden', isEmp);
+
+      const rhTools = document.getElementById('rh-top-tools');
+      rhTools.classList.toggle('hidden', isEmp);
+      rhTools.classList.toggle('flex', !isEmp);
+
+      document.getElementById('tab-role-emp').className = isEmp
+        ? 'px-3.5 py-1.5 rounded-full text-xs font-display font-extrabold bg-ink text-white inline-flex items-center gap-1.5 transition'
+        : 'px-3.5 py-1.5 rounded-full text-xs font-display font-bold text-muted hover:text-ink inline-flex items-center gap-1.5 transition';
+
+      document.getElementById('tab-role-rh').className = !isEmp
+        ? 'px-3.5 py-1.5 rounded-full text-xs font-display font-extrabold bg-ink text-white inline-flex items-center gap-1.5 transition'
+        : 'px-3.5 py-1.5 rounded-full text-xs font-display font-bold text-muted hover:text-ink inline-flex items-center gap-1.5 transition';
+
+      renderAll();
+    }
+
+    function shiftActiveMonth(delta) {
+      const [y, m] = state.activeMonth.split('-').map(Number);
+      const d = new Date(y, (m - 1) + delta, 1);
+      state.activeMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      state.pendingUploadFile = null;
+      renderAll();
+    }
+
+    function renderAll() {
+      let pendingReview = 0;
+      state.employees.forEach(emp => {
+        const inv = state.invoices[invoiceKey(emp.id, state.activeMonth)];
+        if (inv && inv.status === 'submitted') pendingReview++;
+      });
+      const badge = document.getElementById('rh-pending-badge');
+      if (badge) badge.textContent = pendingReview;
+
+      if (state.roleView === 'employee') renderEmployeePortal();
+      else renderRhDashboard();
+    }
+
+    function onChangePortalEmployee(empId) {
+      state.portalEmployeeId = empId;
+      state.pendingUploadFile = null;
+      renderEmployeePortal();
+    }
+
+    function renderEmployeePortal() {
+      if (!state.portalEmployeeId || !state.employees.some(e => e.id === state.portalEmployeeId)) {
+        state.portalEmployeeId = state.employees[0]?.id || '';
+      }
+
+      const personSel = document.getElementById('emp-person-select');
+      const visibleEmps = state.lockedEmployeeId
+        ? state.employees.filter(e => e.id === state.lockedEmployeeId)
+        : state.employees;
+
+      personSel.innerHTML = visibleEmps.map(e =>
+        `<option value="${e.id}" ${e.id === state.portalEmployeeId ? 'selected' : ''}>${escapeHtml(e.name)} · ${escapeHtml(e.role)}</option>`
+      ).join('');
+      personSel.disabled = !!state.lockedEmployeeId;
+
+      const emp = state.employees.find(e => e.id === state.portalEmployeeId);
+      const monthTitle = formatMonthTitle(state.activeMonth);
+      document.getElementById('emp-month-label').textContent = monthTitle;
+      document.getElementById('sum-comp-label').textContent = monthTitle;
+
+      if (emp) {
+        document.getElementById('emp-greeting-title').textContent = `Olá, ${emp.name.split(' ')[0]} · Nota Fiscal de ${monthTitle}`;
+        document.getElementById('emp-cnpj-pill').textContent = `CNPJ: ${emp.cnpj || '—'}`;
+        document.getElementById('sum-emp-name').textContent = emp.name;
+        document.getElementById('sum-emp-role').textContent = emp.role || 'PJ';
+        document.getElementById('sum-emp-pix').textContent = emp.pix || 'Não cadastrado';
+        document.getElementById('sum-emp-base').textContent = formatBRL(emp.baseAmount);
+      }
+
+      const existing = emp ? state.invoices[invoiceKey(emp.id, state.activeMonth)] : null;
+      const subBanner = document.getElementById('emp-submitted-banner');
+      subBanner.classList.toggle('hidden', !existing);
+
+      if (existing) {
+        const stMeta = STATUS_META[existing.status] || STATUS_META.submitted;
+        document.getElementById('emp-submitted-title').textContent = `Nota Fiscal (${formatBRL(existing.amount)}) · ${stMeta.label}`;
+        document.getElementById('emp-submitted-sub').textContent = existing.hrFeedback
+          ? `Mensagem do RH: ${existing.hrFeedback}`
+          : `Protocolo #${existing.protocol || 'NF'} · Enviada em ${existing.sentAt || 'neste mês'}.`;
+        document.getElementById('lbl-submit-nf-btn').textContent = 'Atualizar Nota & Baixar Recibo';
+      } else {
+        document.getElementById('lbl-submit-nf-btn').textContent = 'Enviar Nota Fiscal & Gerar Recibo';
+      }
+
+      document.getElementById('inp-nf-amount').value = existing ? existing.amount : (emp?.baseAmount || '');
+      document.getElementById('inp-nf-issue-date').value = existing?.issueDate || `${state.activeMonth}-${String(Math.min(28, nowObj.getDate())).padStart(2, '0')}`;
+      document.getElementById('inp-nf-notes').value = existing?.notes || '';
+
+      const iconEl = document.getElementById('nf-file-icon');
+      if (state.pendingUploadFile) {
+        iconEl.innerHTML = SVG_CHECK;
+        iconEl.className = 'w-12 h-12 rounded-2xl bg-emerald-600 text-white mx-auto flex items-center justify-center shadow-md';
+        document.getElementById('nf-file-label').textContent = state.pendingUploadFile.name;
+        document.getElementById('nf-file-sub').textContent = `${(state.pendingUploadFile.size / 1024).toFixed(1)} KB pronto para enviar`;
+      } else if (existing?.fileName) {
+        iconEl.innerHTML = SVG_FILE;
+        iconEl.className = 'w-12 h-12 rounded-2xl bg-brandOrange text-white mx-auto flex items-center justify-center shadow-md';
+        document.getElementById('nf-file-label').textContent = existing.fileName;
+        document.getElementById('nf-file-sub').textContent = 'Arquivo já anexado neste mês (clique para substituir se precisar)';
+      } else {
+        iconEl.innerHTML = SVG_UPLOAD;
+        iconEl.className = 'w-12 h-12 rounded-2xl bg-ink text-white mx-auto flex items-center justify-center shadow-md';
+        document.getElementById('nf-file-label').textContent = 'Clique para selecionar ou arraste o PDF / XML aqui';
+        document.getElementById('nf-file-sub').textContent = 'O documento fica salvo e protocolado diretamente no painel do RH';
+      }
+
+      updatePortalSummaryBox();
+    }
+
+    function updatePortalSummaryBox() {
+      const val = Number(document.getElementById('inp-nf-amount')?.value) || 0;
+      document.getElementById('sum-nf-total').textContent = formatBRL(val);
+    }
+
+    function handleInvoiceFileDrop(e) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('dragover');
+      const file = e.dataTransfer?.files?.[0];
+      if (file) processSelectedInvoiceFile(file);
+    }
+
+    function handleInvoiceFileSelect(e) {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (file) processSelectedInvoiceFile(file);
+    }
+
+    async function processSelectedInvoiceFile(file) {
+      let dataUrl = '';
+      let mime = file.type || 'application/octet-stream';
+
+      if (file.type.startsWith('image/') && !file.type.includes('svg')) {
+        dataUrl = await new Promise((res) => {
+          const u = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            URL.revokeObjectURL(u);
+            const sc = Math.min(1, 1200 / Math.max(img.width || 1, img.height || 1));
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(img.width * sc));
+            c.height = Math.max(1, Math.round(img.height * sc));
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            res(c.toDataURL('image/jpeg', 0.82));
+          };
+          img.src = u;
+        });
+        mime = 'image/jpeg';
+      } else {
+        if (file.size > 750 * 1024) {
+          showToast('Para PDF/XML, envie arquivo de até 750 KB ou tire print/JPG da nota.', true);
+          return;
+        }
+        dataUrl = await new Promise((res) => {
+          const r = new FileReader();
+          r.onload = ev => res(ev.target.result);
+          r.readAsDataURL(file);
+        });
+      }
+
+      state.pendingUploadFile = { name: file.name, mime, size: file.size, dataUrl };
+      const iconEl = document.getElementById('nf-file-icon');
+      iconEl.innerHTML = SVG_CHECK;
+      iconEl.className = 'w-12 h-12 rounded-2xl bg-emerald-600 text-white mx-auto flex items-center justify-center shadow-md';
+      document.getElementById('nf-file-label').textContent = file.name;
+      document.getElementById('nf-file-sub').textContent = `${(file.size / 1024).toFixed(1)} KB pronto para enviar`;
+    }
+
+    async function submitMonthlyInvoiceCard(e) {
+      e.preventDefault();
+      const emp = state.employees.find(x => x.id === state.portalEmployeeId);
+      if (!emp) return;
+
+      const amount = Number(document.getElementById('inp-nf-amount').value);
+      const issueDate = document.getElementById('inp-nf-issue-date').value;
+      const notes = document.getElementById('inp-nf-notes').value.trim();
+
+      const key = invoiceKey(emp.id, state.activeMonth);
+      const existing = state.invoices[key];
+
+      if (!state.pendingUploadFile && !existing?.fileDataUrl) {
+        return showToast('Anexe o PDF, XML ou imagem da Nota Fiscal antes de enviar.', true);
+      }
+
+      recordHistory('Enviar Nota Fiscal mensal');
+      const nowStr = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' às ' +
+                     new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      const nfLabel = existing?.nfNumber || `NFS-e ${state.activeMonth.split('-').reverse().join('/')}`;
+
+      state.invoices[key] = {
+        empId: emp.id,
+        ym: state.activeMonth,
+        protocol: existing?.protocol || `NF-${state.activeMonth.replace('-', '')}-${Math.floor(1000 + Math.random() * 9000)}`,
+        nfNumber: nfLabel,
+        amount: Math.round(amount * 100) / 100,
+        issueDate,
+        sentAt: nowStr,
+        status: 'submitted',
+        notes,
+        hrFeedback: '',
+        fileName: state.pendingUploadFile ? state.pendingUploadFile.name : existing.fileName,
+        fileMime: state.pendingUploadFile ? state.pendingUploadFile.mime : existing.fileMime,
+        fileDataUrl: state.pendingUploadFile ? state.pendingUploadFile.dataUrl : existing.fileDataUrl
+      };
+
+      state.pendingUploadFile = null;
+      await persistAll();
+      renderAll();
+      openReceiptModal(emp.id, state.activeMonth);
+      showToast('Nota fiscal enviada ao RH! Seu recibo está pronto.');
+    }
+
+    function setRhFilter(flt) {
+      state.rhFilter = flt;
+      ['all', 'submitted', 'approved', 'paid', 'correction', 'missing'].forEach(k => {
+        const btn = document.getElementById(`rflt-${k}`);
+        if (!btn) return;
+        btn.className = k === flt
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-ink text-white transition'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-semibold glass-pill text-muted hover:text-ink transition';
+      });
+      renderRhDashboard();
+    }
+
+    async function quickSetInvoiceStatus(empId, status) {
+      const key = invoiceKey(empId, state.activeMonth);
+      const inv = state.invoices[key];
+      if (!inv) return;
+      recordHistory(`Alterar status NF para ${status}`);
+      inv.status = status;
+      await persistAll();
+      renderAll();
+      const labels = { approved: 'Nota aprovada!', paid: 'Nota marcada como Paga!', submitted: 'Reaberta para conferência' };
+      showToast(labels[status] || 'Status atualizado!');
+    }
+
+    function renderRhDashboard() {
+      document.getElementById('rh-month-label').textContent = formatMonthTitle(state.activeMonth);
+
+      let received = 0, inReview = 0, approvedCount = 0, paidCount = 0, correctionCount = 0;
+      let totalAmount = 0, totalBase = 0;
+
+      state.employees.forEach(emp => {
+        totalBase += Number(emp.baseAmount || 0);
+        const inv = state.invoices[invoiceKey(emp.id, state.activeMonth)];
+        if (inv) {
+          received++;
+          totalAmount += Number(inv.amount || 0);
+          if (inv.status === 'submitted') inReview++;
+          if (inv.status === 'approved') approvedCount++;
+          if (inv.status === 'paid') paidCount++;
+          if (inv.status === 'correction') correctionCount++;
+        }
+      });
+
+      const missing = Math.max(0, state.employees.length - received);
+      document.getElementById('rh-kpi-received').textContent = `${received} / ${state.employees.length}`;
+      document.getElementById('rh-kpi-missing-sub').textContent = `${missing} faltam enviar`;
+      document.getElementById('rh-kpi-review').textContent = `${inReview} ${inReview === 1 ? 'nota' : 'notas'}`;
+      document.getElementById('rh-kpi-correction-sub').textContent = `${correctionCount} ajuste(s) solicitado(s)`;
+      document.getElementById('rh-kpi-approved').textContent = `${approvedCount} ${approvedCount === 1 ? 'nota' : 'notas'}`;
+      document.getElementById('rh-kpi-grand-total').textContent = formatBRL(totalAmount);
+      document.getElementById('rh-kpi-paid-pill').textContent = `${paidCount} pagas`;
+      document.getElementById('rh-kpi-base-sub').textContent = `Previsto base: ${formatBRL(totalBase)}`;
+
+      const q = (document.getElementById('inp-rh-search')?.value || '').toLowerCase().trim();
+      const filteredEmps = state.employees.filter(emp => {
+        const inv = state.invoices[invoiceKey(emp.id, state.activeMonth)];
+        const st = inv ? inv.status : 'missing';
+
+        if (state.rhFilter === 'submitted'  && st !== 'submitted')  return false;
+        if (state.rhFilter === 'approved'   && st !== 'approved')   return false;
+        if (state.rhFilter === 'paid'       && st !== 'paid')       return false;
+        if (state.rhFilter === 'correction' && st !== 'correction') return false;
+        if (state.rhFilter === 'missing'    && st !== 'missing')    return false;
+
+        if (q && !`${emp.name} ${emp.role} ${emp.cnpj || ''} ${emp.pix || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('rh-cards-grid');
+      if (!filteredEmps.length) {
+        grid.innerHTML = `
+          <div class="col-span-full bento-glass rounded-[30px] p-10 text-center space-y-2.5">
+            <div class="w-11 h-11 rounded-2xl glass-pill text-muted mx-auto flex items-center justify-center">${SVG_FILE}</div>
+            <div class="font-display text-sm font-extrabold text-ink">Nenhum colaborador encontrado neste filtro</div>
+            <button type="button" onclick="setRhFilter('all')" class="btn-dark px-4 py-2 rounded-full text-xs font-bold mt-2">Mostrar Todos</button>
+          </div>
+        `;
+        return;
+      }
+
+      const editSvg = `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>`;
+      const clipSvg = `<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>`;
+
+      grid.innerHTML = filteredEmps.map(emp => {
+        const inv = state.invoices[invoiceKey(emp.id, state.activeMonth)];
+        const stKey = inv ? inv.status : 'missing';
+        const stMeta = STATUS_META[stKey] || STATUS_META.missing;
+
+        return `
+          <article class="rh-card p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-3.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-10 h-10 rounded-2xl bg-[#141413] text-white font-display font-extrabold text-xs flex items-center justify-center shrink-0">
+                    ${escapeHtml(getInitials(emp.name))}
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="font-display text-sm sm:text-base font-extrabold text-ink truncate">${escapeHtml(emp.name)}</h3>
+                    <div class="flex items-center gap-1.5 text-[11px] text-muted">
+                      <span class="truncate">${escapeHtml(emp.role)}</span>
+                      <button type="button" onclick="openEmployeeModal('${emp.id}')" class="hover:text-ink transition" title="Editar colaborador" aria-label="Editar colaborador">${editSvg}</button>
+                    </div>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold shrink-0 ${stMeta.pill}">${stMeta.label}</span>
+              </div>
+
+              ${inv ? `
+                <div class="glass-pill rounded-2xl p-3.5 space-y-2 text-xs">
+                  <div class="flex items-center justify-between">
+                    <span class="font-mono font-extrabold text-ink">${escapeHtml(inv.nfNumber)}</span>
+                    <span class="text-[10px] font-mono text-muted">Enviada: ${escapeHtml(inv.sentAt || inv.issueDate)}</span>
+                  </div>
+                  <div class="text-[11px] text-muted flex items-center gap-1.5 truncate">${clipSvg}<span class="truncate">${escapeHtml(inv.fileName || 'nota-fiscal')}</span></div>
+                  ${inv.notes ? `<div class="text-[11px] bg-white border border-borderSubtle rounded-xl px-2.5 py-1.5 text-ink">${escapeHtml(inv.notes)}</div>` : ''}
+                  ${inv.hrFeedback ? `<div class="text-[11px] bg-amber-500/15 border border-amber-500/25 rounded-xl px-2.5 py-1.5 text-amber-800 dark:text-amber-300">RH: ${escapeHtml(inv.hrFeedback)}</div>` : ''}
+                </div>
+              ` : `
+                <div class="glass-pill rounded-2xl p-4 text-center space-y-1">
+                  <div class="text-xs font-bold text-muted">Nota fiscal ainda não enviada</div>
+                  <div class="text-[11px] text-muted">Valor base: <strong class="font-mono text-ink">${formatBRL(emp.baseAmount)}</strong></div>
+                </div>
+              `}
+            </div>
+
+            <div class="pt-3 border-t border-borderSubtle space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div class="min-w-0">
+                  <span class="text-[10px] font-bold uppercase text-muted block">${inv ? 'Valor da NF' : 'Base Mensal'}</span>
+                  ${emp.pix ? `<button type="button" onclick="copyTextSafe('${escapeHtml(emp.pix)}', 'PIX copiado!')" class="text-[10px] font-mono text-brandOrange hover:underline truncate max-w-[175px] block">PIX: ${escapeHtml(emp.pix)}</button>` : ''}
+                </div>
+                <div class="font-display text-xl font-extrabold text-ink">${formatBRL(inv ? inv.amount : emp.baseAmount)}</div>
+              </div>
+
+              ${inv ? `
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button type="button" onclick="openInvoiceViewer('${emp.id}', '${state.activeMonth}')"
+                    class="py-1.5 px-2 rounded-full glass-pill hover:border-ink/40 text-[11px] font-bold text-ink transition">
+                    Abrir NF
+                  </button>
+                  ${inv.status === 'submitted' || inv.status === 'correction' ? `
+                    <button type="button" onclick="quickSetInvoiceStatus('${emp.id}', 'approved')"
+                      class="py-1.5 px-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition">
+                      Aprovar
+                    </button>
+                  ` : `
+                    <button type="button" onclick="openReceiptModal('${emp.id}', '${state.activeMonth}')"
+                      class="py-1.5 px-2 rounded-full glass-pill hover:border-ink/40 text-[11px] font-bold text-ink transition">
+                      Recibo
+                    </button>
+                  `}
+                  ${inv.status !== 'paid' ? `
+                    <button type="button" onclick="quickSetInvoiceStatus('${emp.id}', 'paid')"
+                      class="py-1.5 px-2 rounded-full btn-primary text-[11px] font-extrabold">
+                      Pagar
+                    </button>
+                  ` : `
+                    <div class="py-1.5 px-2 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[11px] font-extrabold text-center">
+                      Quitado
+                    </div>
+                  `}
+                </div>
+              ` : `
+                <button type="button" onclick="copyIndividualLink('${emp.id}')"
+                  class="w-full py-2 rounded-full glass-pill hover:border-ink/40 text-[11px] font-bold text-ink transition">
+                  Copiar Link de Envio
+                </button>
+              `}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openViewedForCurrentPortal() {
+      if (!state.portalEmployeeId) return;
+      openInvoiceViewer(state.portalEmployeeId, state.activeMonth);
+    }
+
+    function openInvoiceViewer(empId, ym) {
+      const key = invoiceKey(empId, ym);
+      const inv = state.invoices[key];
+      const emp = state.employees.find(e => e.id === empId);
+      if (!inv || !emp) return;
+
+      state.viewingInvoiceKey = key;
+      const stMeta = STATUS_META[inv.status] || STATUS_META.submitted;
+      const badge = document.getElementById('vw-status-badge');
+      badge.textContent = stMeta.label;
+      badge.className = `px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${stMeta.pill}`;
+
+      document.getElementById('vw-title').textContent = `${emp.name} — ${inv.nfNumber}`;
+      document.getElementById('vw-emp-name').textContent = emp.name;
+      document.getElementById('vw-comp').textContent = formatMonthTitle(ym);
+      document.getElementById('vw-number').textContent = inv.nfNumber;
+      document.getElementById('vw-amount').textContent = formatBRL(inv.amount);
+      document.getElementById('vw-sent-at').textContent = inv.sentAt || inv.issueDate || '—';
+      document.getElementById('vw-hr-feedback').value = inv.hrFeedback || '';
+
+      const notesBox = document.getElementById('vw-emp-notes-box');
+      if (inv.notes) {
+        notesBox.classList.remove('hidden');
+        document.getElementById('vw-emp-notes').textContent = inv.notes;
+      } else {
+        notesBox.classList.add('hidden');
+      }
+
+      document.getElementById('vw-rh-controls').classList.toggle('hidden', state.roleView === 'employee');
+
+      const stage = document.getElementById('vw-preview-stage');
+      const mime = (inv.fileMime || '').toLowerCase();
+      const url = inv.fileDataUrl || '';
+
+      if (mime.includes('pdf') || url.startsWith('data:application/pdf')) {
+        stage.innerHTML = `<iframe src="${url}" class="w-full h-full min-h-[420px] rounded-2xl bg-white border-0"></iframe>`;
+      } else if (mime.includes('xml') || (inv.fileName || '').toLowerCase().endsWith('.xml')) {
+        let xmlText = 'Arquivo XML anexado.';
+        try {
+          const b64 = url.split(',')[1] || '';
+          xmlText = decodeURIComponent(escape(atob(b64))).slice(0, 2400);
+        } catch (_) {}
+        stage.innerHTML = `<pre class="w-full max-h-[420px] overflow-auto bg-[#141413] text-white p-4 rounded-2xl text-[11px] font-mono leading-relaxed">${escapeHtml(xmlText)}</pre>`;
+      } else {
+        stage.innerHTML = `<img src="${url}" alt="Nota Fiscal" class="max-w-full max-h-[65vh] object-contain rounded-2xl bg-white" />`;
+      }
+
+      openModal('invoice-viewer-modal');
+    }
+
+    async function updateViewedInvoiceStatus(newStatus) {
+      const inv = state.invoices[state.viewingInvoiceKey];
+      if (!inv) return;
+      recordHistory(`Alterar status NF para ${newStatus}`);
+      inv.status = newStatus;
+      inv.hrFeedback = document.getElementById('vw-hr-feedback').value.trim();
+      await persistAll();
+      closeModal('invoice-viewer-modal');
+      renderAll();
+      showToast(`Nota ${inv.nfNumber} marcada como ${STATUS_META[newStatus].label}!`);
+    }
+
+    async function deleteViewedInvoice() {
+      const key = state.viewingInvoiceKey;
+      if (!key || !state.invoices[key]) return;
+      recordHistory('Excluir registro da NF');
+      delete state.invoices[key];
+      await persistAll();
+      closeModal('invoice-viewer-modal');
+      renderAll();
+      showToast('Registro da nota removido.');
+    }
+
+    function downloadViewedInvoice() {
+      const inv = state.invoices[state.viewingInvoiceKey];
+      if (!inv || !inv.fileDataUrl) return;
+      const a = document.createElement('a');
+      a.href = inv.fileDataUrl;
+      a.download = inv.fileName || `${inv.nfNumber}.pdf`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    }
+
+    function openReceiptForCurrentPortal() {
+      if (!state.portalEmployeeId) return;
+      openReceiptModal(state.portalEmployeeId, state.activeMonth);
+    }
+
+    function openReceiptModal(empId, ym) {
+      const emp = state.employees.find(e => e.id === empId);
+      const inv = state.invoices[invoiceKey(empId, ym)];
+      if (!emp || !inv) return;
+
+      state.receiptViewKey = invoiceKey(empId, ym);
+      const stMeta = STATUS_META[inv.status] || STATUS_META.submitted;
+      document.getElementById('rcp-protocol').textContent = `PROTOCOLO #${inv.protocol || 'NF-' + ym.replace('-', '')}`;
+
+      document.getElementById('receipt-body').innerHTML = `
+        <div class="glass-pill rounded-2xl p-4 space-y-2">
+          <div class="flex justify-between"><span class="text-muted">Prestador PJ:</span><strong class="text-ink">${escapeHtml(emp.name)}</strong></div>
+          <div class="flex justify-between"><span class="text-muted">CNPJ:</span><strong class="font-mono text-ink">${escapeHtml(emp.cnpj || '—')}</strong></div>
+          <div class="flex justify-between"><span class="text-muted">Competência:</span><strong class="text-ink capitalize">${escapeHtml(formatMonthTitle(ym))}</strong></div>
+          <div class="flex justify-between"><span class="text-muted">Nº da Nota Fiscal:</span><strong class="font-mono text-ink">${escapeHtml(inv.nfNumber)}</strong></div>
+          <div class="flex justify-between"><span class="text-muted">Arquivo Anexado:</span><strong class="font-mono text-brandOrange truncate max-w-[200px]">${escapeHtml(inv.fileName)}</strong></div>
+          <div class="flex justify-between"><span class="text-muted">Enviada em:</span><strong class="font-mono text-ink">${escapeHtml(inv.sentAt || 'Registrada')}</strong></div>
+          <div class="flex justify-between"><span class="text-muted">Status RH:</span><strong class="text-ink">${stMeta.label}</strong></div>
+        </div>
+
+        <div class="bg-[#141413] text-white rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-white/55 font-bold">Valor da Nota Fiscal</div>
+            <div class="text-[11px] text-white/75">Comprovante de entrega digital</div>
+          </div>
+          <div class="font-display text-2xl font-extrabold text-brandOrange">${formatBRL(inv.amount)}</div>
+        </div>
+      `;
+
+      openModal('receipt-modal');
+    }
+
+    function downloadReceiptPdf() {
+      const inv = state.invoices[state.receiptViewKey];
+      if (!inv) return;
+      const emp = state.employees.find(e => e.id === inv.empId);
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+      const pw = pdf.internal.pageSize.getWidth();
+      let y = 48;
+
+      pdf.setFillColor(20, 20, 19);
+      pdf.roundedRect(40, y, pw - 80, 72, 10, 10, 'F');
+      pdf.setFillColor(255, 59, 0);
+      pdf.roundedRect(56, y + 16, 102, 18, 4, 4, 'F');
+      pdf.setTextColor(255, 255, 255);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(8.5);
+      pdf.text('MARTIN LUZ · NOTAS', 62, y + 28);
+
+      pdf.setTextColor(255, 255, 255);
+      pdf.setFontSize(15);
+      pdf.text('Comprovante de Envio de Nota Fiscal', 56, y + 54);
+      pdf.setFontSize(9);
+      pdf.setTextColor(255, 160, 122);
+      pdf.text(`#${inv.protocol || 'NF'}`, pw - 56, y + 28, { align: 'right' });
+      y += 96;
+
+      const rows = [
+        ['Prestador PJ:', emp?.name || '—'],
+        ['CNPJ:', emp?.cnpj || '—'],
+        ['Competência:', formatMonthTitle(inv.ym).toUpperCase()],
+        ['Número da NF:', inv.nfNumber],
+        ['Arquivo:', inv.fileName || '—'],
+        ['Data de Envio:', inv.sentAt || '—'],
+        ['Chave PIX:', emp?.pix || '—']
+      ];
+      rows.forEach(([k, v]) => {
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(10.5);
+        pdf.setTextColor(110, 109, 104);
+        pdf.text(k, 44, y);
+        pdf.setTextColor(20, 20, 19);
+        pdf.text(String(v), 155, y);
+        y += 22;
+      });
+
+      y += 14;
+      pdf.setFillColor(244, 243, 239);
+      pdf.roundedRect(40, y, pw - 80, 54, 8, 8, 'F');
+      pdf.setTextColor(20, 20, 19);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(11);
+      pdf.text('VALOR DA NOTA FISCAL:', 56, y + 32);
+      pdf.setFontSize(16);
+      pdf.text(formatBRL(inv.amount), pw - 56, y + 33, { align: 'right' });
+
+      const safeName = (emp?.name || 'colaborador').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      pdf.save(`protocolo-nf-${safeName}-${inv.ym}.pdf`);
+      showToast('Recibo .PDF baixado!');
+    }
+
+    function downloadReceiptPng() {
+      const inv = state.invoices[state.receiptViewKey];
+      if (!inv) return;
+      const emp = state.employees.find(e => e.id === inv.empId);
+
+      const c = document.createElement('canvas');
+      c.width = 760; c.height = 480;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      ctx.fillStyle = '#141413';
+      ctx.beginPath(); ctx.roundRect(28, 28, c.width - 56, 86, 18); ctx.fill();
+      ctx.fillStyle = '#FF3B00';
+      ctx.font = '800 13px "JetBrains Mono", monospace';
+      ctx.fillText(`PROTOCOLO #${inv.protocol || 'NF'}`, 52, 58);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 22px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Comprovante de Envio de Nota Fiscal', 52, 92);
+
+      ctx.fillStyle = '#141413';
+      ctx.font = '700 16px "Inter", sans-serif';
+      ctx.fillText(`Prestador: ${emp?.name || '—'} · CNPJ: ${emp?.cnpj || '—'}`, 44, 155);
+      ctx.fillText(`Competência: ${formatMonthTitle(inv.ym)}`, 44, 188);
+      ctx.fillText(`Nota Fiscal: ${inv.nfNumber} (${inv.fileName || 'anexo'})`, 44, 221);
+      ctx.fillText(`Enviada em: ${inv.sentAt || '—'}`, 44, 254);
+
+      ctx.fillStyle = '#F4F3EF';
+      ctx.beginPath(); ctx.roundRect(28, 350, c.width - 56, 90, 18); ctx.fill();
+      ctx.fillStyle = '#141413';
+      ctx.font = '800 18px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('VALOR DA NOTA:', 52, 403);
+      ctx.font = '800 28px "JetBrains Mono", monospace';
+      ctx.fillText(formatBRL(inv.amount), c.width - 230, 405);
+
+      c.toBlob(blob => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `protocolo-nf-${inv.ym}.png`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        showToast('Imagem do protocolo (.PNG) baixada!');
+      }, 'image/png');
+    }
+
+    function openEmployeeModal(empId = null) {
+      state.editingEmployeeId = empId;
+      const emp = empId ? state.employees.find(e => e.id === empId) : null;
+      document.getElementById('emp-modal-title').textContent = emp ? 'Editar Colaborador PJ' : 'Novo Colaborador PJ';
+      document.getElementById('fm-emp-name').value = emp ? emp.name : '';
+      document.getElementById('fm-emp-role').value = emp ? emp.role : '';
+      document.getElementById('fm-emp-amount').value = emp ? emp.baseAmount : '';
+      document.getElementById('fm-emp-cnpj').value = emp ? (emp.cnpj || '') : '';
+      document.getElementById('fm-emp-pix').value = emp ? (emp.pix || '') : '';
+      document.getElementById('btn-del-emp').classList.toggle('hidden', !emp);
+      openModal('employee-modal');
+    }
+
+    async function handleSaveEmployee(e) {
+      e.preventDefault();
+      const name = document.getElementById('fm-emp-name').value.trim();
+      const role = document.getElementById('fm-emp-role').value.trim();
+      const baseAmount = Math.max(0, Number(document.getElementById('fm-emp-amount').value) || 0);
+      const cnpj = document.getElementById('fm-emp-cnpj').value.trim();
+      const pix = document.getElementById('fm-emp-pix').value.trim();
+      if (!name) return;
+
+      recordHistory('Salvar colaborador');
+      if (state.editingEmployeeId) {
+        const emp = state.employees.find(x => x.id === state.editingEmployeeId);
+        if (emp) Object.assign(emp, { name, role, baseAmount, cnpj, pix });
+      } else {
+        const slug = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').slice(0, 16);
+        state.employees.push({
+          id: `emp-${slug}-${Math.random().toString(36).slice(2, 6)}`,
+          name, role, baseAmount, cnpj, pix
+        });
+      }
+
+      await persistAll();
+      closeModal('employee-modal');
+      renderAll();
+      showToast(`Colaborador "${name}" salvo!`);
+    }
+
+    async function handleDeleteEmployee() {
+      const id = state.editingEmployeeId;
+      if (!id) return;
+      recordHistory('Remover colaborador');
+      state.employees = state.employees.filter(e => e.id !== id);
+      await persistAll();
+      closeModal('employee-modal');
+      renderAll();
+      showToast('Colaborador removido.');
+    }
+
+    function buildPortalLink(empId = null) {
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.set('ws', state.workspaceId);
+        u.searchParams.set('modo', 'colaborador');
+        if (empId) u.searchParams.set('colab', empId);
+        else u.searchParams.delete('colab');
+        return u.toString();
+      } catch (_) {
+        const base = window.location.href.split('?')[0];
+        return empId ? `${base}?modo=colaborador&colab=${empId}` : `${base}?modo=colaborador`;
+      }
+    }
+
+    function openShareModal() {
+      document.getElementById('inp-share-general').value = buildPortalLink(null);
+      document.getElementById('share-individual-list').innerHTML = state.employees.map(emp => `
+        <div class="glass-pill rounded-2xl p-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-ink truncate">${escapeHtml(emp.name)}</div>
+            <div class="text-[10px] text-muted truncate">${escapeHtml(emp.role)}</div>
+          </div>
+          <button type="button" onclick="copyIndividualLink('${emp.id}')" class="px-3.5 py-1.5 rounded-full bg-white border border-borderSubtle hover:border-ink text-[11px] font-extrabold text-ink shrink-0 transition">
+            Copiar Link
+          </button>
+        </div>
+      `).join('');
+      openModal('share-modal');
+    }
+
+    function copyIndividualLink(empId) {
+      const emp = state.employees.find(e => e.id === empId);
+      copyTextSafe(buildPortalLink(empId), `Link de envio de ${emp ? emp.name : 'NF'} copiado!`);
+    }
+
+    function exportMonthCsv() {
+      const lines = ['Colaborador;Area;CNPJ;PIX;Competencia;Status;Numero_NF;Valor;Data_Envio'];
+      state.employees.forEach(emp => {
+        const inv = state.invoices[invoiceKey(emp.id, state.activeMonth)];
+        const st = inv ? STATUS_META[inv.status]?.label : 'Nao_Enviada';
+        lines.push([
+          `"${emp.name}"`,
+          `"${emp.role || ''}"`,
+          `"${emp.cnpj || ''}"`,
+          `"${emp.pix || ''}"`,
+          state.activeMonth,
+          st,
+          inv ? `"${inv.nfNumber}"` : '—',
+          inv ? inv.amount.toFixed(2).replace('.', ',') : '0,00',
+          inv ? `"${inv.sentAt || inv.issueDate}"` : '—'
+        ].join(';'));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `fechamento-notas-${state.activeMonth}.csv`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      showToast('Planilha CSV exportada!');
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify({
+        format: 'flownotas-backup',
+        version: 2,
+        savedAt: new Date().toISOString(),
+        employees: state.employees,
+        invoices: state.invoices
+      }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `flownotas-${state.activeMonth}.fnotas.json`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      showToast('Backup salvo!');
+    }
+
+    async function handleImportBackup(e) {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (!Array.isArray(data.employees)) throw new Error('INVALID');
+        recordHistory('Importar backup');
+        state.employees = data.employees;
+        state.invoices = data.invoices || {};
+        await persistAll();
+        renderAll();
+        showToast('Backup restaurado!');
+      } catch (_) {
+        showToast('Arquivo inválido.', true);
+      }
+    }
+
+    window.onload = async function () {
+      try {
+        if (localStorage.getItem(THEME_KEY) === 'dark') applyNotasTheme(true);
+      } catch (_) {}
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('ws')) state.workspaceId = params.get('ws');
+      const colabParam = params.get('colab');
+      const modoParam = params.get('modo');
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.employees) && parsed.employees.length) {
+            state.employees = parsed.employees;
+            state.invoices = parsed.invoices || {};
+          }
+        }
+      } catch (_) {}
+
+      if (!state.employees.length) {
+        seedInitialDemoData();
+        await persistAll();
+      }
+
+      if (window.FlowNotasCloud) {
+        state.cloudReady = await window.FlowNotasCloud.initCloud();
+        if (state.cloudReady) {
+          window.FlowNotasCloud.subscribe(state.workspaceId, (remote) => {
+            if (!remote || remote.lastSession === SESSION_ID) return;
+            if (Array.isArray(remote.employees) && remote.employees.length) {
+              state.employees = remote.employees;
+              state.invoices = remote.invoices || {};
+              renderAll();
+            }
+          });
+        }
+      }
+
+      if (colabParam) {
+        state.lockedEmployeeId = colabParam;
+        state.portalEmployeeId = colabParam;
+        document.getElementById('btn-back-hub')?.classList.add('hidden');
+        switchRole('employee');
+      } else if (modoParam === 'rh') {
+        switchRole('rh');
+      } else {
+        switchRole('employee');
+      }
+
+      syncUndoRedoUI();
+
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target?.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        const k = (e.key || '').toLowerCase();
+        if ((e.ctrlKey || e.metaKey) && k === 'z') {
+          e.preventDefault();
+          if (e.shiftKey) redoAction();
+          else undoAction();
+        } else if ((e.ctrlKey || e.metaKey) && k === 'y') {
+          e.preventDefault();
+          redoAction();
+        }
+      });
+    };
+  </script>
+</body>
+</html>

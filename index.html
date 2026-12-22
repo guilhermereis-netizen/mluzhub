@@ -1,0 +1,3459 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Martin Luz — Workspace</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#F4F3EF',
+            surface: '#FFFFFF',
+            surfaceMuted: '#EAE8E2',
+            ink: '#141413',
+            muted: '#6E6D68',
+            brandOrange: '#FF3B00',
+            brandRed: '#FF2400',
+            mintBg: '#E6F7ED',
+            mintText: '#15803D',
+          },
+          boxShadow: {
+            soft: '0 10px 30px -14px rgba(20, 20, 19, 0.08)',
+            card: '0 2px 12px -4px rgba(20, 20, 19, 0.04)',
+            hover: '0 18px 38px -16px rgba(20, 20, 19, 0.12)',
+            pill: '0 4px 14px -4px rgba(20, 20, 19, 0.08)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #ECECE8;
+      background-image:
+        radial-gradient(at 12% 8%, rgba(255, 255, 255, 0.85) 0px, transparent 48%),
+        radial-gradient(at 88% 12%, rgba(226, 232, 255, 0.45) 0px, transparent 46%),
+        radial-gradient(at 50% 90%, rgba(255, 236, 226, 0.35) 0px, transparent 52%);
+      background-attachment: fixed;
+      color: #141413;
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: -0.025em;
+    }
+    .hairline {
+      border: 1px solid rgba(20, 20, 19, 0.06);
+    }
+    .bento-shell {
+      background: rgba(255, 255, 255, 0.76);
+      backdrop-filter: blur(28px) saturate(175%);
+      -webkit-backdrop-filter: blur(28px) saturate(175%);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow:
+        0 18px 44px -20px rgba(20, 20, 19, 0.06),
+        0 2px 10px -3px rgba(20, 20, 19, 0.025);
+    }
+    .glass-pill-bar {
+      background: rgba(255, 255, 255, 0.62);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow: 0 4px 14px -6px rgba(20, 20, 19, 0.06);
+    }
+    /* Menus e Notificações com menor transparência e desfoque mais intenso para leitura nítida */
+    .frosted-menu {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(56px) saturate(210%);
+      -webkit-backdrop-filter: blur(56px) saturate(210%);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow:
+        0 26px 58px -14px rgba(15, 23, 42, 0.22),
+        0 6px 20px -4px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    }
+    .frosted-notif {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(64px) saturate(215%);
+      -webkit-backdrop-filter: blur(64px) saturate(215%);
+      border: 1px solid rgba(255, 255, 255, 0.98);
+      box-shadow:
+        0 28px 64px -14px rgba(15, 23, 42, 0.24),
+        0 8px 22px -4px rgba(15, 23, 42, 0.09),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+    .glass-popup {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(54px) saturate(205%);
+      -webkit-backdrop-filter: blur(54px) saturate(205%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 30px 70px -18px rgba(15, 23, 42, 0.24),
+        0 6px 20px -6px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .glass-popup-dark {
+      background: rgba(20, 20, 23, 0.86);
+      backdrop-filter: blur(54px) saturate(195%);
+      -webkit-backdrop-filter: blur(54px) saturate(195%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 32px 80px -18px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .frosted-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 13px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #141413;
+      text-align: left;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+    .frosted-item:hover {
+      background-color: rgba(20, 20, 19, 0.06);
+    }
+    /* Barra superior mantida exatamente com a mesma transparência (0.44) e blur (28px) */
+    .liquid-topbar {
+      background: rgba(238, 238, 234, 0.44);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 4px 24px -12px rgba(20, 20, 19, 0.05);
+    }
+    .drawer-glass {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.62) 0%,
+        rgba(248, 250, 246, 0.56) 55%,
+        rgba(255, 255, 255, 0.64) 100%
+      );
+      backdrop-filter: blur(36px) saturate(190%);
+      -webkit-backdrop-filter: blur(36px) saturate(190%);
+      border-right: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow:
+        22px 0 56px -22px rgba(20, 20, 19, 0.16),
+        inset -1px 0 0 rgba(255, 255, 255, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    .drawer-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #4A4A46;
+      text-decoration: none;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .drawer-link:hover {
+      background-color: rgba(20, 20, 19, 0.06);
+      color: #141413;
+    }
+    .drawer-link.active {
+      background-color: #141413;
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 6px 16px -6px rgba(20, 20, 19, 0.28);
+    }
+    .flowsocial-hero-card {
+      background:
+        radial-gradient(circle at 88% 16%, rgba(186, 230, 253, 0.85) 0%, transparent 54%),
+        radial-gradient(circle at 14% 88%, rgba(251, 207, 232, 0.85) 0%, transparent 58%),
+        linear-gradient(145deg, #F5F3FF 0%, #FDF2F8 54%, #EFF6FF 100%);
+    }
+
+    /* ===================================================================== */
+    /* DARK MODE OVERRIDES                                                   */
+    /* ===================================================================== */
+    html.dark body {
+      background-color: #0E0E11;
+      background-image:
+        radial-gradient(at 12% 8%, rgba(255, 59, 0, 0.08) 0px, transparent 46%),
+        radial-gradient(at 88% 12%, rgba(56, 189, 248, 0.07) 0px, transparent 46%),
+        radial-gradient(at 50% 92%, rgba(139, 92, 246, 0.07) 0px, transparent 52%);
+      color: #F4F3EF;
+    }
+    html.dark .liquid-topbar {
+      background: rgba(18, 18, 22, 0.44);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 4px 24px -12px rgba(0, 0, 0, 0.45);
+    }
+    html.dark .bento-shell {
+      background: rgba(24, 24, 28, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow:
+        0 20px 48px -20px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    html.dark .glass-pill-bar {
+      background: rgba(30, 30, 35, 0.66);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.4);
+    }
+    html.dark .glass-pill-bar:hover {
+      background: rgba(42, 42, 48, 0.86);
+    }
+    html.dark .frosted-menu {
+      background: rgba(24, 24, 29, 0.91);
+      backdrop-filter: blur(58px) saturate(210%);
+      -webkit-backdrop-filter: blur(58px) saturate(210%);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow:
+        0 28px 64px -14px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+    html.dark .frosted-notif {
+      background: rgba(22, 22, 27, 0.95);
+      backdrop-filter: blur(64px) saturate(215%);
+      -webkit-backdrop-filter: blur(64px) saturate(215%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow:
+        0 30px 68px -14px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    html.dark .glass-popup {
+      background: rgba(24, 24, 29, 0.91);
+      backdrop-filter: blur(56px) saturate(205%);
+      -webkit-backdrop-filter: blur(56px) saturate(205%);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow:
+        0 32px 74px -16px rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+    html.dark .drawer-glass {
+      background: linear-gradient(
+        180deg,
+        rgba(22, 22, 28, 0.66) 0%,
+        rgba(18, 18, 24, 0.62) 55%,
+        rgba(24, 24, 30, 0.68) 100%
+      );
+      backdrop-filter: blur(38px) saturate(190%);
+      -webkit-backdrop-filter: blur(38px) saturate(190%);
+      border-right: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        24px 0 60px -20px rgba(0, 0, 0, 0.58),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    html.dark .drawer-link {
+      color: #A6A5A0;
+    }
+    html.dark .drawer-link:hover {
+      background-color: rgba(255, 255, 255, 0.08);
+      color: #F4F3EF;
+    }
+    html.dark .drawer-link.active {
+      background-color: #F4F3EF;
+      color: #141413;
+    }
+    html.dark .frosted-item {
+      color: #F4F3EF;
+    }
+    html.dark .frosted-item:hover {
+      background-color: rgba(255, 255, 255, 0.09);
+    }
+    html.dark .flowsocial-hero-card {
+      background:
+        radial-gradient(circle at 88% 16%, rgba(56, 189, 248, 0.22) 0%, transparent 56%),
+        radial-gradient(circle at 14% 88%, rgba(236, 72, 153, 0.24) 0%, transparent 58%),
+        linear-gradient(145deg, #1E1A2E 0%, #261928 54%, #172030 100%);
+      border-color: rgba(255, 255, 255, 0.11);
+    }
+    html.dark .pastel-bento-card {
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    html.dark .tool-card {
+      background: rgba(255, 255, 255, 0.045);
+      border-color: rgba(255, 255, 255, 0.07);
+    }
+    html.dark .tool-card:hover {
+      background: rgba(255, 255, 255, 0.085);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+    html.dark .tool-card:hover .arrow-btn {
+      background-color: #F4F3EF;
+      color: #141413;
+    }
+    html.dark .text-ink { color: #F4F3EF !important; }
+    html.dark .text-ink\/85 { color: rgba(244, 243, 239, 0.85) !important; }
+    html.dark .text-ink\/80 { color: rgba(244, 243, 239, 0.8) !important; }
+    html.dark .text-ink\/75 { color: rgba(244, 243, 239, 0.75) !important; }
+    html.dark .text-ink\/70 { color: rgba(244, 243, 239, 0.7) !important; }
+    html.dark .text-ink\/65 { color: rgba(244, 243, 239, 0.65) !important; }
+    html.dark .text-ink\/60 { color: rgba(244, 243, 239, 0.6) !important; }
+    html.dark .text-ink\/50 { color: rgba(244, 243, 239, 0.5) !important; }
+    html.dark .text-ink\/40 { color: rgba(244, 243, 239, 0.4) !important; }
+    html.dark .text-muted { color: #A1A09A !important; }
+    html.dark .text-muted\/80 { color: rgba(161, 160, 154, 0.8) !important; }
+    html.dark .text-muted\/75 { color: rgba(161, 160, 154, 0.75) !important; }
+    html.dark .bg-canvas { background-color: #0E0E11 !important; }
+    html.dark .bg-\[\#F4F4F1\],
+    html.dark .bg-\[\#F6F6F4\] {
+      background-color: rgba(255, 255, 255, 0.065) !important;
+    }
+    html.dark .hover\:bg-\[\#ECECE8\]:hover {
+      background-color: rgba(255, 255, 255, 0.12) !important;
+    }
+    html.dark .bg-surfaceMuted,
+    html.dark .bg-surfaceMuted\/80 {
+      background-color: rgba(255, 255, 255, 0.09) !important;
+    }
+    html.dark .border-black\/\[0\.06\],
+    html.dark .border-black\/\[0\.05\],
+    html.dark .border-black\/\[0\.04\] {
+      border-color: rgba(255, 255, 255, 0.09) !important;
+    }
+    html.dark .divide-black\/\[0\.06\] > :not([hidden]) ~ :not([hidden]) {
+      border-color: rgba(255, 255, 255, 0.09) !important;
+    }
+    html.dark .bg-black\/\[0\.06\],
+    html.dark .bg-black\/\[0\.05\],
+    html.dark .bg-black\/\[0\.04\] {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    html.dark .hover\:bg-black\/\[0\.05\]:hover,
+    html.dark .hover\:bg-black\/\[0\.06\]:hover,
+    html.dark .hover\:bg-black\/10:hover {
+      background-color: rgba(255, 255, 255, 0.11) !important;
+    }
+    html.dark .bg-white\/90,
+    html.dark .bg-white\/85,
+    html.dark .bg-white\/80,
+    html.dark .bg-white\/75,
+    html.dark .bg-white\/70,
+    html.dark .bg-white\/65,
+    html.dark .bg-white\/55 {
+      background-color: rgba(255, 255, 255, 0.085) !important;
+    }
+    html.dark .hover\:bg-white:hover,
+    html.dark .hover\:bg-white\/90:hover,
+    html.dark .hover\:bg-white\/85:hover,
+    html.dark .hover\:bg-white\/60:hover {
+      background-color: rgba(255, 255, 255, 0.15) !important;
+    }
+    html.dark .border-white,
+    html.dark .border-white\/85,
+    html.dark .border-white\/80,
+    html.dark .border-white\/75 {
+      border-color: rgba(255, 255, 255, 0.11) !important;
+    }
+    html.dark .ring-white,
+    html.dark .ring-white\/80,
+    html.dark .ring-canvas {
+      --tw-ring-color: rgba(255, 255, 255, 0.16) !important;
+    }
+    html.dark .bg-mintBg,
+    html.dark .bg-mintBg\/90 {
+      background-color: rgba(21, 128, 61, 0.22) !important;
+    }
+    html.dark .text-mintText {
+      color: #4ADE80 !important;
+    }
+    html.dark .ml-logo-stroke {
+      stroke: #F4F3EF;
+    }
+
+    .tool-card {
+      background: #F6F6F4;
+      border: 1px solid rgba(20, 20, 19, 0.035);
+      border-radius: 26px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.22s ease,
+                  background-color 0.22s ease;
+    }
+    .tool-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        190px circle at var(--mx, 50%) var(--my, 50%),
+        var(--app-glow, rgba(20, 20, 19, 0.14)),
+        transparent 72%
+      );
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .tool-card:hover::before {
+      opacity: 0.2;
+    }
+    .tool-card:hover {
+      background: #FFFFFF;
+      transform: translateY(-2px);
+      box-shadow:
+        0 16px 32px -16px var(--app-glow, rgba(20, 20, 19, 0.2)),
+        0 4px 14px -6px rgba(20, 20, 19, 0.06);
+      border-color: rgba(20, 20, 19, 0.09);
+    }
+    .tool-card:active {
+      transform: translateY(-1px) scale(0.988);
+    }
+    .pastel-bento-card {
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pastel-bento-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 20px 38px -18px rgba(20, 20, 19, 0.14);
+    }
+    .app-squircle {
+      width: 54px;
+      height: 54px;
+      border-radius: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid rgba(20, 20, 19, 0.07);
+      box-shadow:
+        0 10px 20px -10px var(--app-glow, rgba(20, 20, 19, 0.28)),
+        0 2px 6px -2px rgba(20, 20, 19, 0.07);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .app-squircle::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 22% 14%, rgba(255, 255, 255, 0.54) 0%, rgba(255, 255, 255, 0.08) 40%, transparent 64%),
+        linear-gradient(155deg, rgba(255, 255, 255, 0.28) 0%, transparent 48%, rgba(0, 0, 0, 0.12) 100%);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .app-squircle::after {
+      content: '';
+      position: absolute;
+      top: -60%;
+      left: -85%;
+      width: 55%;
+      height: 220%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: rotate(24deg);
+      transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 3;
+    }
+    .tool-card:hover .app-squircle {
+      transform: translateY(-1px) scale(1.07) rotate(-3deg);
+      box-shadow:
+        0 16px 28px -8px var(--app-glow, rgba(20, 20, 19, 0.44)),
+        0 4px 8px -2px rgba(20, 20, 19, 0.1),
+        inset 0 2px 2px rgba(255, 255, 255, 0.72),
+        inset 0 -2.5px 6px rgba(0, 0, 0, 0.18);
+    }
+    .tool-card:hover .app-squircle::after {
+      left: 140%;
+    }
+    .tool-card .arrow-btn {
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tool-card:hover .arrow-btn {
+      background-color: #141413;
+      color: #FFFFFF;
+      transform: translateX(2px);
+    }
+    .pin-btn {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+    }
+    .pin-btn:hover {
+      transform: scale(1.12);
+    }
+    .pin-btn:active {
+      transform: scale(0.9);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in {
+      animation: fadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-canvas text-ink">
+
+  <!-- SLIDE-OVER NAVIGATION DRAWER BACKDROP -->
+  <div
+    id="drawer-backdrop"
+    onclick="closeDrawer()"
+    class="fixed inset-0 z-50 bg-black/15 backdrop-blur-[4px] opacity-0 pointer-events-none transition-opacity duration-200"
+  ></div>
+
+  <!-- SLIDE-OVER LIQUID GLASS NAVIGATION DRAWER -->
+  <aside
+    id="nav-drawer"
+    aria-label="Menu de navegação"
+    class="fixed top-0 left-0 bottom-0 z-50 w-[290px] max-w-[85vw] drawer-glass flex flex-col justify-between p-5 -translate-x-full transition-transform duration-300 ease-out"
+  >
+    <div class="space-y-6">
+      <!-- Drawer Header -->
+      <div class="flex items-center justify-between gap-2 pb-4 border-b border-black/[0.06]">
+        <a href="./index.html" class="inline-flex items-center gap-2 no-underline">
+          <svg class="h-6 w-6 shrink-0 text-ink" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <g class="ml-logo-stroke" transform="translate(32, 32)" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" fill="none">
+              <ellipse cx="0" cy="0" rx="10.5" ry="27.5" />
+              <ellipse cx="0" cy="0" rx="10.5" ry="27.5" transform="rotate(60)" />
+              <ellipse cx="0" cy="0" rx="10.5" ry="27.5" transform="rotate(-60)" />
+            </g>
+          </svg>
+          <span class="font-display font-extrabold text-[15px] tracking-tight text-ink uppercase">Martin Luz</span>
+        </a>
+        <button
+          type="button"
+          onclick="closeDrawer()"
+          class="w-8 h-8 rounded-full bg-surfaceMuted/80 hover:bg-black/10 flex items-center justify-center text-ink transition"
+          aria-label="Fechar menu"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="space-y-1">
+        <a href="./index.html" class="drawer-link active">
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5z" />
+          </svg>
+          <span>Início</span>
+        </a>
+        <button type="button" onclick="closeDrawer(); scrollToTools();" class="drawer-link w-full text-left">
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="2" />
+            <rect x="14" y="3" width="7" height="7" rx="2" />
+            <rect x="3" y="14" width="7" height="7" rx="2" />
+            <rect x="14" y="14" width="7" height="7" rx="2" />
+          </svg>
+          <span>Ferramentas</span>
+          <span class="ml-auto px-2 py-0.5 rounded-full bg-surfaceMuted text-muted text-[10px] font-bold">17</span>
+        </button>
+        <a href="./flowsocial.html" class="drawer-link">
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+          <span>Social ML</span>
+        </a>
+        <a href="./flownotas.html" class="drawer-link">
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="8" y1="13" x2="16" y2="13" />
+            <line x1="8" y1="17" x2="13" y2="17" />
+          </svg>
+          <span>RH & Notas</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Footer inside Drawer: Subtle Admin Link + User Info -->
+    <div class="space-y-3 pt-4 border-t border-black/[0.06]">
+      <a href="./admin.html" class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-muted hover:text-ink hover:bg-white/60 transition no-underline">
+        <span class="inline-flex items-center gap-2.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          <span>Painel Admin</span>
+        </span>
+        <svg class="w-3.5 h-3.5 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="m9 18 6-6-6-6" />
+        </svg>
+      </a>
+
+      <div class="p-2.5 rounded-2xl bg-white/55 border border-white/75 flex items-center gap-3">
+        <img
+          id="drawer-avatar-img"
+          src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80"
+          onerror="this.src='https://placehold.co/80x80/141413/FFFFFF?text=MC'"
+          alt="Avatar do colaborador"
+          class="w-9 h-9 rounded-full object-cover ring-2 ring-white shrink-0"
+        />
+        <div class="min-w-0 flex-1">
+          <div id="drawer-user-name" class="text-xs font-bold text-ink truncate">Mariana Costa</div>
+          <div id="drawer-user-role" class="text-[11px] text-muted truncate">Criação & Design</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- TOP BAR (3-COLUMN GRID FOR TRUE CENTERING) -->
+  <header class="w-full sticky top-0 z-30 liquid-topbar">
+    <div class="w-full max-w-[1360px] mx-auto px-4 sm:px-8 h-16 grid grid-cols-3 items-center gap-2">
+      <!-- Left: Hamburger Menu Button + Quick Notes Pill -->
+      <div class="flex items-center justify-start gap-2">
+        <button
+          type="button"
+          onclick="openDrawer()"
+          class="w-10 h-10 rounded-full glass-pill-bar hover:bg-white/85 flex items-center justify-center text-ink transition shrink-0"
+          aria-label="Abrir menu"
+        >
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+            <line x1="4" y1="8" x2="20" y2="8" />
+            <line x1="4" y1="16" x2="20" y2="16" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          id="btn-quick-notes"
+          onclick="openQuickNotesModal()"
+          class="inline-flex items-center gap-2 h-10 pl-2 pr-3 rounded-full glass-pill-bar hover:bg-white/85 hover:border-amber-400/60 hover:-translate-y-0.5 transition group shrink-0"
+          title="Abrir minhas tarefas de hoje"
+        >
+          <span class="w-6 h-6 rounded-full flex items-center justify-center shrink-0" style="background: linear-gradient(135deg, #FEF08A 0%, #FDBA74 55%, #FB923C 100%);">
+            <svg class="w-3.5 h-3.5 text-[#141413]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 11l3 3L22 4" />
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+            </svg>
+          </span>
+          <span class="font-display text-xs font-extrabold text-ink">Notas</span>
+          <span id="top-notes-count-badge" class="px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold leading-none">2</span>
+        </button>
+
+        <!-- Compact Notification-Style Popover Anchored Directly Below "Notas" -->
+        <div
+          id="quick-notes-modal"
+          class="hidden fixed top-16 left-4 w-[330px] max-w-[calc(100vw-2rem)] frosted-notif rounded-[24px] p-3.5 space-y-3 z-50 animate-in"
+        >
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-black/[0.06]">
+            <div class="flex items-center gap-2">
+              <span class="font-display text-xs font-extrabold text-ink">Tarefas de Hoje</span>
+              <span id="notes-todo-progress" class="px-2 py-0.5 rounded-full bg-black/[0.05] text-[10px] font-mono font-bold text-ink">0/0</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                id="btn-clear-done-todos"
+                onclick="clearCompletedQuickTodos()"
+                class="hidden text-[10px] font-bold text-muted hover:text-brandOrange transition"
+              >
+                Limpar feitas
+              </button>
+              <button
+                type="button"
+                onclick="closeModal('quick-notes-modal')"
+                class="w-6 h-6 rounded-full hover:bg-black/[0.06] flex items-center justify-center text-muted hover:text-ink transition"
+                aria-label="Fechar tarefas"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <form onsubmit="addQuickTodo(event)" class="flex items-center gap-1.5 bg-white/80 border border-black/[0.06] rounded-full pl-3.5 pr-1 py-1 focus-within:bg-white focus-within:border-ink/25 transition">
+            <input
+              id="inp-quick-todo"
+              type="text"
+              maxlength="140"
+              placeholder="Nova tarefa rápida..."
+              class="w-full bg-transparent text-xs font-medium text-ink placeholder:text-muted/75 focus:outline-none"
+            />
+            <button
+              type="submit"
+              class="w-7 h-7 rounded-full bg-ink hover:bg-brandOrange text-white flex items-center justify-center shrink-0 transition"
+              aria-label="Adicionar tarefa"
+              title="Adicionar tarefa"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </button>
+          </form>
+
+          <div id="quick-todos-list" class="space-y-1.5 max-h-64 overflow-y-auto no-scrollbar"></div>
+        </div>
+      </div>
+
+      <!-- Center: Martin Luz WORKSPACE Lockup -->
+      <div class="flex items-center justify-center">
+        <a href="./index.html" class="inline-flex items-center gap-2 sm:gap-2.5 no-underline select-none group">
+          <svg class="w-7 h-7 sm:w-8 sm:h-8 shrink-0 text-ink transition-transform duration-300 group-hover:rotate-12" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <g class="ml-logo-stroke" transform="translate(32, 32)" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" fill="none">
+              <ellipse cx="0" cy="0" rx="10.5" ry="27.5" />
+              <ellipse cx="0" cy="0" rx="10.5" ry="27.5" transform="rotate(60)" />
+              <ellipse cx="0" cy="0" rx="10.5" ry="27.5" transform="rotate(-60)" />
+            </g>
+          </svg>
+          <span class="font-display font-extrabold text-sm sm:text-[18px] tracking-tight text-ink uppercase whitespace-nowrap">
+            MARTIN LUZ
+          </span>
+          <span class="px-2.5 py-1 rounded-full bg-brandRed text-white font-display font-extrabold text-[9px] sm:text-[10px] tracking-[0.12em] uppercase leading-none shadow-2xs">
+            WORKSPACE
+          </span>
+        </a>
+      </div>
+
+      <!-- Right: Team Online Pill + Theme Toggle + Notification Bell + Profile Menu -->
+      <div class="flex items-center justify-end gap-2 sm:gap-2.5">
+        <!-- BFF Overlapping Online Team Pill -->
+        <button
+          type="button"
+          onclick="openTeamModal()"
+          title="Ver equipe online (14 ativos)"
+          class="hidden md:inline-flex items-center gap-2 h-10 pl-2 pr-2.5 rounded-full glass-pill-bar hover:bg-white/85 transition"
+        >
+          <div class="flex items-center -space-x-2">
+            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&q=80" onerror="this.src='https://placehold.co/64x64/141413/FFFFFF?text=MC'" alt="MC" class="w-6 h-6 rounded-full object-cover ring-2 ring-white" />
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80" onerror="this.src='https://placehold.co/64x64/141413/FFFFFF?text=LA'" alt="LA" class="w-6 h-6 rounded-full object-cover ring-2 ring-white" />
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80" onerror="this.src='https://placehold.co/64x64/141413/FFFFFF?text=CF'" alt="CF" class="w-6 h-6 rounded-full object-cover ring-2 ring-white" />
+          </div>
+          <span class="w-5 h-5 rounded-full bg-black/[0.06] text-ink text-[10px] font-bold flex items-center justify-center">+11</span>
+        </button>
+
+        <!-- Dark Mode Toggle Button -->
+        <button
+          type="button"
+          id="btn-theme-toggle"
+          onclick="toggleDarkMode()"
+          class="w-10 h-10 rounded-full glass-pill-bar hover:bg-white/85 flex items-center justify-center text-ink transition"
+          aria-label="Alternar modo escuro"
+          title="Alternar tema claro / escuro"
+        >
+          <!-- Moon Icon (shown in light mode) -->
+          <svg id="icon-theme-moon" class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <!-- Sun Icon (shown in dark mode) -->
+          <svg id="icon-theme-sun" class="hidden w-[18px] h-[18px] text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5" />
+            <line x1="12" y1="1" x2="12" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="23" />
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+            <line x1="1" y1="12" x2="3" y2="12" />
+            <line x1="21" y1="12" x2="23" y2="12" />
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+          </svg>
+        </button>
+
+        <!-- Notification Bell (High-Legibility Frosted Popover) -->
+        <div class="relative">
+          <button
+            type="button"
+            id="btn-notif-bell"
+            onclick="toggleNotifications()"
+            class="w-10 h-10 rounded-full glass-pill-bar hover:bg-white/85 flex items-center justify-center text-ink transition relative"
+            aria-label="Notificações"
+          >
+            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+            <span id="notif-dot" class="w-2 h-2 rounded-full bg-brandOrange absolute top-2.5 right-2.5"></span>
+          </button>
+
+          <!-- Read-only High-Contrast Frosted Notifications Popover -->
+          <div id="notif-dropdown" class="hidden absolute right-0 mt-2.5 w-80 frosted-notif rounded-[22px] p-2.5 overflow-hidden z-40 animate-in">
+            <div class="px-3 py-2 border-b border-black/[0.06] flex items-center justify-between">
+              <span class="font-display text-xs font-extrabold text-ink">Notificações</span>
+              <span class="px-2 py-0.5 rounded-full bg-black/[0.05] text-[10px] font-semibold text-muted">Recentes</span>
+            </div>
+            <div id="notif-list" class="pt-1.5 space-y-1 max-h-72 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- User Avatar Button + Frosted Compact Profile Dropdown Menu -->
+        <div class="relative shrink-0">
+          <button
+            type="button"
+            id="btn-profile-menu"
+            onclick="toggleProfileMenu()"
+            aria-label="Menu do perfil"
+            title="Perfil, API Gemini e Sair"
+            class="relative w-10 h-10 rounded-full overflow-hidden ring-2 ring-white shadow-card hover:ring-brandOrange/60 transition focus:outline-none block"
+          >
+            <img
+              id="top-avatar-img"
+              src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80"
+              onerror="this.src='https://placehold.co/80x80/141413/FFFFFF?text=MC'"
+              alt="Mariana Costa"
+              class="w-full h-full object-cover"
+            />
+          </button>
+
+          <!-- Frosted Compact Profile Popover Menu -->
+          <div
+            id="profile-dropdown"
+            class="hidden absolute right-0 mt-2.5 w-64 frosted-menu rounded-[22px] p-2 overflow-hidden z-40 animate-in"
+          >
+            <!-- User Summary -->
+            <div class="px-3 py-2.5 mb-1 border-b border-black/[0.06] flex items-center gap-2.5">
+              <img
+                id="menu-avatar-img"
+                src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80"
+                onerror="this.src='https://placehold.co/80x80/141413/FFFFFF?text=MC'"
+                alt="Avatar"
+                class="w-9 h-9 rounded-full object-cover ring-2 ring-white shrink-0"
+              />
+              <div class="min-w-0 flex-1">
+                <div id="menu-user-name" class="font-display text-xs font-extrabold text-ink truncate">Mariana Costa</div>
+                <div id="menu-user-email" class="text-[11px] text-muted truncate">mariana.costa@martinluz.com.br</div>
+              </div>
+            </div>
+
+            <div class="space-y-0.5">
+              <button
+                type="button"
+                onclick="openProfileModal()"
+                class="frosted-item group"
+              >
+                <svg class="w-[17px] h-[17px] text-ink/80 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+                <span class="flex-1">Editar perfil</span>
+                <svg class="w-3.5 h-3.5 text-muted/60 group-hover:translate-x-0.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                onclick="openGeminiApiModal()"
+                class="frosted-item group"
+              >
+                <svg class="w-[17px] h-[17px] text-brandOrange shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+                  <path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z" />
+                </svg>
+                <span class="flex-1">API do Gemini</span>
+                <span id="menu-gemini-badge" class="px-2 py-0.5 rounded-full bg-black/[0.05] text-muted text-[10px] font-bold">Configurar</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="toggleDarkMode()"
+                class="frosted-item group"
+              >
+                <svg class="w-[17px] h-[17px] text-ink/80 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+                <span class="flex-1">Aparência</span>
+                <span id="menu-theme-badge" class="px-2 py-0.5 rounded-full bg-black/[0.05] text-muted text-[10px] font-bold">Claro</span>
+              </button>
+
+              <div class="pt-1 mt-1 border-t border-black/[0.06]">
+                <button
+                  type="button"
+                  onclick="handleLogout()"
+                  class="frosted-item text-rose-600 hover:bg-rose-500/10"
+                >
+                  <svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" y1="12" x2="9" y2="12" />
+                  </svg>
+                  <span class="flex-1 font-semibold">Sair</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="w-full max-w-[1360px] mx-auto px-4 sm:px-8 pt-6 sm:pt-8 pb-16 space-y-6 sm:space-y-7">
+
+    <!-- HERO SECTION -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+      <!-- Left: Bento Greeting Shell -->
+      <div class="lg:col-span-7 bento-shell rounded-[34px] p-6 sm:p-8 flex flex-col justify-between gap-5">
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <div class="inline-flex items-center gap-2.5">
+            <img
+              id="hero-pill-avatar-img"
+              src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80"
+              onerror="this.src='https://placehold.co/80x80/141413/FFFFFF?text=MC'"
+              alt="Colaborador"
+              class="w-11 h-11 rounded-full object-cover ring-2 ring-white shadow-card shrink-0"
+            />
+            <div class="inline-flex items-center gap-3 pl-4 pr-2.5 py-2 rounded-full bg-[#F4F4F1] border border-black/[0.04]">
+              <div class="leading-tight">
+                <div class="font-display text-xs font-extrabold text-ink flex items-center gap-1.5">
+                  <span id="hero-pill-user-name">Olá, Mariana Costa</span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-mintText"></span>
+                </div>
+                <div id="hero-pill-user-role" class="text-[11px] text-muted">Criação &amp; Design · 17 apps ativos</div>
+              </div>
+              <button
+                type="button"
+                onclick="openProfileModal()"
+                class="w-7 h-7 rounded-full hover:bg-black/[0.06] flex items-center justify-center text-ink/70 transition"
+                title="Editar perfil"
+                aria-label="Editar perfil"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                  <circle cx="12" cy="5" r="1.8" />
+                  <circle cx="12" cy="12" r="1.8" />
+                  <circle cx="12" cy="19" r="1.8" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <span class="text-[11px] font-semibold text-muted px-3 py-1.5 rounded-full bg-[#F6F6F4]">
+            Sexta, 18 de Dez
+          </span>
+        </div>
+
+        <div class="space-y-2">
+          <h1 class="font-display text-3xl sm:text-[42px] font-extrabold text-ink leading-[1.08] tracking-tight">
+            Vamos <span class="text-brandOrange">criar</span> algo<br class="hidden sm:inline" />
+            incrível hoje, <span id="hero-first-name">Mariana</span>.
+          </h1>
+          <p class="text-xs sm:text-sm text-muted max-w-xl leading-relaxed">
+            Suas demandas, comunicados oficiais e ferramentas da Martin Luz organizados para o seu fluxo diário.
+          </p>
+        </div>
+      </div>
+
+      <!-- Right: FlowSocial Live Pastel Bento Card -->
+      <div class="lg:col-span-5">
+        <div class="pastel-bento-card flowsocial-hero-card h-full p-6 sm:p-7 flex flex-col justify-between gap-5 group shadow-soft">
+          <div class="flex items-start justify-between gap-3">
+            <a href="./flowsocial.html" class="flex items-center gap-3 min-w-0 no-underline flex-1">
+              <div class="w-12 h-12 rounded-2xl bg-white/90 shadow-card flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <svg class="w-7 h-7" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                  <path d="M26 39L35.5 28.5C39.8 23.8 39.6 16.4 35.1 12.6C31.1 9.2 25.5 10.6 23.5 15.2C21.5 10.6 15.9 9.2 11.9 12.6C7.4 16.4 7.2 23.8 11.5 28.5L23.5 39.5L27.2 33.8" stroke="#EC4899" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-display text-base font-extrabold text-ink">FlowSocial</span>
+                  <span id="flowsocial-new-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/85 text-pink-600 text-[10px] font-bold shadow-2xs">
+                    <span class="w-1.5 h-1.5 rounded-full bg-pink-500 animate-pulse"></span>
+                    3 novidades
+                  </span>
+                </div>
+                <p class="text-xs text-ink/65 truncate">Mural de conquistas, cases &amp; time</p>
+              </div>
+            </a>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onclick="openQuickFlowSocialModal()"
+                class="h-9 px-3 rounded-full bg-white/90 hover:bg-ink hover:text-white text-ink text-xs font-display font-bold inline-flex items-center gap-1.5 shadow-2xs transition"
+                title="Criar post rápido no FlowSocial"
+              >
+                <svg class="w-3.5 h-3.5 text-pink-600 group-hover:text-pink-400 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                <span>Postar</span>
+              </button>
+
+              <a
+                href="./flowsocial.html"
+                aria-label="Abrir FlowSocial"
+                class="w-9 h-9 rounded-full bg-ink text-white flex items-center justify-center shrink-0 hover:bg-brandOrange hover:scale-105 transition no-underline"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="7" y1="17" x2="17" y2="7" />
+                  <polyline points="8 7 17 7 17 16" />
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <a href="./flowsocial.html" class="space-y-2 no-underline block">
+            <div class="bg-white/85 backdrop-blur-md rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2.5 border border-white">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <img
+                  src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=80&q=80"
+                  onerror="this.src='https://placehold.co/64x64/141413/FFFFFF?text=BN'"
+                  alt="Beatriz"
+                  class="w-7 h-7 rounded-full object-cover shrink-0"
+                />
+                <p id="flowsocial-latest-msg" class="text-xs text-ink font-medium truncate">
+                  <strong class="font-bold">Beatriz</strong> destacou <strong class="font-bold">Lucas Andrade</strong>
+                </p>
+              </div>
+              <span class="text-[10px] font-semibold text-pink-600 dark:text-pink-300 bg-pink-50 dark:bg-pink-500/20 px-2 py-0.5 rounded-full shrink-0">Kudos</span>
+            </div>
+
+            <div class="bg-white/70 backdrop-blur-md rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2.5 border border-white/80">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-7 h-7 rounded-full bg-ink text-white text-[10px] font-display font-extrabold flex items-center justify-center shrink-0">RH</span>
+                <p class="text-xs text-ink/85 font-medium truncate">
+                  Boas-vindas no time para <strong class="font-bold text-ink">Sofia Martins</strong>
+                </p>
+              </div>
+              <svg class="w-3.5 h-3.5 text-ink/50 shrink-0 group-hover:translate-x-0.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- RH ANNOUNCEMENTS -->
+    <section id="rh-announcements-section">
+      <div
+        id="rh-minimized-bar"
+        class="hidden glass-pill-bar rounded-[26px] px-5 py-3.5 flex items-center justify-between gap-3 flex-wrap animate-in"
+      >
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-9 h-9 rounded-full bg-white/80 text-ink flex items-center justify-center shrink-0 shadow-2xs">
+            <svg class="w-4 h-4 text-brandOrange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m3 11 18-5v12L3 14v-3z" />
+              <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-display text-xs sm:text-sm font-bold text-ink">Comunicados do RH</span>
+              <span id="rh-min-status-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-mintBg text-mintText text-[10px] font-bold">
+                ✓ Tudo lido
+              </span>
+            </div>
+            <p id="rh-min-summary" class="text-[11px] text-muted truncate">
+              Você está em dia com os avisos da Martin Luz. Quando houver novidades, este card abrirá automaticamente.
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onclick="setRhMinimized(false)"
+          class="px-4 py-2 rounded-full bg-white/80 hover:bg-ink hover:text-white text-ink text-xs font-display font-bold inline-flex items-center gap-1.5 shrink-0 transition shadow-2xs"
+        >
+          <span>Rever comunicados</span>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="rh-expanded-container" class="animate-in">
+        <div
+          id="rh-featured-card"
+          class="relative rounded-[34px] border border-white/85 shadow-soft overflow-hidden transition-colors duration-300"
+          style="background-color: #EBF0E8;"
+        >
+          <div
+            onclick="openAnnouncementModal()"
+            class="relative md:absolute md:top-0 md:right-0 md:bottom-0 w-full md:w-[42%] lg:w-[45%] h-48 md:h-auto overflow-hidden cursor-pointer group z-0"
+          >
+            <img
+              id="rh-card-img"
+              src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80"
+              onerror="this.src='https://placehold.co/640x400/141413/FFFFFF?text=Comunicado+RH'"
+              alt="Foto do comunicado do RH"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            <div
+              id="rh-card-img-fade"
+              class="pointer-events-none absolute inset-0"
+              style="background: linear-gradient(90deg, #EBF0E8 0%, rgba(235, 240, 232, 0.35) 36%, rgba(235, 240, 232, 0) 72%);"
+            ></div>
+          </div>
+
+          <div class="relative z-10 p-6 sm:p-7 space-y-5 pointer-events-none">
+            <div class="flex items-center justify-between gap-3 flex-wrap pointer-events-auto">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="inline-flex items-center gap-2 h-8 px-3.5 rounded-full glass-pill-bar text-ink text-xs font-display font-extrabold">
+                  <svg class="w-3.5 h-3.5 text-brandOrange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m3 11 18-5v12L3 14v-3z" />
+                    <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
+                  </svg>
+                  <span>Comunicado Oficial · RH</span>
+                </span>
+                <span id="rh-unread-badge" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-full glass-pill-bar text-brandOrange text-[11px] font-bold">
+                  <span class="w-1.5 h-1.5 rounded-full bg-brandOrange animate-pulse"></span>
+                  3 não lidos
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onclick="setRhMinimized(true)"
+                class="h-8 px-3.5 rounded-full glass-pill-bar hover:bg-ink hover:text-white text-ink text-[11px] font-bold inline-flex items-center gap-1.5 transition"
+                title="Minimizar comunicados"
+                aria-label="Minimizar comunicados"
+              >
+                <span>Minimizar</span>
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="18 15 12 9 6 15" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="flex flex-col md:flex-row items-stretch justify-between gap-6">
+              <div class="w-full md:w-[58%] lg:w-[60%] flex flex-col justify-between gap-5 min-w-0 pointer-events-auto">
+                <div class="space-y-2.5">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span id="rh-priority-pill" class="inline-flex items-center gap-1.5 h-7 px-3 rounded-full glass-pill-bar text-brandOrange text-[10px] font-extrabold">
+                      <span class="w-1.5 h-1.5 rounded-full bg-brandOrange"></span>
+                      Importante
+                    </span>
+                    <span id="rh-deadline-pill" class="inline-flex items-center h-7 px-3 rounded-full bg-ink text-white text-[10px] font-mono font-bold shadow-2xs">
+                      Prazo: 05 Jan
+                    </span>
+                    <span id="rh-meta-line" class="inline-flex items-center h-7 px-3 rounded-full glass-pill-bar text-[11px] font-semibold text-ink/75">
+                      18 Dez · People &amp; Culture
+                    </span>
+                  </div>
+
+                  <h2 id="rh-card-title" class="font-display text-xl sm:text-[26px] font-extrabold text-ink leading-snug max-w-2xl">
+                    Recesso de fim de ano e fechamento das Notas PJ
+                  </h2>
+
+                  <p id="rh-card-desc" class="text-xs sm:text-sm text-ink/75 leading-relaxed max-w-2xl line-clamp-2">
+                    Confira as datas de recesso da agência e o prazo de envio das notas fiscais para o ciclo de dezembro.
+                  </p>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 flex-wrap pt-1">
+                  <div class="inline-flex items-center gap-1 glass-pill-bar rounded-full p-1">
+                    <button
+                      type="button"
+                      id="btn-rh-mark-read"
+                      onclick="markCurrentRhAsRead()"
+                      class="h-8 px-3.5 rounded-full bg-ink hover:bg-brandOrange text-white text-[11px] font-display font-bold inline-flex items-center gap-1.5 transition"
+                    >
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                      <span id="lbl-rh-mark-read">Marcar como lido</span>
+                    </button>
+                    <button
+                      type="button"
+                      onclick="openAnnouncementModal()"
+                      class="h-8 px-3.5 rounded-full hover:bg-white/80 text-ink text-[11px] font-display font-bold inline-flex items-center gap-1 transition"
+                    >
+                      <span>Ler completo</span>
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                        <polyline points="12 5 19 12 12 19" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div class="relative z-20 inline-flex items-center gap-2 glass-pill-bar rounded-full px-2 py-1">
+                    <button
+                      type="button"
+                      onclick="stepRhNotice(-1)"
+                      class="w-7 h-7 rounded-full hover:bg-ink hover:text-white text-ink flex items-center justify-center transition"
+                      aria-label="Comunicado anterior"
+                    >
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12" />
+                        <polyline points="12 19 5 12 12 5" />
+                      </svg>
+                    </button>
+                    <div class="w-16 h-1.5 rounded-full bg-black/10 overflow-hidden">
+                      <div id="rh-progress-bar" class="h-full bg-ink rounded-full transition-all duration-300" style="width: 33.33%; margin-left: 0%;"></div>
+                    </div>
+                    <span id="rh-counter-pill" class="font-mono text-[11px] font-bold text-ink/75 pr-0.5">01 / 03</span>
+                    <button
+                      type="button"
+                      onclick="stepRhNotice(1)"
+                      class="w-7 h-7 rounded-full hover:bg-ink hover:text-white text-ink flex items-center justify-center transition"
+                      aria-label="Próximo comunicado"
+                    >
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                        <polyline points="12 5 19 12 12 19" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLICKUP QUICK OVERVIEW SECTION -->
+    <section id="clickup-section">
+      <div
+        id="clickup-minimized-bar"
+        class="hidden glass-pill-bar rounded-[26px] px-5 py-3.5 flex items-center justify-between gap-3 flex-wrap animate-in"
+      >
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-9 h-9 rounded-full bg-white/80 flex items-center justify-center shrink-0 shadow-2xs">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M5.5 11.4L12 5.4L18.5 11.4" stroke="#FF02F0" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M5 15.6C6.8 18.2 9.2 19.6 12 19.6C14.8 19.6 17.2 18.2 19 15.6" stroke="#7B68EE" stroke-width="3.2" stroke-linecap="round" />
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-display text-xs sm:text-sm font-bold text-ink">Meu ClickUp</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/80 text-[10px] font-bold text-ink">7 ativas · 3 para hoje</span>
+            </div>
+            <p class="text-[11px] text-muted truncate">
+              Resumo rápido das suas demandas, entregas de hoje e aprovações pendentes.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <a
+            href="https://app.clickup.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/65 hover:bg-white text-ink text-xs font-semibold transition no-underline"
+          >
+            <span>Abrir ClickUp ↗</span>
+          </a>
+          <button
+            type="button"
+            onclick="setClickUpMinimized(false)"
+            class="px-4 py-2 rounded-full bg-white/80 hover:bg-ink hover:text-white text-ink text-xs font-display font-bold inline-flex items-center gap-1.5 transition shadow-2xs"
+          >
+            <span>Expandir ClickUp</span>
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="clickup-expanded-container" class="bento-shell rounded-[34px] p-5 sm:p-7 space-y-5 animate-in">
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-full bg-[#F4F4F1] flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="cu-top" x1="4" y1="11" x2="20" y2="3" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#FF02F0" />
+                    <stop offset="1" stop-color="#FFC800" />
+                  </linearGradient>
+                  <linearGradient id="cu-bot" x1="4" y1="20" x2="20" y2="14" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#7B68EE" />
+                    <stop offset="1" stop-color="#49CCF9" />
+                  </linearGradient>
+                </defs>
+                <path d="M5.5 11.4L12 5.4L18.5 11.4" stroke="url(#cu-top)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M5 15.6C6.8 18.2 9.2 19.6 12 19.6C14.8 19.6 17.2 18.2 19 15.6" stroke="url(#cu-bot)" stroke-width="3.2" stroke-linecap="round" />
+              </svg>
+            </span>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="font-display text-base sm:text-lg font-extrabold text-ink">Meu ClickUp</h2>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#F4F4F1] text-[11px] font-bold text-ink">7 ativas</span>
+              </div>
+              <p class="text-xs text-muted">Visão rápida das suas entregas e aprovações do dia</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onclick="setClickUpMinimized(true)"
+              class="px-3.5 py-2 rounded-full bg-[#F4F4F1] hover:bg-black/10 text-ink text-[11px] font-bold inline-flex items-center gap-1.5 transition"
+              title="Minimizar seção do ClickUp"
+              aria-label="Minimizar seção do ClickUp"
+            >
+              <span>Minimizar</span>
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="18 15 12 9 6 15" />
+              </svg>
+            </button>
+
+            <a
+              href="https://app.clickup.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 pl-4 pr-2 py-1.5 rounded-full bg-[#F4F4F1] hover:bg-ink hover:text-white text-xs font-display font-bold text-ink transition no-underline group"
+            >
+              <span>Abrir ClickUp</span>
+              <span class="w-7 h-7 rounded-full bg-ink text-white group-hover:bg-white group-hover:text-ink flex items-center justify-center transition">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="7" y1="17" x2="17" y2="7" />
+                  <polyline points="8 7 17 7 17 16" />
+                </svg>
+              </span>
+            </a>
+          </div>
+        </div>
+
+        <div id="clickup-cards-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- TOOLS SECTION ("Suas Ferramentas") -->
+    <section id="tools-section" class="bento-shell rounded-[34px] p-5 sm:p-7 space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-full bg-[#F4F4F1] text-ink flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="2" />
+              <rect x="14" y="3" width="7" height="7" rx="2" />
+              <rect x="3" y="14" width="7" height="7" rx="2" />
+              <rect x="14" y="14" width="7" height="7" rx="2" />
+            </svg>
+          </span>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="font-display text-base sm:text-lg font-extrabold text-ink">Suas Ferramentas</h2>
+              <span id="tools-count-badge" class="px-2.5 py-0.5 rounded-full bg-[#F4F4F1] text-ink text-[11px] font-bold">17</span>
+            </div>
+            <p class="text-xs text-muted">Apps oficiais da Martin Luz · passe o mouse na estrela para fixar</p>
+          </div>
+        </div>
+
+        <div class="relative flex items-center bg-[#F6F6F4] border border-black/[0.04] rounded-full pl-4 pr-1.5 py-1.5 w-full lg:w-[330px] focus-within:bg-white focus-within:border-ink/20 focus-within:shadow-card transition shrink-0">
+          <input
+            id="inp-tools-search"
+            type="text"
+            placeholder="Buscar app ou categoria..."
+            oninput="handleSearch(this.value)"
+            class="w-full bg-transparent text-xs sm:text-[13px] font-medium text-ink placeholder:text-muted/80 focus:outline-none pr-2"
+          />
+          <button
+            type="button"
+            onclick="document.getElementById('inp-tools-search').focus()"
+            class="w-8 h-8 rounded-full bg-ink hover:bg-brandOrange text-white flex items-center justify-center shrink-0 transition"
+            aria-label="Buscar"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="20" y1="20" x2="16.2" y2="16.2" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="category-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+      <div id="tools-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5"></div>
+
+      <div id="empty-state" class="hidden bg-[#F6F6F4] rounded-[28px] p-12 text-center space-y-3">
+        <div class="w-11 h-11 rounded-full bg-white text-muted mx-auto flex items-center justify-center shadow-2xs">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="20" y1="20" x2="16.2" y2="16.2" />
+          </svg>
+        </div>
+        <p class="text-sm font-semibold text-ink">Nenhuma ferramenta encontrada</p>
+        <p class="text-xs text-muted">Tente buscar por outro nome ou limpar os filtros.</p>
+        <button
+          type="button"
+          onclick="resetFilters()"
+          class="px-4 py-2 rounded-full bg-ink text-white text-xs font-semibold hover:bg-black/85 transition"
+        >
+          Ver todas as ferramentas
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- READ-ONLY MODAL: FULL RH ANNOUNCEMENT -->
+  <div
+    id="announcement-modal"
+    onclick="if(event.target===this) closeModal('announcement-modal')"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/20 backdrop-blur-md"
+  >
+    <div class="glass-popup rounded-[30px] w-full max-w-lg overflow-hidden animate-in">
+      <div class="relative h-48 bg-ink overflow-hidden">
+        <img
+          id="modal-rh-img"
+          src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80"
+          onerror="this.src='https://placehold.co/960x400/141413/FFFFFF?text=Martin+Luz+RH'"
+          alt="Comunicado do RH"
+          class="w-full h-full object-cover"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#141413]/90 via-[#141413]/35 to-transparent"></div>
+        <button
+          type="button"
+          onclick="closeModal('announcement-modal')"
+          class="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/45 backdrop-blur-md text-white hover:bg-black/70 flex items-center justify-center transition"
+          aria-label="Fechar"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+        <div class="absolute bottom-4 left-6 right-6 flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2">
+            <span id="modal-rh-tag" class="px-3 py-1 rounded-full bg-white text-ink text-[10px] font-display font-bold tracking-wide">
+              Recesso &amp; Notas PJ
+            </span>
+            <span id="modal-rh-date" class="text-[11px] font-medium text-white/90">18 de Dezembro de 2026</span>
+          </div>
+          <span id="modal-rh-deadline" class="px-2.5 py-1 rounded-full bg-brandOrange text-white text-[10px] font-mono font-bold">
+            Prazo: 05 Jan
+          </span>
+        </div>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <h3 id="modal-rh-title" class="font-display text-lg sm:text-xl font-extrabold text-ink leading-snug">
+          Recesso de fim de ano e fechamento das Notas PJ
+        </h3>
+        <div id="modal-rh-body" class="text-xs sm:text-sm text-muted leading-relaxed space-y-3"></div>
+
+        <div class="pt-3 border-t border-black/[0.06] flex items-center justify-between gap-2 flex-wrap">
+          <span id="modal-rh-author" class="text-xs font-medium text-muted">Publicado por People &amp; Culture</span>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="markCurrentRhAsRead(); closeModal('announcement-modal');"
+              class="px-4 py-2 rounded-full bg-mintBg/90 text-mintText hover:bg-mintText hover:text-white text-xs font-display font-bold inline-flex items-center gap-1.5 transition"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              <span>Marcar como lido</span>
+            </button>
+            <button
+              type="button"
+              onclick="closeModal('announcement-modal')"
+              class="px-4 py-2 rounded-full bg-white/70 hover:bg-white text-ink text-xs font-display font-semibold transition"
+            >
+              Fechar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- READ-ONLY MODAL: ONLINE TEAM -->
+  <div
+    id="team-modal"
+    onclick="if(event.target===this) closeModal('team-modal')"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/20 backdrop-blur-md"
+  >
+    <div class="glass-popup rounded-[30px] w-full max-w-md p-6 space-y-4 animate-in">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <h3 class="font-display text-base font-bold text-ink">Equipe online</h3>
+          <span class="px-2.5 py-0.5 rounded-full bg-mintBg/90 text-mintText text-[11px] font-semibold">14 ativos</span>
+        </div>
+        <button
+          type="button"
+          onclick="closeModal('team-modal')"
+          class="w-8 h-8 rounded-full bg-white/70 hover:bg-white flex items-center justify-center text-ink transition"
+          aria-label="Fechar"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div id="team-list" class="divide-y divide-black/[0.06]"></div>
+    </div>
+  </div>
+
+  <!-- Hidden File Input for Profile Photo -->
+  <input id="inp-profile-photo-file" type="file" accept="image/*" class="hidden" onchange="handleProfilePhotoUpload(event)" />
+
+  <!-- MODAL: EDITAR PERFIL & FOTO -->
+  <div
+    id="profile-modal"
+    onclick="if(event.target===this) closeModal('profile-modal')"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/20 backdrop-blur-md"
+  >
+    <div class="glass-popup rounded-[30px] w-full max-w-md max-h-[90vh] overflow-y-auto no-scrollbar p-6 space-y-5 animate-in">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-base font-extrabold text-ink">Editar Perfil</h3>
+          <p class="text-[11px] text-muted">Envie sua foto ou escolha um avatar animado da biblioteca</p>
+        </div>
+        <button
+          type="button"
+          onclick="closeModal('profile-modal')"
+          class="w-8 h-8 rounded-full bg-white/70 hover:bg-white flex items-center justify-center text-ink transition"
+          aria-label="Fechar"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form onsubmit="saveProfileModal(event)" class="space-y-4">
+        <div class="flex items-center gap-4 p-3.5 rounded-2xl bg-white/55 border border-white/75">
+          <img
+            id="modal-profile-preview"
+            src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80"
+            onerror="this.src='https://placehold.co/80x80/141413/FFFFFF?text=MC'"
+            alt="Prévia da foto"
+            class="w-16 h-16 rounded-full object-cover ring-2 ring-white shadow-card shrink-0"
+          />
+          <div class="space-y-1.5 min-w-0">
+            <div class="text-xs font-bold text-ink">Foto ou Avatar Animado</div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button
+                type="button"
+                onclick="document.getElementById('inp-profile-photo-file').click()"
+                class="px-3 py-1.5 rounded-full bg-ink text-white hover:bg-brandOrange text-[11px] font-display font-bold transition"
+              >
+                Subir foto
+              </button>
+              <button
+                type="button"
+                onclick="openAvatarLibraryModal()"
+                class="px-3 py-1.5 rounded-full bg-white/80 text-brandOrange hover:bg-brandOrange hover:text-white text-[11px] font-display font-bold transition"
+              >
+                Avatares Animados
+              </button>
+              <button
+                type="button"
+                onclick="resetProfilePhoto()"
+                class="px-2.5 py-1.5 rounded-full bg-white/70 border border-white/80 text-[11px] font-semibold text-muted hover:text-ink transition"
+              >
+                Padrão
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <label class="block font-bold text-muted">Nome completo
+            <input
+              id="inp-prof-name"
+              type="text"
+              required
+              maxlength="60"
+              class="mt-1 w-full bg-white/65 border border-white/80 rounded-2xl px-3.5 py-2.5 text-sm font-semibold text-ink focus:outline-none focus:bg-white focus:border-ink/30"
+            />
+          </label>
+
+          <div class="block font-bold text-muted">
+            <div class="flex items-center justify-between gap-2">
+              <span>Cargo / Área</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/65 text-[10px] font-bold text-muted">
+                <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+                Somente Admin
+              </span>
+            </div>
+            <input
+              id="inp-prof-role"
+              type="text"
+              readonly
+              disabled
+              class="mt-1 w-full bg-black/[0.04] border border-black/[0.05] rounded-2xl px-3.5 py-2.5 text-sm font-semibold text-muted cursor-not-allowed select-none"
+            />
+          </div>
+
+          <label class="block font-bold text-muted">E-mail Google Corporativo
+            <input
+              id="inp-prof-email"
+              type="email"
+              maxlength="90"
+              class="mt-1 w-full bg-white/65 border border-white/80 rounded-2xl px-3.5 py-2.5 text-sm font-medium text-ink focus:outline-none focus:bg-white focus:border-ink/30"
+            />
+          </label>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button
+            type="button"
+            onclick="closeModal('profile-modal')"
+            class="px-4 py-2 rounded-full bg-white/70 hover:bg-white text-ink text-xs font-semibold transition"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 rounded-full bg-ink hover:bg-brandOrange text-white text-xs font-display font-bold transition"
+          >
+            Salvar alterações
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: BIBLIOTECA DE AVATARES ANIMADOS -->
+  <div
+    id="avatar-library-modal"
+    onclick="if(event.target===this) closeModal('avatar-library-modal')"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/45 backdrop-blur-md"
+  >
+    <div class="glass-popup-dark rounded-[32px] w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden text-white animate-in">
+      <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <h3 class="font-display text-base sm:text-lg font-extrabold text-white">Biblioteca de Avatares Animados</h3>
+          <p class="text-[11px] text-white/60">Pessoas diversas, animais, fofos, tech e engraçados</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="pickRandomAnimatedAvatar()"
+            class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-display font-bold text-white transition"
+          >
+            Surpreenda-me
+          </button>
+          <button
+            type="button"
+            onclick="closeModal('avatar-library-modal')"
+            class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition"
+            aria-label="Fechar biblioteca"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="avatar-lib-cats" class="px-6 py-3 border-b border-white/10 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0"></div>
+
+      <div id="avatar-lib-grid" class="flex-1 min-h-0 overflow-y-auto no-scrollbar p-6 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5"></div>
+
+      <div class="px-6 py-4 border-t border-white/10 flex items-center justify-between gap-3 flex-wrap shrink-0 bg-black/25">
+        <div class="flex items-center gap-3 min-w-0">
+          <img id="avatar-lib-selected-thumb" src="" alt="Avatar selecionado" class="w-11 h-11 rounded-full object-cover ring-2 ring-white/30 shrink-0" />
+          <div class="min-w-0">
+            <div id="avatar-lib-selected-name" class="font-display text-xs font-extrabold text-white truncate">Modelo 1</div>
+            <div id="avatar-lib-selected-cat" class="text-[11px] text-white/60 truncate">Pessoas · Animado</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="closeModal('avatar-library-modal')"
+            class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            onclick="confirmAnimatedAvatarSelection()"
+            class="px-5 py-2 rounded-full bg-brandOrange hover:bg-brandRed text-white text-xs font-display font-bold transition"
+          >
+            Usar este avatar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURAR API DO GEMINI -->
+  <div
+    id="gemini-api-modal"
+    onclick="if(event.target===this) closeModal('gemini-api-modal')"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/25 backdrop-blur-md"
+  >
+    <div class="glass-popup rounded-[30px] w-full max-w-md p-6 space-y-5 animate-in">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-2xl bg-brandOrange/15 text-brandOrange flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+            </svg>
+          </span>
+          <div>
+            <h3 class="font-display text-base font-extrabold text-ink">API do Gemini</h3>
+            <span id="modal-gemini-status" class="px-2.5 py-0.5 rounded-full bg-surfaceMuted text-muted text-[11px] font-bold">Não configurada</span>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="closeModal('gemini-api-modal')"
+          class="w-8 h-8 rounded-full bg-white/70 hover:bg-white flex items-center justify-center text-ink transition"
+          aria-label="Fechar"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <p class="text-xs text-muted leading-relaxed">
+        Salve sua chave do Google AI Studio para ativar recursos de IA em todas as ferramentas integradas do Workspace Martin Luz.
+      </p>
+
+      <form onsubmit="saveGeminiApiKey(event)" class="space-y-4">
+        <div class="flex items-center gap-2 bg-white/70 border border-white/85 rounded-2xl px-3.5 py-2 focus-within:bg-white focus-within:border-ink/30">
+          <input
+            id="inp-gemini-key"
+            type="password"
+            placeholder="AIzaSy..."
+            autocomplete="off"
+            class="w-full bg-transparent text-xs font-mono text-ink focus:outline-none"
+          />
+          <button
+            type="button"
+            id="btn-toggle-gemini-vis"
+            onclick="toggleGeminiKeyVisibility()"
+            class="text-[11px] font-bold text-muted hover:text-ink shrink-0"
+          >
+            Mostrar
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button
+            type="button"
+            id="btn-clear-gemini-key"
+            onclick="clearGeminiApiKey()"
+            class="hidden px-3.5 py-2 rounded-full bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 text-xs font-bold transition"
+          >
+            Desconectar
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button
+              type="button"
+              onclick="closeModal('gemini-api-modal')"
+              class="px-4 py-2 rounded-full bg-white/70 hover:bg-white text-ink text-xs font-semibold transition"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              class="px-5 py-2 rounded-full bg-ink hover:bg-brandOrange text-white text-xs font-display font-bold transition"
+            >
+              Salvar API
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CRIAR POST RÁPIDO NO FLOWSOCIAL -->
+  <div
+    id="quick-flowsocial-modal"
+    onclick="if(event.target===this) closeModal('quick-flowsocial-modal')"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/25 backdrop-blur-md"
+  >
+    <div class="glass-popup rounded-[30px] w-full max-w-md p-6 space-y-4 animate-in">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-2xl bg-pink-500/15 text-pink-600 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+          </span>
+          <div>
+            <h3 class="font-display text-base font-extrabold text-ink">Novo post no FlowSocial</h3>
+            <p class="text-[11px] text-muted">Publica direto no mural da equipe</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="closeModal('quick-flowsocial-modal')"
+          class="w-8 h-8 rounded-full bg-white/70 hover:bg-white flex items-center justify-center text-ink transition"
+          aria-label="Fechar"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form onsubmit="publishQuickFlowSocialPost(event)" class="space-y-3.5 text-xs">
+        <div class="flex items-center gap-2">
+          <select id="sel-quick-social-tag" class="bg-white/75 border border-white/85 rounded-2xl px-3 py-2 text-xs font-bold text-ink focus:outline-none">
+            <option value="Case Entregue">Case Entregue</option>
+            <option value="Meta Batida">Meta Batida</option>
+            <option value="Bastidores">Bastidores</option>
+            <option value="Conquista">Conquista</option>
+          </select>
+          <button
+            type="button"
+            onclick="document.getElementById('inp-quick-social-photo').click()"
+            class="px-3 py-2 rounded-2xl bg-white/75 border border-white/85 hover:bg-white text-ink font-bold transition"
+          >
+            + Foto
+          </button>
+          <input id="inp-quick-social-photo" type="file" accept="image/*" class="hidden" onchange="handleQuickSocialPhoto(event)" />
+        </div>
+
+        <div id="quick-social-photo-wrap" class="hidden relative w-fit">
+          <img id="quick-social-photo-prev" src="" alt="Prévia" class="h-20 rounded-2xl object-cover border border-white/80" />
+          <button
+            type="button"
+            onclick="clearQuickSocialPhoto()"
+            class="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-ink text-white text-xs font-bold flex items-center justify-center"
+            aria-label="Remover foto"
+          >
+            ×
+          </button>
+        </div>
+
+        <textarea
+          id="inp-quick-social-text"
+          rows="3"
+          required
+          maxlength="240"
+          placeholder="Compartilhe uma conquista, entrega ou recado rápido..."
+          class="w-full bg-white/75 border border-white/85 rounded-2xl p-3.5 text-xs sm:text-sm font-medium text-ink placeholder:text-muted/75 focus:outline-none focus:bg-white focus:border-ink/25 resize-none"
+        ></textarea>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <a href="./flowsocial.html" class="text-[11px] font-bold text-muted hover:text-ink no-underline">
+            Abrir editor completo →
+          </a>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="closeModal('quick-flowsocial-modal')"
+              class="px-4 py-2 rounded-full bg-white/70 hover:bg-white text-ink text-xs font-semibold transition"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              class="px-5 py-2 rounded-full bg-ink hover:bg-brandOrange text-white text-xs font-display font-bold transition"
+            >
+              Publicar
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Subtle Translucent Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-full bg-ink/80 backdrop-blur-xl border border-white/15 text-white text-xs font-semibold shadow-hover">
+    <span class="w-2 h-2 rounded-full bg-brandOrange"></span>
+    <span id="toast-msg">Atualizado</span>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://mankroxobwilhaalnmfi.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_sNTGQgWGHxXpk2W2ZbmZgQ_SBsNfIDB';
+    let sb = null;
+    try {
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+    } catch (_) {}
+
+    // All 17 Martin Luz tools with bold, youthful, character-driven & high-contrast App Icon styling
+    const TOOLS = [
+      { id: 'brand',     name: 'Brandbook',      desc: 'Identidade visual, logos e cores oficiais por cliente.',    cat: 'Criação',     url: './flowbrand.html',     bg: '#FFFFFF', glow: 'rgba(20, 20, 19, 0.24)' },
+      { id: 'pulse',     name: 'Pulse',          desc: 'Relatórios white-label de Meta, Google Ads e Social.',      cat: 'Mídia & BI',  url: './flowpulse.html',     bg: 'radial-gradient(circle at 50% 88%, #2E4BFF 0%, #111648 48%, #07070D 84%)', glow: 'rgba(46, 75, 255, 0.52)' },
+      { id: 'captions',  name: 'Legenda Studio', desc: 'Transcrição com IA e edição interativa em tempo real.',     cat: 'IA & Vídeo',  url: './flowcaptions.html',  bg: 'linear-gradient(160deg, #F3EEFF 0%, #C4B5FD 55%, #A78BFA 100%)', glow: 'rgba(139, 92, 246, 0.45)' },
+      { id: 'qr',        name: 'QR Studio',      desc: 'Gerador de QR Codes personalizados com modo 2D.',           cat: 'Criação',     url: './flowqr.html',        bg: 'linear-gradient(145deg, #D9FF1E 0%, #C4F81A 60%, #A3E635 100%)', glow: 'rgba(163, 230, 53, 0.52)' },
+      { id: 'convert',   name: 'FlowConvert',    desc: 'Converta imagens em lote para WebP, PNG, JPG e AVIF.',      cat: 'Criação',     url: './flowconvert.html',   bg: 'linear-gradient(145deg, #161618 0%, #0C0C0D 100%)', glow: 'rgba(56, 189, 248, 0.36)' },
+      { id: 'reembolso', name: 'Reembolso',      desc: 'Calendário de dias presenciais e recibo PDF para RH.',      cat: 'Gestão & RH', url: './flowreembolso.html', bg: 'linear-gradient(145deg, #6EE7B7 0%, #34D399 58%, #10B981 100%)', glow: 'rgba(16, 185, 129, 0.44)' },
+      { id: 'vgif',      name: 'V-GIF',          desc: 'Transforme vídeos em GIFs leves com corte rápido.',         cat: 'IA & Vídeo',  url: './vgif.html',          bg: 'linear-gradient(145deg, #FF6B2B 0%, #FF3B00 62%, #EA2B00 100%)', glow: 'rgba(255, 59, 0, 0.48)' },
+      { id: 'notas',     name: 'Notas',          desc: 'Envio mensal, conferência e protocolo de Notas Fiscais.',   cat: 'Gestão & RH', url: './flownotas.html',     bg: '#FFFFFF', glow: 'rgba(255, 59, 0, 0.24)' },
+      { id: 'slides',    name: 'Slides',         desc: 'Templates oficiais de propostas e decks da agência.',       cat: 'Criação',     url: './flowslides.html',    bg: 'linear-gradient(145deg, #1A1A1E 0%, #0D0D0F 100%)', glow: 'rgba(148, 163, 184, 0.38)' },
+      { id: 'translate', name: 'FlowTranslate',  desc: 'Tradução visual de PDF, PPTX, DOCX e peças.',               cat: 'IA & Vídeo',  url: './flowtranslate.html', bg: 'linear-gradient(155deg, #0D0B2B 0%, #060518 100%)', glow: 'rgba(37, 99, 235, 0.48)' },
+      { id: 'ads',       name: 'FlowAds',        desc: 'Criação e adaptação inteligente para Google e Meta.',       cat: 'Mídia & BI',  url: './flowads.html',       bg: 'radial-gradient(circle at 12% 84%, #FFCC00 0%, #FF3B00 28%, transparent 56%), radial-gradient(circle at 86% 18%, #0077FF 0%, transparent 54%), radial-gradient(circle at 86% 86%, #FFFFFF 0%, #C084FC 35%, transparent 66%), #0A0A0D', glow: 'rgba(255, 59, 0, 0.46)' },
+      { id: 'motion',    name: 'FlowMotion',     desc: 'Importe PSDs, anime camadas e exporte em vídeo ou GIF.',    cat: 'IA & Vídeo',  url: './flowmotion.html',    bg: 'linear-gradient(145deg, #D2FF1F 0%, #B8F500 100%)', glow: 'rgba(184, 245, 0, 0.48)' },
+      { id: 'cofre',     name: 'Cofre',          desc: 'Acessos e assinaturas da agência organizados por área.',    cat: 'Gestão & RH', url: './flowcofre.html',     bg: 'linear-gradient(145deg, #18171C 0%, #0B0A0D 100%)', glow: 'rgba(250, 204, 21, 0.38)' },
+      { id: 'social',    name: 'FlowSocial',     desc: 'Conquistas, cases entregues e reconhecimentos do time.',    cat: 'Gestão & RH', url: './flowsocial.html',    bg: 'radial-gradient(circle at 85% 15%, #7DD3FC 0%, transparent 62%), radial-gradient(circle at 18% 82%, #FCE7F3 0%, transparent 65%), linear-gradient(135deg, #E0F2FE 0%, #FBCFE8 58%, #BAE6FD 100%)', glow: 'rgba(244, 114, 182, 0.46)' },
+      { id: 'feedback',  name: 'Feedback',       desc: 'Canal seguro de feedbacks anônimos e elogios.',             cat: 'Gestão & RH', url: './flowfeedback.html',  bg: 'linear-gradient(145deg, #E0F2FE 0%, #7DD3FC 58%, #38BDF8 100%)', glow: 'rgba(56, 189, 248, 0.44)' },
+      { id: 'grid',      name: 'Grid Social',    desc: 'Planejamento visual de Feed, Reels e Stories.',             cat: 'Criação',     url: './flowgrid.html',      bg: 'linear-gradient(145deg, #FFE4D6 0%, #FDBA74 55%, #FB7185 100%)', glow: 'rgba(251, 113, 133, 0.44)' },
+      { id: 'assets',    name: 'Assets Studio',  desc: 'Elementos animados e GIFs transparentes para slides.',      cat: 'Criação',     url: './flowassets.html',    bg: 'linear-gradient(145deg, #8B5CF6 0%, #6D28D9 60%, #4C1D95 100%)', glow: 'rgba(124, 58, 237, 0.48)' }
+    ];
+
+    function getAppGlyphSvg(id) {
+      const base = 'class="w-11 h-11 relative z-10" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"';
+      switch (id) {
+        case 'brand':
+          return `<svg ${base}>
+            <path d="M14 11.5C14 9.6 15.6 8 17.5 8H28C32.4 8 35.5 10.6 35.5 14.5C35.5 17.5 33.7 19.7 31.2 20.6C34.5 21.6 36.8 24.3 36.8 28.4C36.8 33.4 33.1 36.5 27.6 36.5H17.5C15.6 36.5 14 34.9 14 33V11.5Z" fill="#141413"/>
+            <circle cx="23.2" cy="15.2" r="3.4" fill="#FFFFFF"/>
+            <circle cx="24.2" cy="28.2" r="4.1" fill="#FFFFFF"/>
+          </svg>`;
+
+        case 'pulse':
+          return `<svg ${base}>
+            <circle cx="24" cy="24" r="14.5" stroke="#FFFFFF" stroke-width="2.1"/>
+            <ellipse cx="24" cy="24" rx="14.5" ry="6.2" stroke="#93C5FD" stroke-width="1.6"/>
+            <ellipse cx="24" cy="24" rx="14.5" ry="11" stroke="#FFFFFF" stroke-width="1.3" opacity="0.72"/>
+            <circle cx="24" cy="24" r="3.2" fill="#FFFFFF"/>
+          </svg>`;
+
+        case 'captions':
+          return `<svg ${base}>
+            <path d="M13 18.5L11.5 10.5L19 14.2C20.6 13.5 22.3 13.2 24 13.2C25.7 13.2 27.4 13.5 29 14.2L36.5 10.5L35 18.5C36.5 20.6 37.3 23.2 37.3 26.2C37.3 33.8 31.8 38.2 24 38.2C16.2 38.2 10.7 33.8 10.7 26.2C10.7 23.2 11.5 20.6 13 18.5Z" fill="#0B0B0E"/>
+            <ellipse cx="19.3" cy="26.5" rx="2.7" ry="4.5" fill="#FFFFFF"/>
+            <ellipse cx="28.7" cy="26.5" rx="2.7" ry="4.5" fill="#FFFFFF"/>
+          </svg>`;
+
+        case 'qr':
+          return `<svg ${base}>
+            <rect x="9" y="9" width="11" height="11" rx="3" stroke="#111113" stroke-width="3.2"/>
+            <circle cx="14.5" cy="14.5" r="2.2" fill="#111113"/>
+            <rect x="28" y="9" width="11" height="11" rx="3" stroke="#111113" stroke-width="3.2"/>
+            <circle cx="33.5" cy="14.5" r="2.2" fill="#111113"/>
+            <rect x="9" y="28" width="11" height="11" rx="3" stroke="#111113" stroke-width="3.2"/>
+            <circle cx="14.5" cy="33.5" r="2.2" fill="#111113"/>
+            <rect x="28" y="28" width="5" height="5" rx="1.2" fill="#111113"/>
+            <rect x="35" y="28" width="4" height="4" rx="1" fill="#111113"/>
+            <rect x="28" y="35" width="4" height="4" rx="1" fill="#111113"/>
+            <rect x="34" y="34" width="5" height="5" rx="1.2" fill="#111113"/>
+          </svg>`;
+
+        case 'convert':
+          return `<svg ${base}>
+            <defs>
+              <linearGradient id="conv-chrome" x1="8" y1="8" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#93C5FD"/>
+                <stop offset="0.48" stop-color="#FFFFFF"/>
+                <stop offset="1" stop-color="#FDBA74"/>
+              </linearGradient>
+            </defs>
+            <path d="M10 35L16.5 12H27C32 12 35 15 34.2 19.5C33.4 24 29.8 26.5 24.5 26.5H18.5" stroke="url(#conv-chrome)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M23 20.5H31C35.2 20.5 38 23.4 37.2 27.6C36.4 31.8 32.8 34.5 27.8 34.5H23" stroke="url(#conv-chrome)" stroke-width="4.6" stroke-linecap="round"/>
+            <path d="M26 30L20 34.5L26 39V30Z" fill="#FDBA74"/>
+          </svg>`;
+
+        case 'reembolso':
+          return `<svg ${base}>
+            <circle cx="24" cy="13" r="6.5" fill="#FDE047" stroke="#111113" stroke-width="2.4"/>
+            <rect x="9" y="16" width="30" height="23" rx="8" fill="#111113"/>
+            <circle cx="19" cy="27.5" r="2.6" fill="#FFFFFF"/>
+            <circle cx="29" cy="27.5" r="2.6" fill="#FFFFFF"/>
+            <path d="M21.5 32.2C22.8 33.8 25.2 33.8 26.5 32.2" stroke="#6EE7B7" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>`;
+
+        case 'vgif':
+          return `<svg ${base}>
+            <rect x="8.5" y="11" width="31" height="26" rx="9" fill="#111113"/>
+            <path d="M20.5 17.8L31 24L20.5 30.2V17.8Z" fill="#FDE047"/>
+            <circle cx="14.5" cy="19" r="2.1" fill="#FFFFFF"/>
+            <circle cx="14.5" cy="29" r="2.1" fill="#FFFFFF"/>
+          </svg>`;
+
+        case 'notas':
+          return `<svg ${base}>
+            <path d="M13 8H28L36 16V37C36 38.7 34.7 40 33 40H13C11.3 40 10 38.7 10 37V11C10 9.3 11.3 8 13 8Z" fill="#141413"/>
+            <path d="M28 8V16H36L28 8Z" fill="#FF3B00"/>
+            <ellipse cx="19" cy="24" rx="2.4" ry="3.4" fill="#FFFFFF"/>
+            <ellipse cx="27" cy="24" rx="2.4" ry="3.4" fill="#FFFFFF"/>
+            <path d="M20 31.5C21.6 33.2 24.4 33.2 26 31.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>`;
+
+        case 'slides':
+          return `<svg ${base}>
+            <defs>
+              <linearGradient id="sl-metal" x1="12" y1="14" x2="38" y2="40" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FFFFFF"/>
+                <stop offset="0.55" stop-color="#CBD5E1"/>
+                <stop offset="1" stop-color="#64748B"/>
+              </linearGradient>
+            </defs>
+            <path d="M24 14C27.6 14 30.2 16.8 30.2 20.2C30.2 23.2 31.6 25.4 34.4 26.8C37.5 28.2 39 30.6 39 33.5C39 37.2 36.1 40 32.4 40C29.4 40 27.1 38 26.4 35.2C25.8 33.2 22.2 33.2 21.6 35.2C20.9 38 18.6 40 15.6 40C11.9 40 9 37.2 9 33.5C9 30.6 10.5 28.2 13.6 26.8C16.4 25.4 17.8 23.2 17.8 20.2C17.8 16.8 20.4 14 24 14Z" fill="url(#sl-metal)"/>
+          </svg>`;
+
+        case 'translate':
+          return `<svg ${base}>
+            <defs>
+              <linearGradient id="bird-g" x1="8" y1="36" x2="29" y2="16" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#4F46E5"/>
+                <stop offset="1" stop-color="#0EA5E9"/>
+              </linearGradient>
+            </defs>
+            <circle cx="28" cy="19.5" r="8" fill="#FFFFFF"/>
+            <path d="M24.5 24L21 38H35L31.5 24H24.5Z" fill="#FFFFFF"/>
+            <path d="M7 28C11 24 16 17.5 22.5 17.5C27.5 17.5 30 21.5 30 28.5C30 34.5 27.5 39 24 42H7V28Z" fill="url(#bird-g)"/>
+            <path d="M29.2 21.5L34.2 23L29.5 25Z" fill="#3B82F6"/>
+            <ellipse cx="25" cy="24.5" rx="2.6" ry="3.8" fill="#FFFFFF"/>
+            <ellipse cx="25.5" cy="24.5" rx="1.2" ry="2.1" fill="#09090B"/>
+          </svg>`;
+
+        case 'ads':
+          return `<svg ${base}>
+            <path d="M10 13L38 22.5L22.5 26.8L16.8 39L17.6 26.5L10 13Z" fill="#FFFFFF"/>
+          </svg>`;
+
+        case 'motion':
+          return `<svg ${base}>
+            <circle cx="26.5" cy="12" r="4" fill="#111113"/>
+            <path d="M20 11C18 11 16 12.2 15 14" stroke="#111113" stroke-width="3" stroke-linecap="round"/>
+            <path d="M11 22L19 17.5L26 20L33 17.5" stroke="#111113" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M23.5 19.5L20 27.5L29 30.5L26 38.5" stroke="#111113" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M20 27.5L6 39L12.5 41L23 30.5Z" fill="#111113"/>
+          </svg>`;
+
+        case 'cofre':
+          return `<svg ${base}>
+            <path d="M16.5 21V15.5C16.5 11.4 19.9 8 24 8C28.1 8 31.5 11.4 31.5 15.5V21" stroke="#FACC15" stroke-width="4.4" stroke-linecap="round"/>
+            <rect x="10.5" y="19.5" width="27" height="20.5" rx="7.5" fill="#FACC15"/>
+            <ellipse cx="19.5" cy="28.5" rx="2.3" ry="3.2" fill="#111113"/>
+            <ellipse cx="28.5" cy="28.5" rx="2.3" ry="3.2" fill="#111113"/>
+            <circle cx="24" cy="34.5" r="1.8" fill="#111113"/>
+          </svg>`;
+
+        case 'social':
+          return `<svg ${base}>
+            <path d="M26 39L35.5 28.5C39.8 23.8 39.6 16.4 35.1 12.6C31.1 9.2 25.5 10.6 23.5 15.2C21.5 10.6 15.9 9.2 11.9 12.6C7.4 16.4 7.2 23.8 11.5 28.5L23.5 39.5L27.2 33.8" stroke="#F472B6" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`;
+
+        case 'feedback':
+          return `<svg ${base}>
+            <path d="M9 17.5C9 12.3 13.3 8 18.5 8H29.5C34.7 8 39 12.3 39 17.5V25C39 30.2 34.7 34.5 29.5 34.5H20L11.5 40.5V33.6C9.9 31.8 9 29.5 9 27V17.5Z" fill="#111113"/>
+            <ellipse cx="19.5" cy="20.5" rx="2.6" ry="3.6" fill="#FFFFFF"/>
+            <ellipse cx="28.5" cy="20.5" rx="2.6" ry="3.6" fill="#FFFFFF"/>
+            <path d="M20.5 27.2C22.2 29.2 25.8 29.2 27.5 27.2" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>`;
+
+        case 'grid':
+          return `<svg ${base}>
+            <rect x="8.5" y="8.5" width="14" height="14" rx="4.5" fill="#111113"/>
+            <circle cx="13.2" cy="15.5" r="1.9" fill="#FFFFFF"/>
+            <circle cx="18.2" cy="15.5" r="1.9" fill="#FFFFFF"/>
+            <rect x="25.5" y="8.5" width="14" height="14" rx="7" fill="#FFFFFF"/>
+            <rect x="8.5" y="25.5" width="14" height="14" rx="7" fill="#D9FF1E"/>
+            <rect x="25.5" y="25.5" width="14" height="14" rx="4.5" fill="#111113"/>
+          </svg>`;
+
+        case 'assets':
+          return `<svg ${base}>
+            <path d="M24 7L28.8 18.2L41 19.6L31.8 27.6L34.4 39.6L24 33.4L13.6 39.6L16.2 27.6L7 19.6L19.2 18.2L24 7Z" fill="#D2FF1F"/>
+            <ellipse cx="20.6" cy="24.2" rx="2.1" ry="3.1" fill="#141413"/>
+            <ellipse cx="27.4" cy="24.2" rx="2.1" ry="3.1" fill="#141413"/>
+            <circle cx="19.9" cy="23.1" r="0.8" fill="#FFFFFF"/>
+            <circle cx="26.7" cy="23.1" r="0.8" fill="#FFFFFF"/>
+          </svg>`;
+
+        default:
+          return `<svg ${base}><circle cx="24" cy="24" r="12" fill="#FFFFFF"/></svg>`;
+      }
+    }
+
+    const STORAGE_PINS = 'martinluz_pinned_tools_v1';
+    const STORAGE_RH_STATE = 'martinluz_rh_state_v1';
+    const STORAGE_CLICKUP_MIN = 'martinluz_clickup_min_v1';
+    const STORAGE_QUICK_NOTES = 'martinluz_quick_notes_v1';
+    const STORAGE_SESSION = 'martinluz_session';
+    const STORAGE_GEMINI_KEY = 'martinluz_gemini_api_key';
+    const STORAGE_THEME = 'martinluz_theme_v1';
+    const STORAGE_FLOWSOCIAL_POSTS = 'flowhub_flowsocial_posts_v3';
+    const DEFAULT_AVATAR_URL = 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80';
+    const CATEGORIES = ['Todas', 'Fixadas', 'Criação', 'Mídia & BI', 'IA & Vídeo', 'Gestão & RH'];
+
+    const NOTIFICATIONS = [
+      { title: 'Novo Comunicado RH', time: 'Agora', desc: 'Recesso de fim de ano e prazo das Notas PJ.' },
+      { title: 'Brand Book Aura', time: '2h atrás', desc: 'Paleta e logos oficiais atualizados no Hub.' },
+      { title: 'FlowSocial', time: 'Ontem', desc: 'Beatriz publicou um reconhecimento para Lucas Andrade.' }
+    ];
+
+    const TEAM_ONLINE = [
+      { name: 'Mariana Costa',    role: 'Design & Criação',     initials: 'MC', img: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&q=80' },
+      { name: 'Camila Ferreira',  role: 'Social Media',         initials: 'CF', img: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80' },
+      { name: 'Lucas Andrade',    role: 'Tráfego & Mídia',      initials: 'LA', img: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80' },
+      { name: 'Rafael Mendes',    role: 'Vídeo & Motion',       initials: 'RM', img: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=80&q=80' },
+      { name: 'Beatriz Nogueira', role: 'Atendimento & Gestão', initials: 'BN', img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=80&q=80' }
+    ];
+
+    const CLICKUP_OVERVIEW = [
+      {
+        id: 'cu-today',
+        title: 'Para Hoje',
+        subtitle: 'Prioridades com entrega hoje',
+        count: 3,
+        dotColor: '#FF3B00',
+        pastelBg: 'linear-gradient(145deg, #FFF3ED 0%, #FFE6DA 100%)',
+        pastelBgDark: 'linear-gradient(145deg, #261814 0%, #1F1412 100%)',
+        iconSvg: '<svg class="w-4 h-4 text-[#FF3B00]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>',
+        url: 'https://app.clickup.com',
+        items: [
+          { title: 'Desdobrar banners PMax Verão', tag: 'Aura Skincare', meta: '16:00' },
+          { title: 'Ajustar legenda Reels lançamento', tag: 'Volt Solar', meta: '18:00' }
+        ]
+      },
+      {
+        id: 'cu-progress',
+        title: 'Em Andamento',
+        subtitle: 'Demandas ativas no seu squad',
+        count: 2,
+        dotColor: '#6D28D9',
+        pastelBg: 'linear-gradient(145deg, #F4F1FF 0%, #E7E0FF 100%)',
+        pastelBgDark: 'linear-gradient(145deg, #1E1A2E 0%, #171424 100%)',
+        iconSvg: '<svg class="w-4 h-4 text-[#8B5CF6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+        url: 'https://app.clickup.com',
+        items: [
+          { title: 'Guia de marca & paleta 2027', tag: 'Brand Book', meta: '75%' },
+          { title: 'Deck proposta Q1 Performance', tag: 'Comercial', meta: '40%' }
+        ]
+      },
+      {
+        id: 'cu-reviews',
+        title: 'Menções & Aprovações',
+        subtitle: 'Aguardando seu retorno rápido',
+        count: 2,
+        dotColor: '#0F766E',
+        pastelBg: 'linear-gradient(145deg, #EAFBF3 0%, #D5F5E6 100%)',
+        pastelBgDark: 'linear-gradient(145deg, #132520 0%, #101E1A 100%)',
+        iconSvg: '<svg class="w-4 h-4 text-[#14B8A6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+        url: 'https://app.clickup.com',
+        items: [
+          { title: 'Beatriz mencionou você em KVs', tag: 'Revisão', meta: 'há 14m' },
+          { title: 'Aprovar corte final Motion PSD', tag: 'Vídeo', meta: 'há 1h' }
+        ]
+      }
+    ];
+
+    const RH_ANNOUNCEMENTS = [
+      {
+        id: 'rh-1',
+        priority: 'Importante',
+        priorityColor: '#FF3B00',
+        cardTint: '#EBF0E8',
+        cardTintDark: '#17221B',
+        miniBg: '#EBF0E8',
+        miniDark: false,
+        tag: 'Recesso & Notas PJ',
+        dateShort: '18 Dez',
+        dateFull: '18 de Dezembro de 2026',
+        deadline: 'Prazo: 05 Jan',
+        author: 'People & Culture',
+        img: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80',
+        title: 'Recesso de fim de ano e fechamento das Notas PJ',
+        desc: 'Confira as datas de recesso da agência e o prazo de envio das notas fiscais para o ciclo de dezembro.',
+        paragraphs: [
+          'Pessoal, os dias <strong class="text-ink">24, 25 e 31 de dezembro</strong> não terão expediente na Martin Luz. As demandas urgentes de clientes ficarão organizadas em escala com os respectivos squads.',
+          'Para manter o cronograma normal de pagamentos, pedimos que enviem suas <strong class="text-ink">Notas Fiscais PJ</strong> pelo <a href="./flownotas.html" class="text-ink font-semibold underline decoration-black/20 underline-offset-4 hover:text-brandOrange">FlowNotas PJ</a> até o dia <strong class="text-ink">05 de janeiro</strong>.'
+        ]
+      },
+      {
+        id: 'rh-2',
+        priority: 'Aviso',
+        priorityColor: '#D94626',
+        cardTint: '#F9ECE6',
+        cardTintDark: '#261916',
+        miniBg: 'linear-gradient(135deg, #FF7A59 0%, #FF4D2A 100%)',
+        miniDark: true,
+        tag: 'Cultura & Presencial',
+        dateShort: '15 Dez',
+        dateFull: '15 de Dezembro de 2026',
+        deadline: 'Início: 06 Jan',
+        author: 'Gente & Gestão',
+        img: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
+        title: 'Novo calendário híbrido e dias presenciais de Janeiro',
+        desc: 'Marque seus dias presenciais no FlowReembolso para garantir o repasse automático no fechamento.',
+        paragraphs: [
+          'A partir de <strong class="text-ink">06 de janeiro</strong> retomamos o calendário híbrido oficial da agência (terças e quintas presenciais por squad).',
+          'Lembre-se de registrar suas visitas no <a href="./flowreembolso.html" class="text-ink font-semibold underline decoration-black/20 underline-offset-4 hover:text-brandOrange">FlowReembolso</a> até o último dia útil do mês.'
+        ]
+      },
+      {
+        id: 'rh-3',
+        priority: 'Participe',
+        priorityColor: '#15803D',
+        cardTint: '#EDF4EE',
+        cardTintDark: '#16231B',
+        miniBg: '#E6F0E8',
+        miniDark: false,
+        tag: 'Escuta Ativa',
+        dateShort: '12 Dez',
+        dateFull: '12 de Dezembro de 2026',
+        deadline: 'Até 22 Dez',
+        author: 'People & Culture',
+        img: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1200&q=80',
+        title: 'Pesquisa rápida de Clima & Benefícios 2027',
+        desc: 'Leva menos de 2 minutos e ajuda a definir os novos benefícios e eventos da Martin Luz no próximo ano.',
+        paragraphs: [
+          'Queremos ouvir o time para desenhar o pacote de benefícios, treinamentos e confraternizações de 2027.',
+          'Você também pode enviar sugestões anônimas a qualquer momento pelo <a href="./flowfeedback.html" class="text-ink font-semibold underline decoration-black/20 underline-offset-4 hover:text-brandOrange">FlowFeedback</a>.'
+        ]
+      }
+    ];
+
+    const state = {
+      darkMode: false,
+      category: 'Todas',
+      search: '',
+      pinned: ['brand', 'pulse', 'captions', 'ads'],
+      activeRhIdx: 0,
+      rhReadIds: [],
+      rhMinimized: false,
+      clickupMinimized: false,
+      quickNotes: {
+        todos: [
+          { id: 'td-1', text: 'Organizar minhas pastas de projetos da semana', done: false },
+          { id: 'td-2', text: 'Revisar referências e subir arquivos finais no Drive', done: false },
+          { id: 'td-3', text: 'Conferir comunicados do RH', done: true }
+        ],
+        scratchpad: '• Lembrar de alinhar prioridades da tarde com o squad.\n• Separar links dos assets aprovados.'
+      },
+      user: {
+        name: 'Mariana Costa',
+        role: 'Criação & Design',
+        email: 'mariana.costa@martinluz.com.br',
+        photo: DEFAULT_AVATAR_URL
+      },
+      pendingProfilePhoto: '',
+      avatarLibCat: 'Todos',
+      selectedAnimatedAvatarId: 'ani-bluecat',
+      quickSocialPhoto: ''
+    };
+
+    function openQuickFlowSocialModal() {
+      state.quickSocialPhoto = '';
+      const wrap = document.getElementById('quick-social-photo-wrap');
+      const inp = document.getElementById('inp-quick-social-text');
+      if (wrap) wrap.classList.add('hidden');
+      if (inp) inp.value = '';
+      const modal = document.getElementById('quick-flowsocial-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(() => inp?.focus(), 40);
+      }
+    }
+
+    function handleQuickSocialPhoto(e) {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 960;
+          const sc = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.width * sc));
+          c.height = Math.max(1, Math.round(img.height * sc));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          state.quickSocialPhoto = c.toDataURL('image/jpeg', 0.84);
+          const prev = document.getElementById('quick-social-photo-prev');
+          const wrap = document.getElementById('quick-social-photo-wrap');
+          if (prev) prev.src = state.quickSocialPhoto;
+          if (wrap) wrap.classList.remove('hidden');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearQuickSocialPhoto() {
+      state.quickSocialPhoto = '';
+      document.getElementById('quick-social-photo-wrap')?.classList.add('hidden');
+    }
+
+    function publishQuickFlowSocialPost(e) {
+      e.preventDefault();
+      const inp = document.getElementById('inp-quick-social-text');
+      const tagSel = document.getElementById('sel-quick-social-tag');
+      const headline = String(inp?.value || '').trim();
+      const tag = String(tagSel?.value || 'Conquista');
+      if (!headline) return;
+
+      let posts = [];
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_FLOWSOCIAL_POSTS) || 'null');
+        if (Array.isArray(raw)) posts = raw;
+      } catch (_) {}
+
+      const tints = ['feed-card-blue', 'feed-card-cream', 'feed-card-mint'];
+      posts.unshift({
+        id: 'sp-' + Date.now(),
+        authorId: 'u-mariana',
+        authorName: state.user.name || 'Mariana Costa',
+        authorRole: state.user.role || 'Design & Criação',
+        tag,
+        cardTint: tints[posts.length % tints.length],
+        postType: 'default',
+        headline,
+        body: '',
+        images: state.quickSocialPhoto ? [state.quickSocialPhoto] : [],
+        timeLabel: 'Agora mesmo',
+        viewsCount: 1,
+        reactions: { '❤️': 1 },
+        userReactions: {},
+        comments: []
+      });
+
+      try {
+        localStorage.setItem(STORAGE_FLOWSOCIAL_POSTS, JSON.stringify(posts));
+      } catch (_) {}
+
+      const latestEl = document.getElementById('flowsocial-latest-msg');
+      if (latestEl) {
+        latestEl.innerHTML = `<strong class="font-bold">${escapeHtml(state.user.name || 'Você')}</strong>: ${escapeHtml(headline)}`;
+      }
+
+      closeModal('quick-flowsocial-modal');
+      showToast('Post publicado no FlowSocial!');
+    }
+
+    // BIBLIOTECA DE AVATARES ANIMADOS
+    const ANIMATED_AVATAR_CATS = ['Todos', 'Pessoas', 'Animais', 'Fofos', 'Tech', 'Engraçados'];
+
+    function wrapAnimatedAvatarSvg(bg, innerSvg) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 160 160">
+        <style>
+          .bob { animation: avBob 2.4s ease-in-out infinite; transform-origin: 80px 95px; }
+          .bob-fast { animation: avBob 1.5s ease-in-out infinite; transform-origin: 80px 95px; }
+          .sway { animation: avSway 2.8s ease-in-out infinite; transform-origin: 80px 120px; }
+          .blink { animation: avBlink 3.8s infinite; transform-origin: 80px 78px; }
+          .tuft { animation: avTuft 2.2s ease-in-out infinite; transform-origin: 80px 44px; }
+          .ear-l { animation: avEarL 2.4s ease-in-out infinite; transform-origin: 50px 58px; }
+          .ear-r { animation: avEarR 2.4s ease-in-out infinite; transform-origin: 110px 58px; }
+          .zzz1 { animation: avZzz 2.4s ease-in-out infinite; }
+          .zzz2 { animation: avZzz 2.4s ease-in-out 0.8s infinite; }
+          .gleam { animation: avGleam 2.6s ease-in-out infinite; }
+          .pulse { animation: avPulse 1.4s ease-in-out infinite; transform-origin: center; }
+          .float-up { animation: avFloat 2.6s ease-in-out infinite; }
+          .steam1 { animation: avSteam 2.1s ease-in-out infinite; }
+          .steam2 { animation: avSteam 2.1s ease-in-out 0.7s infinite; }
+          .shades { animation: avShades 2.8s ease-in-out infinite; }
+          @keyframes avBob { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-5px); } }
+          @keyframes avSway { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+          @keyframes avBlink { 0%,46%,50%,96%,100% { transform: scaleY(1); } 48%,98% { transform: scaleY(0.1); } }
+          @keyframes avTuft { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(6deg); } }
+          @keyframes avEarL { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-8deg); } }
+          @keyframes avEarR { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(8deg); } }
+          @keyframes avZzz { 0% { opacity: 0; transform: translate(0, 6px) scale(0.8); } 45% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -12px) scale(1.1); } }
+          @keyframes avGleam { 0%,100% { opacity: 0.25; transform: translateX(-4px); } 50% { opacity: 1; transform: translateX(5px); } }
+          @keyframes avPulse { 0%,100% { opacity: 0.45; } 50% { opacity: 1; } }
+          @keyframes avFloat { 0%,100% { transform: translateY(3px); } 50% { transform: translateY(-7px); } }
+          @keyframes avSteam { 0% { opacity: 0; transform: translateY(5px); } 50% { opacity: 0.9; } 100% { opacity: 0; transform: translateY(-12px); } }
+          @keyframes avShades { 0%,15%,85%,100% { transform: translateY(0); } 45%,55% { transform: translateY(-6px); } }
+        </style>
+        <rect width="160" height="160" rx="80" fill="${bg}"/>
+        <clipPath id="c"><circle cx="80" cy="80" r="80"/></clipPath>
+        <g clip-path="url(#c)">${innerSvg}</g>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    const ANIMATED_AVATARS = [
+      { id: 'peep-dandara-afro', name: 'Modelo 1', cat: 'Pessoas', url: wrapAnimatedAvatarSvg('#7C3AED', `<g class="bob"><circle cx="80" cy="68" r="44" fill="#18181B"/><circle cx="46" cy="58" r="18" fill="#18181B"/><circle cx="114" cy="58" r="18" fill="#18181B"/><circle cx="80" cy="36" r="18" fill="#18181B"/><path d="M34 162 C40 124 120 124 126 162 Z" fill="#FACC15"/><rect x="70" y="106" width="20" height="22" rx="9" fill="#5C3317"/><circle cx="49" cy="90" r="8" fill="#5C3317"/><circle cx="111" cy="90" r="8" fill="#5C3317"/><rect x="52" y="56" width="56" height="58" rx="26" fill="#6F3D1F"/><path d="M54 68 Q80 54 106 68" fill="#18181B"/><g class="blink"><circle cx="68" cy="82" r="6.2" fill="#FFFFFF"/><circle cx="69" cy="82" r="3.4" fill="#18181B"/><circle cx="92" cy="82" r="6.2" fill="#FFFFFF"/><circle cx="91" cy="82" r="3.4" fill="#18181B"/></g><path d="M70 97 Q80 107 90 97 Z" fill="#FFFFFF"/></g>`) },
+      { id: 'peep-kaue-fade', name: 'Modelo 2', cat: 'Pessoas', url: wrapAnimatedAvatarSvg('#10B981', `<g class="bob"><path d="M32 162 C38 122 122 122 128 162 Z" fill="#FF3B00"/><rect x="68" y="104" width="24" height="24" rx="9" fill="#4A2511"/><rect x="51" y="50" width="58" height="62" rx="25" fill="#5C3317"/><g class="tuft"><rect x="52" y="38" width="56" height="22" rx="10" fill="#18181B"/></g><g class="blink"><circle cx="68" cy="79" r="6" fill="#FFFFFF"/><circle cx="69.5" cy="79" r="3.3" fill="#18181B"/><circle cx="92" cy="79" r="6" fill="#FFFFFF"/><circle cx="90.5" cy="79" r="3.3" fill="#18181B"/></g><rect x="70" y="94" width="20" height="9" rx="4.5" fill="#FFFFFF"/></g>`) },
+      { id: 'peep-mei-asian', name: 'Modelo 3', cat: 'Pessoas', url: wrapAnimatedAvatarSvg('#EC4899', `<g class="bob"><circle cx="48" cy="46" r="14" fill="#18181B"/><circle cx="112" cy="46" r="14" fill="#18181B"/><path d="M36 162 C42 124 118 124 124 162 Z" fill="#1E1B4B"/><rect x="69" y="104" width="22" height="22" rx="9" fill="#F7D5B4"/><rect x="52" y="52" width="56" height="58" rx="26" fill="#FCE1C6"/><path d="M50 72 C50 42 110 42 110 72 L102 62 L88 68 L80 58 L72 68 L58 62 Z" fill="#18181B"/><g class="blink"><path d="M62 80 Q68 75 74 80" stroke="#18181B" stroke-width="3.6" stroke-linecap="round" fill="none"/><path d="M86 80 Q92 75 98 80" stroke="#18181B" stroke-width="3.6" stroke-linecap="round" fill="none"/></g><path d="M74 94 Q80 100 86 94" stroke="#E11D48" stroke-width="3.4" stroke-linecap="round" fill="none"/></g>`) },
+      { id: 'peep-kenji-tech', name: 'Modelo 4', cat: 'Pessoas', url: wrapAnimatedAvatarSvg('#0EA5E9', `<g class="bob"><path d="M34 162 C40 122 120 122 126 162 Z" fill="#18181B"/><rect x="69" y="102" width="22" height="18" rx="8" fill="#F3CCA8"/><rect x="52" y="50" width="56" height="58" rx="24" fill="#F7D5B4"/><path d="M48 70 C46 38 114 38 112 70 C100 54 88 54 80 64 C72 54 60 54 48 70 Z" fill="#0F172A"/><circle cx="67" cy="79" r="11" fill="#FFFFFF" stroke="#18181B" stroke-width="3"/><circle cx="93" cy="79" r="11" fill="#FFFFFF" stroke="#18181B" stroke-width="3"/><g class="blink"><circle cx="67" cy="79" r="3.5" fill="#18181B"/><circle cx="93" cy="79" r="3.5" fill="#18181B"/></g><path d="M74 96 Q80 101 86 96" stroke="#18181B" stroke-width="3" stroke-linecap="round" fill="none"/></g>`) },
+      { id: 'ani-bluecat', name: 'Gatinho Azul', cat: 'Animais', url: wrapAnimatedAvatarSvg('#0B5D3B', `<g class="bob"><path d="M46 162 C50 126 110 126 114 162 Z" fill="#0EA5E9"/><g class="ear-l"><polygon points="42,70 48,36 72,54" fill="#0EA5E9"/></g><g class="ear-r"><polygon points="118,70 112,36 88,54" fill="#0EA5E9"/></g><rect x="38" y="52" width="84" height="74" rx="32" fill="#0EA5E9"/><g class="blink"><ellipse cx="60" cy="82" rx="9" ry="12" fill="#FFFFFF"/><ellipse cx="61" cy="82" rx="4.5" ry="7" fill="#18181B"/><ellipse cx="100" cy="82" rx="9" ry="12" fill="#FFFFFF"/><ellipse cx="99" cy="82" rx="4.5" ry="7" fill="#18181B"/></g><polygon points="75,90 85,90 80,97" fill="#18181B"/><rect x="60" y="101" width="40" height="17" rx="8.5" fill="#FFFFFF"/></g>`) },
+      { id: 'ani-capybara', name: 'Capivara', cat: 'Animais', url: wrapAnimatedAvatarSvg('#38BDF8', `<g class="bob"><path d="M40 162 C44 122 116 122 120 162 Z" fill="#92400E"/><circle cx="52" cy="62" r="9" fill="#78350F"/><circle cx="108" cy="62" r="9" fill="#78350F"/><rect x="44" y="56" width="72" height="72" rx="32" fill="#B45309"/><rect x="58" y="78" width="44" height="36" rx="16" fill="#92400E"/><path d="M54 74 L64 74 M96 74 L106 74" stroke="#18181B" stroke-width="4" stroke-linecap="round"/><g class="float-up"><circle cx="80" cy="45" r="13" fill="#FF6B00"/></g></g>`) },
+      { id: 'cute-coffee', name: 'Cafezinho', cat: 'Fofos', url: wrapAnimatedAvatarSvg('#3E2723', `<path class="steam1" d="M68 48 Q63 36 71 26" stroke="#FDE68A" stroke-width="4" stroke-linecap="round" fill="none"/><g class="bob"><path d="M112 76 H124 C132 76 132 102 124 102 H110" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M44 64 H116 L110 120 C108 134 52 134 50 120 Z" fill="#FFFFFF"/><ellipse cx="80" cy="64" rx="36" ry="9" fill="#78350F" stroke="#FFFFFF" stroke-width="4"/><g class="blink"><circle cx="66" cy="94" r="5" fill="#18181B"/><circle cx="94" cy="94" r="5" fill="#18181B"/></g><path d="M74 100 Q80 107 86 100" stroke="#18181B" stroke-width="3.2" stroke-linecap="round" fill="none"/></g>`) },
+      { id: 'cute-ghost', name: 'Fantasma', cat: 'Fofos', url: wrapAnimatedAvatarSvg('#1E1B4B', `<g class="float-up"><path d="M46 82 C46 50 114 50 114 82 L114 128 L102 118 L91 128 L80 118 L69 128 L58 118 L46 128 Z" fill="#FFFFFF"/><g class="blink"><ellipse cx="67" cy="82" rx="5.5" ry="7.5" fill="#18181B"/><ellipse cx="93" cy="82" rx="5.5" ry="7.5" fill="#18181B"/></g><ellipse cx="80" cy="94" rx="6" ry="7" fill="#FB7185"/></g>`) },
+      { id: 'tech-bot', name: 'Robô', cat: 'Tech', url: wrapAnimatedAvatarSvg('#18181B', `<g class="bob"><line x1="80" y1="32" x2="80" y2="52" stroke="#94A3B8" stroke-width="5"/><circle class="pulse" cx="80" cy="28" r="8" fill="#FF3B00"/><rect x="42" y="50" width="76" height="68" rx="22" fill="#E2E8F0"/><rect x="52" y="64" width="56" height="36" rx="12" fill="#0F172A"/><g class="blink"><circle cx="68" cy="82" r="6" fill="#22D3EE"/><circle cx="92" cy="82" r="6" fill="#22D3EE"/></g></g>`) },
+      { id: 'fun-duck', name: 'Pato Cool', cat: 'Engraçados', url: wrapAnimatedAvatarSvg('#FF3B00', `<g class="bob"><path d="M42 162 C46 124 114 124 118 162 Z" fill="#FACC15"/><circle cx="80" cy="84" r="36" fill="#FACC15"/><ellipse cx="80" cy="98" rx="20" ry="10" fill="#EA580C"/><g class="shades"><rect x="48" y="68" width="28" height="15" fill="#18181B"/><rect x="84" y="68" width="28" height="15" fill="#18181B"/><rect x="76" y="71" width="8" height="5" fill="#18181B"/></g></g>`) }
+    ];
+
+    function openAvatarLibraryModal() {
+      state.avatarLibCat = 'Todos';
+      const currentMatch = ANIMATED_AVATARS.find(a => a.url === state.pendingProfilePhoto);
+      if (currentMatch) state.selectedAnimatedAvatarId = currentMatch.id;
+      renderAvatarLibraryModal();
+      const modal = document.getElementById('avatar-library-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function setAvatarLibCat(cat) {
+      state.avatarLibCat = cat;
+      renderAvatarLibraryModal();
+    }
+
+    function selectAnimatedAvatarItem(id) {
+      state.selectedAnimatedAvatarId = id;
+      renderAvatarLibraryModal();
+    }
+
+    function pickRandomAnimatedAvatar() {
+      const pool = state.avatarLibCat === 'Todos'
+        ? ANIMATED_AVATARS
+        : ANIMATED_AVATARS.filter(a => a.cat === state.avatarLibCat);
+      if (!pool.length) return;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      state.selectedAnimatedAvatarId = pick.id;
+      renderAvatarLibraryModal();
+    }
+
+    function confirmAnimatedAvatarSelection() {
+      const chosen = ANIMATED_AVATARS.find(a => a.id === state.selectedAnimatedAvatarId) || ANIMATED_AVATARS[0];
+      if (!chosen) return;
+      state.pendingProfilePhoto = chosen.url;
+      const profPrev = document.getElementById('modal-profile-preview');
+      if (profPrev) profPrev.src = chosen.url;
+      closeModal('avatar-library-modal');
+      showToast(`${chosen.name} selecionado! Clique em "Salvar alterações".`);
+    }
+
+    function renderAvatarLibraryModal() {
+      const catsBox = document.getElementById('avatar-lib-cats');
+      if (catsBox) {
+        catsBox.innerHTML = ANIMATED_AVATAR_CATS.map(cat => `
+          <button
+            type="button"
+            onclick="setAvatarLibCat('${cat}')"
+            class="px-3.5 py-1.5 rounded-full text-xs font-display font-bold whitespace-nowrap transition ${
+              state.avatarLibCat === cat
+                ? 'bg-white text-ink shadow'
+                : 'bg-white/10 text-white/70 hover:bg-white/15 hover:text-white'
+            }"
+          >
+            ${cat}
+          </button>
+        `).join('');
+      }
+
+      const list = state.avatarLibCat === 'Todos'
+        ? ANIMATED_AVATARS
+        : ANIMATED_AVATARS.filter(a => a.cat === state.avatarLibCat);
+
+      const grid = document.getElementById('avatar-lib-grid');
+      if (grid) {
+        grid.innerHTML = list.map(av => {
+          const isSelected = av.id === state.selectedAnimatedAvatarId;
+          return `
+            <button
+              type="button"
+              onclick="selectAnimatedAvatarItem('${av.id}')"
+              ondblclick="selectAnimatedAvatarItem('${av.id}'); confirmAnimatedAvatarSelection();"
+              class="group p-3 rounded-3xl flex flex-col items-center gap-2.5 transition ${
+                isSelected
+                  ? 'bg-white/15 ring-2 ring-brandOrange'
+                  : 'bg-white/[0.04] hover:bg-white/10 border border-white/5'
+              }"
+            >
+              <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden shadow-lg transition-transform duration-200 group-hover:scale-105">
+                <img src="${av.url}" alt="${escapeHtml(av.name)}" class="w-full h-full object-cover" />
+              </div>
+              <div class="text-center min-w-0 w-full">
+                <div class="font-display text-xs font-bold text-white truncate">${escapeHtml(av.name)}</div>
+                <div class="text-[10px] text-white/50 truncate">${escapeHtml(av.cat)}</div>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const chosen = ANIMATED_AVATARS.find(a => a.id === state.selectedAnimatedAvatarId) || ANIMATED_AVATARS[0];
+      if (chosen) {
+        const thumb = document.getElementById('avatar-lib-selected-thumb');
+        const nameEl = document.getElementById('avatar-lib-selected-name');
+        const catEl = document.getElementById('avatar-lib-selected-cat');
+        if (thumb) thumb.src = chosen.url;
+        if (nameEl) nameEl.textContent = chosen.name;
+        if (catEl) catEl.textContent = `${chosen.cat} · Animado`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function loadSessionAndPins() {
+      try {
+        const savedTheme = localStorage.getItem(STORAGE_THEME);
+        state.darkMode = savedTheme === 'dark';
+        applyThemeUi();
+
+        const pins = JSON.parse(localStorage.getItem(STORAGE_PINS) || 'null');
+        if (Array.isArray(pins)) state.pinned = pins;
+
+        const rhSaved = JSON.parse(localStorage.getItem(STORAGE_RH_STATE) || 'null');
+        if (rhSaved && typeof rhSaved === 'object') {
+          if (Array.isArray(rhSaved.readIds)) state.rhReadIds = rhSaved.readIds;
+          state.rhMinimized = !!rhSaved.minimized;
+        }
+        const hasNewUnread = RH_ANNOUNCEMENTS.some(a => !state.rhReadIds.includes(a.id));
+        if (rhSaved && Array.isArray(rhSaved.knownIds)) {
+          const brandNew = RH_ANNOUNCEMENTS.find(a => !rhSaved.knownIds.includes(a.id));
+          if (brandNew) {
+            state.rhMinimized = false;
+            state.activeRhIdx = RH_ANNOUNCEMENTS.findIndex(a => a.id === brandNew.id);
+          }
+        } else if (hasNewUnread && !rhSaved) {
+          state.rhMinimized = false;
+        }
+        saveRhState();
+
+        const session = JSON.parse(localStorage.getItem(STORAGE_SESSION) || 'null');
+        if (session && typeof session === 'object') {
+          if (session.name) state.user.name = session.name;
+          if (session.role) state.user.role = session.role;
+          if (session.email) state.user.email = session.email;
+          if (session.photo) state.user.photo = session.photo;
+        }
+
+        state.clickupMinimized = localStorage.getItem(STORAGE_CLICKUP_MIN) === '1';
+
+        const savedNotes = JSON.parse(localStorage.getItem(STORAGE_QUICK_NOTES) || 'null');
+        if (savedNotes && typeof savedNotes === 'object') {
+          if (Array.isArray(savedNotes.todos)) state.quickNotes.todos = savedNotes.todos;
+          if (typeof savedNotes.scratchpad === 'string') state.quickNotes.scratchpad = savedNotes.scratchpad;
+        }
+
+        syncUserProfileUi();
+        syncGeminiStatusUi();
+        syncClickUpMinimizedUi();
+        syncQuickNotesTopBadge();
+      } catch (_) {}
+    }
+
+    async function syncSupabaseSessionBg() {
+      if (!sb) return;
+      try {
+        const { data } = await sb.auth.getSession();
+        const user = data?.session?.user;
+        if (!user) return;
+        const { data: prof } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+        if (prof) {
+          if (prof.name) state.user.name = prof.name;
+          if (prof.role) state.user.role = prof.role;
+          if (prof.email) state.user.email = prof.email;
+          if (prof.photo) state.user.photo = prof.photo;
+          localStorage.setItem(STORAGE_SESSION, JSON.stringify({
+            id: user.id,
+            name: state.user.name,
+            role: state.user.role,
+            email: state.user.email,
+            photo: state.user.photo
+          }));
+          syncUserProfileUi();
+        }
+      } catch (_) {}
+    }
+
+    function setClickUpMinimized(minimized) {
+      state.clickupMinimized = !!minimized;
+      try {
+        localStorage.setItem(STORAGE_CLICKUP_MIN, state.clickupMinimized ? '1' : '0');
+      } catch (_) {}
+      syncClickUpMinimizedUi();
+    }
+
+    function syncClickUpMinimizedUi() {
+      const minBar = document.getElementById('clickup-minimized-bar');
+      const expBox = document.getElementById('clickup-expanded-container');
+      if (minBar && expBox) {
+        minBar.classList.toggle('hidden', !state.clickupMinimized);
+        expBox.classList.toggle('hidden', state.clickupMinimized);
+      }
+    }
+
+    function saveQuickNotes() {
+      try {
+        localStorage.setItem(STORAGE_QUICK_NOTES, JSON.stringify({
+          todos: state.quickNotes.todos || [],
+          scratchpad: state.quickNotes.scratchpad || ''
+        }));
+      } catch (_) {}
+      syncQuickNotesTopBadge();
+    }
+
+    function syncQuickNotesTopBadge() {
+      const pending = (state.quickNotes.todos || []).filter(t => !t.done).length;
+      const badge = document.getElementById('top-notes-count-badge');
+      if (badge) {
+        badge.textContent = String(pending);
+        badge.classList.toggle('hidden', pending === 0);
+      }
+    }
+
+    function positionQuickNotesPopover() {
+      const btn = document.getElementById('btn-quick-notes');
+      const pop = document.getElementById('quick-notes-modal');
+      if (!btn || !pop || pop.classList.contains('hidden')) return;
+
+      const rect = btn.getBoundingClientRect();
+      const vw = window.innerWidth || document.documentElement.clientWidth;
+      const popW = Math.min(330, vw - 24);
+      pop.style.width = `${popW}px`;
+
+      const gap = 10;
+      const top = Math.max(12, Math.round(rect.bottom + gap));
+      const centeredLeft = rect.left + rect.width / 2 - popW / 2;
+      const left = Math.max(12, Math.min(vw - popW - 12, Math.round(centeredLeft)));
+
+      pop.style.top = `${top}px`;
+      pop.style.left = `${left}px`;
+      pop.style.transform = 'none';
+    }
+
+    function openQuickNotesModal() {
+      document.getElementById('notif-dropdown')?.classList.add('hidden');
+      document.getElementById('profile-dropdown')?.classList.add('hidden');
+      const pop = document.getElementById('quick-notes-modal');
+      if (!pop) return;
+      const willOpen = pop.classList.contains('hidden');
+      pop.classList.toggle('hidden', !willOpen);
+      if (willOpen) {
+        renderQuickNotesModal();
+        positionQuickNotesPopover();
+        setTimeout(() => document.getElementById('inp-quick-todo')?.focus(), 40);
+      }
+    }
+
+    function renderQuickNotesModal() {
+      const todos = state.quickNotes.todos || [];
+      const doneCount = todos.filter(t => t.done).length;
+
+      const prog = document.getElementById('notes-todo-progress');
+      if (prog) prog.textContent = `${doneCount}/${todos.length}`;
+
+      const clearBtn = document.getElementById('btn-clear-done-todos');
+      if (clearBtn) clearBtn.classList.toggle('hidden', doneCount === 0);
+
+      const listEl = document.getElementById('quick-todos-list');
+      if (listEl) {
+        if (!todos.length) {
+          listEl.innerHTML = `
+            <div class="rounded-2xl bg-black/[0.03] p-4 text-center space-y-0.5">
+              <p class="text-xs font-bold text-ink">Nenhuma tarefa por aqui</p>
+              <p class="text-[11px] text-muted">Adicione acima o que você quer fazer hoje.</p>
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = todos.map(item => `
+            <div class="group flex items-center justify-between gap-2 px-3 py-2 rounded-2xl transition ${
+              item.done
+                ? 'bg-black/[0.03] opacity-60'
+                : 'bg-white/75 hover:bg-white'
+            }">
+              <button
+                type="button"
+                onclick="toggleQuickTodo('${item.id}')"
+                class="flex items-center gap-2.5 min-w-0 flex-1 text-left focus:outline-none"
+              >
+                <span class="w-4 h-4 rounded-full flex items-center justify-center shrink-0 transition ${
+                  item.done
+                    ? 'bg-mintText text-white'
+                    : 'border-2 border-ink/25 group-hover:border-brandOrange bg-white/80'
+                }">
+                  ${item.done ? '<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                </span>
+                <span class="text-xs font-medium text-ink leading-snug break-words ${item.done ? 'line-through text-muted' : ''}">
+                  ${escapeHtml(item.text)}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onclick="deleteQuickTodo('${item.id}')"
+                class="w-6 h-6 rounded-full opacity-0 group-hover:opacity-100 hover:bg-rose-500/15 text-muted hover:text-rose-500 flex items-center justify-center shrink-0 transition"
+                aria-label="Excluir tarefa"
+                title="Excluir"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    function addQuickTodo(e) {
+      e.preventDefault();
+      const inp = document.getElementById('inp-quick-todo');
+      const text = String(inp?.value || '').trim();
+      if (!text) return;
+      state.quickNotes.todos.unshift({
+        id: 'td-' + Date.now(),
+        text,
+        done: false
+      });
+      if (inp) inp.value = '';
+      saveQuickNotes();
+      renderQuickNotesModal();
+    }
+
+    function toggleQuickTodo(id) {
+      const item = (state.quickNotes.todos || []).find(t => t.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      state.quickNotes.todos.sort((a, b) => Number(a.done) - Number(b.done));
+      saveQuickNotes();
+      renderQuickNotesModal();
+    }
+
+    function deleteQuickTodo(id) {
+      state.quickNotes.todos = (state.quickNotes.todos || []).filter(t => t.id !== id);
+      saveQuickNotes();
+      renderQuickNotesModal();
+    }
+
+    function clearCompletedQuickTodos() {
+      state.quickNotes.todos = (state.quickNotes.todos || []).filter(t => !t.done);
+      saveQuickNotes();
+      renderQuickNotesModal();
+      showToast('Tarefas concluídas removidas');
+    }
+
+    function applyThemeUi() {
+      document.documentElement.classList.toggle('dark', state.darkMode);
+      const moon = document.getElementById('icon-theme-moon');
+      const sun = document.getElementById('icon-theme-sun');
+      const badge = document.getElementById('menu-theme-badge');
+      if (moon) moon.classList.toggle('hidden', state.darkMode);
+      if (sun) sun.classList.toggle('hidden', !state.darkMode);
+      if (badge) badge.textContent = state.darkMode ? 'Escuro' : 'Claro';
+    }
+
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      try {
+        localStorage.setItem(STORAGE_THEME, state.darkMode ? 'dark' : 'light');
+      } catch (_) {}
+      applyThemeUi();
+      renderRhAnnouncementCard();
+      renderClickUpOverview();
+      renderCategoryPills();
+    }
+
+    function syncUserProfileUi() {
+      const first = String(state.user.name || 'Colaborador').trim().split(/\s+/)[0];
+      const heroFirst = document.getElementById('hero-first-name');
+      if (heroFirst) heroFirst.textContent = first;
+
+      const photoSrc = state.user.photo || DEFAULT_AVATAR_URL;
+      ['top-avatar-img', 'drawer-avatar-img', 'menu-avatar-img', 'modal-profile-preview', 'hero-pill-avatar-img'].forEach(id => {
+        const img = document.getElementById(id);
+        if (img) img.src = photoSrc;
+      });
+
+      const dName = document.getElementById('drawer-user-name');
+      const dRole = document.getElementById('drawer-user-role');
+      const mName = document.getElementById('menu-user-name');
+      const mEmail = document.getElementById('menu-user-email');
+      const hpName = document.getElementById('hero-pill-user-name');
+      const hpRole = document.getElementById('hero-pill-user-role');
+      if (dName) dName.textContent = state.user.name;
+      if (dRole) dRole.textContent = state.user.role;
+      if (mName) mName.textContent = state.user.name;
+      if (mEmail) mEmail.textContent = state.user.email;
+      if (hpName) hpName.textContent = `Olá, ${state.user.name}`;
+      if (hpRole) hpRole.textContent = `${state.user.role} · ${TOOLS.length} apps ativos`;
+    }
+
+    function toggleProfileMenu() {
+      document.getElementById('notif-dropdown')?.classList.add('hidden');
+      const pop = document.getElementById('profile-dropdown');
+      if (!pop) return;
+      pop.classList.toggle('hidden');
+    }
+
+    function openProfileModal() {
+      document.getElementById('profile-dropdown')?.classList.add('hidden');
+      state.pendingProfilePhoto = state.user.photo || DEFAULT_AVATAR_URL;
+      document.getElementById('modal-profile-preview').src = state.pendingProfilePhoto;
+      document.getElementById('inp-prof-name').value = state.user.name || '';
+      document.getElementById('inp-prof-role').value = state.user.role || '';
+      document.getElementById('inp-prof-email').value = state.user.email || '';
+      const modal = document.getElementById('profile-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function handleProfilePhotoUpload(e) {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const size = 240;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const scale = Math.max(size / img.width, size / img.height);
+          const sw = img.width * scale;
+          const sh = img.height * scale;
+          ctx.drawImage(img, (size - sw) / 2, (size - sh) / 2, sw, sh);
+          state.pendingProfilePhoto = canvas.toDataURL('image/jpeg', 0.85);
+          document.getElementById('modal-profile-preview').src = state.pendingProfilePhoto;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetProfilePhoto() {
+      state.pendingProfilePhoto = DEFAULT_AVATAR_URL;
+      document.getElementById('modal-profile-preview').src = DEFAULT_AVATAR_URL;
+    }
+
+    async function saveProfileModal(e) {
+      e.preventDefault();
+      const name = document.getElementById('inp-prof-name').value.trim();
+      const email = document.getElementById('inp-prof-email').value.trim();
+      if (!name) return;
+
+      state.user.name = name;
+      state.user.email = email || state.user.email;
+      state.user.photo = state.pendingProfilePhoto || state.user.photo;
+
+      try {
+        const prev = JSON.parse(localStorage.getItem(STORAGE_SESSION) || '{}');
+        localStorage.setItem(STORAGE_SESSION, JSON.stringify({
+          ...prev,
+          name: state.user.name,
+          role: state.user.role,
+          email: state.user.email,
+          photo: state.user.photo
+        }));
+        if (sb && prev.id) {
+          await sb.from('profiles').update({
+            name: state.user.name,
+            photo: state.user.photo
+          }).eq('id', prev.id);
+        }
+      } catch (_) {}
+
+      syncUserProfileUi();
+      closeModal('profile-modal');
+      showToast('Perfil atualizado');
+    }
+
+    function getSavedGeminiKey() {
+      try { return String(localStorage.getItem(STORAGE_GEMINI_KEY) || '').trim(); } catch (_) { return ''; }
+    }
+
+    function syncGeminiStatusUi() {
+      const hasKey = getSavedGeminiKey().length > 0;
+      const menuBadge = document.getElementById('menu-gemini-badge');
+      const modalStatus = document.getElementById('modal-gemini-status');
+      const clearBtn = document.getElementById('btn-clear-gemini-key');
+
+      if (menuBadge) {
+        menuBadge.textContent = hasKey ? 'Ativa' : 'Configurar';
+        menuBadge.className = hasKey
+          ? 'px-2 py-0.5 rounded-full bg-mintBg text-mintText text-[10px] font-bold'
+          : 'px-2 py-0.5 rounded-full bg-canvas text-muted text-[10px] font-bold';
+      }
+      if (modalStatus) {
+        modalStatus.textContent = hasKey ? '✓ Conectada no Hub' : 'Não configurada';
+        modalStatus.className = hasKey
+          ? 'px-2.5 py-0.5 rounded-full bg-mintBg text-mintText text-[11px] font-bold'
+          : 'px-2.5 py-0.5 rounded-full bg-surfaceMuted text-muted text-[11px] font-bold';
+      }
+      if (clearBtn) clearBtn.classList.toggle('hidden', !hasKey);
+    }
+
+    function openGeminiApiModal() {
+      document.getElementById('profile-dropdown')?.classList.add('hidden');
+      const inp = document.getElementById('inp-gemini-key');
+      const toggleBtn = document.getElementById('btn-toggle-gemini-vis');
+      if (inp) {
+        inp.value = getSavedGeminiKey();
+        inp.type = 'password';
+      }
+      if (toggleBtn) toggleBtn.textContent = 'Mostrar';
+      syncGeminiStatusUi();
+      const modal = document.getElementById('gemini-api-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function toggleGeminiKeyVisibility() {
+      const inp = document.getElementById('inp-gemini-key');
+      const btn = document.getElementById('btn-toggle-gemini-vis');
+      if (!inp || !btn) return;
+      const isPass = inp.type === 'password';
+      inp.type = isPass ? 'text' : 'password';
+      btn.textContent = isPass ? 'Ocultar' : 'Mostrar';
+    }
+
+    function saveGeminiApiKey(e) {
+      e.preventDefault();
+      const key = String(document.getElementById('inp-gemini-key').value || '').trim();
+      try {
+        if (key) {
+          localStorage.setItem(STORAGE_GEMINI_KEY, key);
+          showToast('API do Gemini conectada em todas as ferramentas');
+        } else {
+          localStorage.removeItem(STORAGE_GEMINI_KEY);
+          showToast('Chave da API removida');
+        }
+      } catch (_) {}
+      syncGeminiStatusUi();
+      closeModal('gemini-api-modal');
+    }
+
+    function clearGeminiApiKey() {
+      try { localStorage.removeItem(STORAGE_GEMINI_KEY); } catch (_) {}
+      const inp = document.getElementById('inp-gemini-key');
+      if (inp) inp.value = '';
+      syncGeminiStatusUi();
+      closeModal('gemini-api-modal');
+      showToast('API do Gemini desconectada');
+    }
+
+    async function handleLogout() {
+      document.getElementById('profile-dropdown')?.classList.add('hidden');
+      try {
+        localStorage.removeItem(STORAGE_SESSION);
+        if (sb) await sb.auth.signOut();
+      } catch (_) {}
+      showToast('Saindo do Workspace...');
+      setTimeout(() => {
+        window.location.href = './login.html';
+      }, 450);
+    }
+
+    function saveRhState() {
+      try {
+        localStorage.setItem(STORAGE_RH_STATE, JSON.stringify({
+          readIds: state.rhReadIds,
+          minimized: state.rhMinimized,
+          knownIds: RH_ANNOUNCEMENTS.map(a => a.id)
+        }));
+      } catch (_) {}
+    }
+
+    function savePins() {
+      try { localStorage.setItem(STORAGE_PINS, JSON.stringify(state.pinned)); } catch (_) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2200);
+    }
+
+    function scrollToTools() {
+      document.getElementById('tools-section')?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function renderCategoryPills() {
+      const box = document.getElementById('category-pills');
+      box.innerHTML = CATEGORIES.map(cat => {
+        const active = state.category === cat;
+        return `
+          <button
+            type="button"
+            onclick="setCategory('${cat}')"
+            class="px-4 py-2 rounded-full text-xs font-display font-bold whitespace-nowrap shrink-0 transition ${
+              active
+                ? (state.darkMode ? 'bg-[#F4F3EF] text-[#141413] shadow-card' : 'bg-ink text-white shadow-card')
+                : 'bg-[#F6F6F4] text-muted hover:text-ink hover:bg-[#ECECE8]'
+            }"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setCategory(cat) {
+      state.category = cat;
+      renderCategoryPills();
+      renderToolsGrid();
+    }
+
+    function handleSearch(val) {
+      state.search = String(val || '').trim().toLowerCase();
+      renderToolsGrid();
+    }
+
+    function resetFilters() {
+      state.category = 'Todas';
+      state.search = '';
+      document.getElementById('inp-tools-search').value = '';
+      renderCategoryPills();
+      renderToolsGrid();
+    }
+
+    function togglePin(e, id) {
+      e.preventDefault();
+      e.stopPropagation();
+      const idx = state.pinned.indexOf(id);
+      if (idx >= 0) {
+        state.pinned.splice(idx, 1);
+        showToast('Ferramenta desafixada');
+      } else {
+        state.pinned.unshift(id);
+        showToast('Ferramenta fixada no topo');
+      }
+      savePins();
+      renderToolsGrid();
+    }
+
+    function handleCardPointerMove(e, cardEl) {
+      const rect = cardEl.getBoundingClientRect();
+      cardEl.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+      cardEl.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    }
+
+    function renderRhAnnouncementCard() {
+      if (!RH_ANNOUNCEMENTS.length) return;
+      const total = RH_ANNOUNCEMENTS.length;
+      const cur = RH_ANNOUNCEMENTS[state.activeRhIdx] || RH_ANNOUNCEMENTS[0];
+      const unreadList = RH_ANNOUNCEMENTS.filter(a => !state.rhReadIds.includes(a.id));
+      const unreadCount = unreadList.length;
+      const isCurRead = state.rhReadIds.includes(cur.id);
+
+      const minBar = document.getElementById('rh-minimized-bar');
+      const expBox = document.getElementById('rh-expanded-container');
+      if (minBar && expBox) {
+        minBar.classList.toggle('hidden', !state.rhMinimized);
+        expBox.classList.toggle('hidden', state.rhMinimized);
+      }
+
+      const minPill = document.getElementById('rh-min-status-pill');
+      const minSummary = document.getElementById('rh-min-summary');
+      if (minPill && minSummary) {
+        if (unreadCount > 0) {
+          minPill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FFF1EC] text-brandOrange text-[10px] font-bold';
+          minPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-brandOrange animate-pulse"></span>${unreadCount} não ${unreadCount === 1 ? 'lido' : 'lidos'}`;
+          minSummary.textContent = `Último aviso: ${unreadList[0].title}`;
+        } else {
+          minPill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-mintBg text-mintText text-[10px] font-bold';
+          minPill.textContent = '✓ Tudo lido';
+          minSummary.textContent = `Todos os ${total} comunicados foram lidos. Clique em "Rever comunicados" quando quiser consultar.`;
+        }
+      }
+
+      const unreadBadge = document.getElementById('rh-unread-badge');
+      if (unreadBadge) {
+        if (unreadCount > 0) {
+          unreadBadge.className = 'inline-flex items-center gap-1.5 h-8 px-3 rounded-full glass-pill-bar text-brandOrange text-[11px] font-bold';
+          unreadBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-brandOrange animate-pulse"></span>${unreadCount} não ${unreadCount === 1 ? 'lido' : 'lidos'}`;
+        } else {
+          unreadBadge.className = 'inline-flex items-center gap-1.5 h-8 px-3 rounded-full glass-pill-bar text-mintText text-[11px] font-bold';
+          unreadBadge.textContent = '✓ Todos lidos';
+        }
+      }
+
+      const featCard = document.getElementById('rh-featured-card');
+      const cardTint = state.darkMode
+        ? (cur.cardTintDark || '#17221B')
+        : (cur.cardTint || '#EBF0E8');
+      if (featCard) featCard.style.backgroundColor = cardTint;
+      const imgFade = document.getElementById('rh-card-img-fade');
+      if (imgFade) imgFade.style.background = `linear-gradient(90deg, ${cardTint} 0%, ${cardTint}66 34%, transparent 72%)`;
+
+      const pill = document.getElementById('rh-priority-pill');
+      if (pill) {
+        pill.style.color = isCurRead ? (state.darkMode ? '#4ADE80' : '#15803D') : cur.priorityColor;
+        pill.innerHTML = isCurRead
+          ? '✓ Lido'
+          : `<span class="w-1.5 h-1.5 rounded-full animate-pulse" style="background:${cur.priorityColor};"></span>${escapeHtml(cur.priority)}`;
+      }
+
+      const markBtn = document.getElementById('btn-rh-mark-read');
+      const markLbl = document.getElementById('lbl-rh-mark-read');
+      if (markBtn && markLbl) {
+        if (isCurRead) {
+          markBtn.className = 'h-8 px-3.5 rounded-full bg-mintBg text-mintText hover:bg-mintText hover:text-white text-[11px] font-display font-bold inline-flex items-center gap-1.5 transition';
+          markLbl.textContent = 'Lido · Minimizar';
+        } else {
+          markBtn.className = 'h-8 px-3.5 rounded-full bg-ink hover:bg-brandOrange text-white text-[11px] font-display font-bold inline-flex items-center gap-1.5 transition';
+          markLbl.textContent = 'Marcar como lido';
+        }
+      }
+
+      const deadlineEl = document.getElementById('rh-deadline-pill');
+      const metaEl = document.getElementById('rh-meta-line');
+      const titleEl = document.getElementById('rh-card-title');
+      const descEl = document.getElementById('rh-card-desc');
+      const imgEl = document.getElementById('rh-card-img');
+      if (deadlineEl) deadlineEl.textContent = cur.deadline;
+      if (metaEl) metaEl.textContent = `${cur.dateShort} · ${cur.author}`;
+      if (titleEl) titleEl.textContent = cur.title;
+      if (descEl) descEl.textContent = cur.desc;
+      if (imgEl) imgEl.src = cur.img;
+
+      const progBar = document.getElementById('rh-progress-bar');
+      if (progBar) {
+        const segW = 100 / total;
+        progBar.style.width = `${segW}%`;
+        progBar.style.marginLeft = `${segW * state.activeRhIdx}%`;
+      }
+      const counterEl = document.getElementById('rh-counter-pill');
+      if (counterEl) {
+        counterEl.textContent = `${String(state.activeRhIdx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+      }
+    }
+
+    function selectRhNotice(idx) {
+      if (!RH_ANNOUNCEMENTS.length) return;
+      state.activeRhIdx = (idx + RH_ANNOUNCEMENTS.length) % RH_ANNOUNCEMENTS.length;
+      renderRhAnnouncementCard();
+    }
+
+    function stepRhNotice(delta) {
+      selectRhNotice(state.activeRhIdx + delta);
+    }
+
+    function setRhMinimized(minimized) {
+      state.rhMinimized = !!minimized;
+      saveRhState();
+      renderRhAnnouncementCard();
+    }
+
+    function markCurrentRhAsRead() {
+      const cur = RH_ANNOUNCEMENTS[state.activeRhIdx];
+      if (!cur) return;
+      if (!state.rhReadIds.includes(cur.id)) {
+        state.rhReadIds.push(cur.id);
+      }
+      state.rhMinimized = true;
+      saveRhState();
+      renderRhAnnouncementCard();
+      showToast('Comunicado marcado como lido');
+    }
+
+    function openAnnouncementModal() {
+      const cur = RH_ANNOUNCEMENTS[state.activeRhIdx] || RH_ANNOUNCEMENTS[0];
+      if (!cur) return;
+      document.getElementById('modal-rh-img').src = cur.img;
+      document.getElementById('modal-rh-tag').textContent = cur.tag;
+      document.getElementById('modal-rh-date').textContent = cur.dateFull;
+      document.getElementById('modal-rh-deadline').textContent = cur.deadline;
+      document.getElementById('modal-rh-title').textContent = cur.title;
+      document.getElementById('modal-rh-body').innerHTML = (cur.paragraphs || []).map(p => `<p>${p}</p>`).join('');
+      document.getElementById('modal-rh-author').textContent = `Publicado por ${cur.author}`;
+
+      const modal = document.getElementById('announcement-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderClickUpOverview() {
+      const grid = document.getElementById('clickup-cards-grid');
+      if (!grid) return;
+      grid.innerHTML = CLICKUP_OVERVIEW.map(card => `
+        <a
+          href="${escapeHtml(card.url)}"
+          target="_blank"
+          rel="noopener noreferrer"
+          style="background: ${state.darkMode ? card.pastelBgDark : card.pastelBg};"
+          class="pastel-bento-card p-5 flex flex-col justify-between gap-4 no-underline group"
+        >
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-full bg-white shadow-2xs flex items-center justify-center shrink-0">
+                ${card.iconSvg}
+              </span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <h3 class="font-display text-sm font-extrabold text-ink truncate">${escapeHtml(card.title)}</h3>
+                  <span class="px-2 py-0.5 rounded-full bg-white/90 font-mono text-[11px] font-extrabold text-ink">
+                    ${card.count}
+                  </span>
+                </div>
+                <p class="text-[11px] text-ink/60 truncate">${escapeHtml(card.subtitle)}</p>
+              </div>
+            </div>
+            <span class="w-7 h-7 rounded-full bg-white/80 group-hover:bg-ink group-hover:text-white text-ink flex items-center justify-center shrink-0 transition">
+              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="7" y1="17" x2="17" y2="7" />
+                <polyline points="8 7 17 7 17 16" />
+              </svg>
+            </span>
+          </div>
+
+          <div class="space-y-2">
+            ${card.items.map(it => `
+              <div class="px-3.5 py-2.5 rounded-2xl bg-white/85 backdrop-blur-sm border border-white flex items-center justify-between gap-2 text-xs">
+                <div class="min-w-0">
+                  <div class="font-semibold text-ink truncate">${escapeHtml(it.title)}</div>
+                  <div class="text-[10px] text-muted truncate">${escapeHtml(it.tag)} <span class="mx-1 opacity-40">|</span> <span class="font-mono font-semibold text-ink/75">${escapeHtml(it.meta)}</span></div>
+                </div>
+                <svg class="w-3.5 h-3.5 text-ink/40 shrink-0 group-hover:translate-x-0.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </div>
+            `).join('')}
+          </div>
+        </a>
+      `).join('');
+    }
+
+    function renderToolsGrid() {
+      const grid = document.getElementById('tools-grid');
+      const empty = document.getElementById('empty-state');
+      const countBadge = document.getElementById('tools-count-badge');
+
+      const filtered = TOOLS.filter(t => {
+        const isPinned = state.pinned.includes(t.id);
+        const matchCat = state.category === 'Todas'
+          ? true
+          : state.category === 'Fixadas'
+            ? isPinned
+            : t.cat === state.category;
+        const matchSearch = !state.search
+          || t.name.toLowerCase().includes(state.search)
+          || t.desc.toLowerCase().includes(state.search)
+          || t.cat.toLowerCase().includes(state.search);
+        return matchCat && matchSearch;
+      }).sort((a, b) => {
+        const pa = state.pinned.includes(a.id) ? 0 : 1;
+        const pb = state.pinned.includes(b.id) ? 0 : 1;
+        return pa - pb;
+      });
+
+      if (countBadge) countBadge.textContent = filtered.length;
+
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(t => {
+        const isPinned = state.pinned.includes(t.id);
+        return `
+          <a
+            href="${escapeHtml(t.url)}"
+            onmousemove="handleCardPointerMove(event, this)"
+            style="--app-glow: ${t.glow};"
+            class="tool-card p-3.5 pr-4 flex items-center gap-3.5 no-underline group"
+          >
+            <div class="app-squircle" style="background:${t.bg}; --app-glow:${t.glow};">
+              ${getAppGlyphSvg(t.id)}
+            </div>
+
+            <div class="relative z-10 min-w-0 flex-1 space-y-0.5">
+              <div class="flex items-center gap-1.5">
+                <h3 class="font-display text-[13.5px] font-extrabold text-ink truncate">${escapeHtml(t.name)}</h3>
+                ${isPinned ? '<span class="w-1.5 h-1.5 rounded-full bg-brandOrange shrink-0" title="Fixada"></span>' : ''}
+              </div>
+              <p class="text-[11px] text-muted truncate">${escapeHtml(t.desc)}</p>
+              <div class="text-[10px] font-medium text-muted/75 flex items-center gap-1.5 pt-0.5">
+                <span>${escapeHtml(t.cat)}</span>
+                <span class="opacity-35">|</span>
+                <span class="text-ink/60 font-semibold">App ML</span>
+              </div>
+            </div>
+
+            <div class="relative z-10 flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onclick="togglePin(event, '${t.id}')"
+                title="${isPinned ? 'Desafixar' : 'Fixar no topo'}"
+                aria-label="${isPinned ? 'Desafixar' : 'Fixar no topo'}"
+                class="pin-btn w-7 h-7 rounded-full flex items-center justify-center ${
+                  isPinned
+                    ? 'bg-[#FFF1EC] text-brandOrange opacity-100'
+                    : 'bg-white/80 text-muted opacity-0 group-hover:opacity-100 hover:text-ink'
+                }"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="${isPinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>
+              </button>
+
+              <span class="arrow-btn w-7 h-7 rounded-full bg-white/80 text-ink/70 flex items-center justify-center">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </span>
+            </div>
+          </a>
+        `;
+      }).join('');
+    }
+
+    function renderNotifications() {
+      const list = document.getElementById('notif-list');
+      if (!list) return;
+      list.innerHTML = NOTIFICATIONS.map((n, idx) => `
+        <button
+          type="button"
+          onclick="handleNotificationClick(${idx})"
+          class="w-full px-3 py-2.5 rounded-xl text-left hover:bg-black/[0.05] transition flex items-start justify-between gap-2 group"
+        >
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-ink truncate">${escapeHtml(n.title)}</span>
+              <span class="text-[10px] text-muted shrink-0">${escapeHtml(n.time)}</span>
+            </div>
+            <p class="text-[11px] text-muted mt-0.5 leading-snug">${escapeHtml(n.desc)}</p>
+          </div>
+          <svg class="w-3.5 h-3.5 text-muted/50 mt-0.5 shrink-0 group-hover:translate-x-0.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
+      `).join('');
+    }
+
+    function handleNotificationClick(idx) {
+      document.getElementById('notif-dropdown')?.classList.add('hidden');
+      if (idx === 0) {
+        setRhMinimized(false);
+        document.getElementById('rh-announcements-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function toggleNotifications() {
+      document.getElementById('profile-dropdown')?.classList.add('hidden');
+      const pop = document.getElementById('notif-dropdown');
+      if (!pop) return;
+      pop.classList.toggle('hidden');
+      const dot = document.getElementById('notif-dot');
+      if (dot && !pop.classList.contains('hidden')) dot.classList.add('hidden');
+    }
+
+    function openTeamModal() {
+      const list = document.getElementById('team-list');
+      if (list) {
+        list.innerHTML = TEAM_ONLINE.map(m => `
+          <div class="py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <img
+                src="${m.img}"
+                onerror="this.src='https://placehold.co/80x80/141413/FFFFFF?text=${encodeURIComponent(m.initials)}'"
+                alt="${escapeHtml(m.name)}"
+                class="w-9 h-9 rounded-full object-cover ring-2 ring-canvas shrink-0"
+              />
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-ink truncate">${escapeHtml(m.name)}</div>
+                <div class="text-[11px] text-muted truncate">${escapeHtml(m.role)}</div>
+              </div>
+            </div>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-mintBg text-mintText text-[10px] font-bold shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-mintText"></span>
+              Online
+            </span>
+          </div>
+        `).join('');
+      }
+      const modal = document.getElementById('team-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openDrawer() {
+      const drawer = document.getElementById('nav-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      if (drawer) drawer.classList.remove('-translate-x-full');
+      if (backdrop) {
+        backdrop.classList.remove('opacity-0', 'pointer-events-none');
+        backdrop.classList.add('opacity-100');
+      }
+    }
+
+    function closeDrawer() {
+      const drawer = document.getElementById('nav-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      if (drawer) drawer.classList.add('-translate-x-full');
+      if (backdrop) {
+        backdrop.classList.add('opacity-0', 'pointer-events-none');
+        backdrop.classList.remove('opacity-100');
+      }
+    }
+
+    window.addEventListener('click', (e) => {
+      const pop = document.getElementById('notif-dropdown');
+      const bell = document.getElementById('btn-notif-bell');
+      if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target) && !bell?.contains(e.target)) {
+        pop.classList.add('hidden');
+      }
+      const notesPop = document.getElementById('quick-notes-modal');
+      const notesBtn = document.getElementById('btn-quick-notes');
+      if (notesPop && !notesPop.classList.contains('hidden') && !notesPop.contains(e.target) && !notesBtn?.contains(e.target)) {
+        notesPop.classList.add('hidden');
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      positionQuickNotesPopover();
+    });
+
+    window.addEventListener('scroll', () => {
+      positionQuickNotesPopover();
+    }, { passive: true });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDrawer();
+        closeModal('announcement-modal');
+        closeModal('team-modal');
+        closeModal('avatar-library-modal');
+        closeModal('profile-modal');
+        closeModal('gemini-api-modal');
+        closeModal('quick-flowsocial-modal');
+        document.getElementById('quick-notes-modal')?.classList.add('hidden');
+        document.getElementById('notif-dropdown')?.classList.add('hidden');
+        document.getElementById('profile-dropdown')?.classList.add('hidden');
+      }
+    });
+
+    window.onload = function () {
+      loadSessionAndPins();
+      renderRhAnnouncementCard();
+      renderClickUpOverview();
+      renderCategoryPills();
+      renderToolsGrid();
+      renderNotifications();
+      syncSupabaseSessionBg();
+    };
+  </script>
+</body>
+</html>

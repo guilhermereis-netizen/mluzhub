@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Martin Luz — FlowConvert</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            canvas: '#EEF2F7',
+            ink: '#111827',
+            muted: '#64748B',
+            fcBlue: '#3B82F6',
+            fcSky: '#38BDF8',
+            fcPeach: '#FB923C',
+            mintBg: '#E6F7ED',
+            mintText: '#15803D',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #EEF2F7;
+      background-image:
+        radial-gradient(at 10% 8%, rgba(147, 197, 253, 0.42) 0px, transparent 48%),
+        radial-gradient(at 88% 12%, rgba(253, 186, 116, 0.34) 0px, transparent 46%),
+        radial-gradient(at 52% 92%, rgba(255, 255, 255, 0.9) 0px, transparent 54%);
+      background-attachment: fixed;
+      color: #111827;
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: -0.025em;
+    }
+
+    .liquid-topbar {
+      background: rgba(241, 245, 249, 0.62);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 4px 24px -12px rgba(15, 23, 42, 0.08);
+    }
+    .bento-glass {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 20px 46px -22px rgba(15, 23, 42, 0.1), 0 2px 10px -3px rgba(15, 23, 42, 0.03);
+    }
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.76);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .drop-zone {
+      background:
+        radial-gradient(circle at 18% 18%, rgba(147, 197, 253, 0.22) 0%, transparent 52%),
+        radial-gradient(circle at 86% 84%, rgba(253, 186, 116, 0.22) 0%, transparent 54%),
+        rgba(255, 255, 255, 0.68);
+      border: 2px dashed rgba(59, 130, 246, 0.34);
+      transition: all 0.2s ease;
+    }
+    .drop-zone.dragover {
+      border-color: #FB923C;
+      background: rgba(251, 146, 60, 0.08);
+      transform: scale(1.008);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #3B82F6 0%, #38BDF8 52%, #FB923C 100%);
+      color: #FFFFFF;
+      box-shadow: 0 12px 26px -10px rgba(59, 130, 246, 0.52);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-dark {
+      background: #0F172A;
+      color: #FFFFFF;
+      transition: background-color 0.14s ease, transform 0.14s ease;
+    }
+    .btn-dark:hover:not(:disabled) { background: #1E293B; }
+
+    .format-card {
+      background: rgba(255, 255, 255, 0.68);
+      border: 1.5px solid rgba(15, 23, 42, 0.08);
+      transition: all 0.16s ease;
+      cursor: pointer;
+    }
+    .format-card:hover {
+      border-color: rgba(59, 130, 246, 0.5);
+      transform: translateY(-1px);
+    }
+    .format-card.active {
+      background: linear-gradient(145deg, #0F172A 0%, #1E293B 100%);
+      border-color: rgba(147, 197, 253, 0.6);
+      color: #FFFFFF;
+      box-shadow: 0 12px 24px -12px rgba(15, 23, 42, 0.52), 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+    .format-card.active .fmt-sub {
+      color: rgba(226, 232, 240, 0.8) !important;
+    }
+    .format-card.active .fmt-badge {
+      background: linear-gradient(135deg, rgba(147, 197, 253, 0.26) 0%, rgba(253, 186, 116, 0.28) 100%);
+      color: #FDBA74;
+    }
+
+    /* Dark Mode */
+    html.dark body {
+      background-color: #090C12;
+      background-image:
+        radial-gradient(at 12% 8%, rgba(59, 130, 246, 0.18) 0px, transparent 48%),
+        radial-gradient(at 88% 12%, rgba(251, 146, 60, 0.13) 0px, transparent 46%),
+        radial-gradient(at 52% 92%, rgba(56, 189, 248, 0.1) 0px, transparent 52%);
+      color: #F1F5F9;
+    }
+    html.dark .liquid-topbar {
+      background: rgba(12, 16, 24, 0.62);
+      border-bottom-color: rgba(255, 255, 255, 0.08);
+    }
+    html.dark .bento-glass {
+      background: rgba(17, 22, 32, 0.84);
+      border-color: rgba(147, 197, 253, 0.14);
+    }
+    html.dark .glass-pill {
+      background: rgba(26, 33, 48, 0.78);
+      border-color: rgba(147, 197, 253, 0.16);
+      color: #F1F5F9;
+    }
+    html.dark .drop-zone {
+      background:
+        radial-gradient(circle at 18% 18%, rgba(59, 130, 246, 0.14) 0%, transparent 52%),
+        radial-gradient(circle at 86% 84%, rgba(251, 146, 60, 0.1) 0%, transparent 54%),
+        rgba(255, 255, 255, 0.02);
+      border-color: rgba(96, 165, 250, 0.35);
+    }
+    html.dark .drop-zone.dragover {
+      border-color: #FDBA74;
+      background: rgba(251, 146, 60, 0.12);
+    }
+    html.dark .text-ink { color: #F1F5F9 !important; }
+    html.dark .text-muted { color: #94A3B8 !important; }
+    html.dark .btn-dark { background: #F1F5F9; color: #0F172A; }
+    html.dark .format-card {
+      background: rgba(26, 33, 48, 0.68);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    html.dark .format-card.active {
+      background: linear-gradient(145deg, #1E293B 0%, #0F172A 100%);
+      border-color: #60A5FA;
+      color: #FFFFFF;
+      box-shadow: 0 12px 26px -10px rgba(56, 189, 248, 0.28);
+    }
+    html.dark .format-card.active .fmt-sub {
+      color: rgba(226, 232, 240, 0.78) !important;
+    }
+    html.dark .format-card.active .fmt-badge {
+      background: rgba(253, 186, 116, 0.2);
+      color: #FDBA74;
+    }
+    html.dark select option { background-color: #0F172A; color: #F1F5F9; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOPBAR LIQUID GLASS -->
+  <header class="sticky top-0 z-30 liquid-topbar px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <a href="./index.html" class="glass-pill px-3 py-1.5 rounded-full text-xs font-bold text-ink inline-flex items-center gap-1.5 no-underline shrink-0 hover:border-ink/30 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/></svg>
+        <span class="hidden sm:inline">Hub</span>
+      </a>
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-2xl bg-[#111113] flex items-center justify-center shadow-sm shrink-0 border border-white/20">
+          <svg class="w-5 h-5" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="conv-g" x1="8" y1="8" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#93C5FD"/>
+                <stop offset="0.5" stop-color="#FFFFFF"/>
+                <stop offset="1" stop-color="#FDBA74"/>
+              </linearGradient>
+            </defs>
+            <path d="M10 35L16.5 12H27C32 12 35 15 34.2 19.5C33.4 24 29.8 26.5 24.5 26.5H18.5" stroke="url(#conv-g)" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M23 20.5H31C35.2 20.5 38 23.4 37.2 27.6C36.4 31.8 32.8 34.5 27.8 34.5H23" stroke="url(#conv-g)" stroke-width="4.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="font-display text-sm sm:text-base font-extrabold text-ink leading-tight truncate">FlowConvert</div>
+          <div class="text-[10px] font-semibold text-muted truncate hidden sm:block">Conversão de imagens em lote</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <button type="button" onclick="clearAllFiles()" class="glass-pill px-3.5 py-1.5 rounded-full text-xs font-bold text-ink hover:border-rose-500 hover:text-rose-600 transition">
+        Limpar fila
+      </button>
+      <button type="button" onclick="toggleConvertTheme()" title="Alternar tema"
+        class="w-9 h-9 rounded-full glass-pill flex items-center justify-center text-ink transition">
+        <svg id="conv-icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg id="conv-icon-sun" class="w-4 h-4 hidden text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-1 max-w-[1320px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start pb-20">
+
+    <!-- COLUNA ESQUERDA: CONFIGURAÇÕES DE SAÍDA -->
+    <aside class="lg:col-span-5 bento-glass rounded-[32px] p-5 sm:p-6 space-y-5 lg:sticky lg:top-24">
+      <div class="flex items-start justify-between gap-3">
+        <div class="space-y-1">
+          <span class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#3B82F6]/15 to-[#FB923C]/20 text-[#2563EB] dark:text-[#93C5FD] text-[10px] font-extrabold uppercase tracking-wider">
+            Processamento Local
+          </span>
+          <h1 class="font-display text-xl sm:text-2xl font-extrabold text-ink">Ajustes de Saída</h1>
+          <p class="text-xs text-muted">Escolha o formato em card e ajuste a compressão.</p>
+        </div>
+        <span id="summary-fmt-pill" class="px-3 py-1 rounded-full bg-gradient-to-r from-[#3B82F6]/15 to-[#FB923C]/20 border border-[#60A5FA]/30 font-mono text-[11px] font-extrabold text-ink shrink-0">.WEBP</span>
+      </div>
+        <span id="summary-fmt-pill" class="glass-pill px-3 py-1 rounded-full font-mono text-[11px] font-extrabold text-ink shrink-0">.WEBP</span>
+      </div>
+
+      <!-- Cards de Formato -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-[11px] font-bold text-muted uppercase tracking-wider">
+          <span>Formato de destino</span>
+          <span class="text-[10px] font-semibold normal-case">4 opções</span>
+        </div>
+        <input type="hidden" id="sel-format" value="image/webp" data-ext="webp" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="selectFormat('image/webp', 'webp', this)" class="format-card active rounded-2xl p-3.5 text-left space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-display text-sm font-extrabold">WebP</span>
+              <span class="fmt-badge px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-600 text-[9px] font-extrabold uppercase">Top</span>
+            </div>
+            <p class="fmt-sub text-[11px] text-muted leading-snug">Mais leve para sites, banners e social.</p>
+          </button>
+
+          <button type="button" onclick="selectFormat('image/jpeg', 'jpg', this)" class="format-card rounded-2xl p-3.5 text-left space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-display text-sm font-extrabold">JPG</span>
+              <span class="fmt-badge px-2 py-0.5 rounded-full bg-orange-500/15 text-orange-600 text-[9px] font-extrabold uppercase">Clássico</span>
+            </div>
+            <p class="fmt-sub text-[11px] text-muted leading-snug">Ideal para fotos sem transparência.</p>
+          </button>
+
+          <button type="button" onclick="selectFormat('image/png', 'png', this)" class="format-card rounded-2xl p-3.5 text-left space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-display text-sm font-extrabold">PNG</span>
+              <span class="fmt-badge px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 text-[9px] font-extrabold uppercase">Alpha</span>
+            </div>
+            <p class="fmt-sub text-[11px] text-muted leading-snug">Sem perda e mantém fundo transparente.</p>
+          </button>
+
+          <button type="button" onclick="selectFormat('image/avif', 'avif', this)" class="format-card rounded-2xl p-3.5 text-left space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-display text-sm font-extrabold">AVIF</span>
+              <span class="fmt-badge px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 text-[9px] font-extrabold uppercase">Ultra</span>
+            </div>
+            <p class="fmt-sub text-[11px] text-muted leading-snug">Máxima compressão com alta nitidez.</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Controles de Qualidade e Dimensão -->
+      <div class="space-y-3.5 text-xs pt-1 border-t border-black/[0.06] dark:border-white/10">
+        <div id="quality-wrap" class="glass-pill rounded-2xl p-3.5 space-y-2 transition-opacity">
+          <div class="flex items-center justify-between font-bold text-muted">
+            <span>Qualidade da compressão</span>
+            <span id="lbl-quality" class="font-mono text-sm font-extrabold text-ink">86%</span>
+          </div>
+          <input id="rng-quality" type="range" min="30" max="100" value="86"
+            oninput="document.getElementById('lbl-quality').textContent = this.value + '%'"
+            class="w-full accent-[#3B82F6]" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <label class="glass-pill rounded-2xl p-3.5 block font-bold text-muted space-y-1.5">
+            <span>Largura máx.</span>
+            <div class="flex items-center gap-1.5">
+              <input id="inp-max-width" type="number" min="64" max="8000" placeholder="Original"
+                class="w-full bg-transparent text-sm font-mono font-bold text-ink focus:outline-none" />
+              <span class="text-[11px] font-mono text-muted shrink-0">px</span>
+            </div>
+          </label>
+
+          <label id="bg-fill-wrap" class="glass-pill rounded-2xl p-3.5 block font-bold text-muted space-y-1.5 transition-opacity">
+            <span>Fundo (JPG)</span>
+            <div class="flex items-center gap-2">
+              <input id="inp-bg-color" type="color" value="#FFFFFF" class="w-8 h-7 rounded-lg border border-black/10 cursor-pointer bg-transparent shrink-0" />
+              <span id="lbl-bg-hex" class="text-[11px] font-mono font-bold text-ink">#FFFFFF</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="pt-1 space-y-2">
+        <button type="button" id="btn-convert-all" onclick="convertAllFiles()" disabled
+          class="w-full btn-primary py-3.5 rounded-2xl text-xs sm:text-sm font-display font-extrabold disabled:opacity-45 disabled:cursor-not-allowed">
+          Converter todos (<span id="lbl-queue-count">0</span>)
+        </button>
+        <button type="button" id="btn-download-all" onclick="downloadAllConverted()" disabled
+          class="w-full btn-dark py-3 rounded-2xl text-xs font-display font-bold disabled:opacity-40 disabled:cursor-not-allowed">
+          Baixar convertidos
+        </button>
+      </div>
+    </aside>
+
+    <!-- COLUNA DIREITA: DROPZONE + FILA DE ARQUIVOS -->
+    <section class="lg:col-span-7 space-y-5 min-w-0">
+      <div id="drop-zone"
+        ondragover="handleDragOver(event)"
+        ondragleave="handleDragLeave(event)"
+        ondrop="handleDrop(event)"
+        onclick="document.getElementById('file-input').click()"
+        class="drop-zone rounded-[32px] p-8 sm:p-12 text-center cursor-pointer space-y-4">
+        <div class="w-16 h-16 rounded-3xl bg-[#0F172A] text-white mx-auto flex items-center justify-center shadow-lg border border-sky-300/30">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="url(#conv-g)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <div class="space-y-1.5">
+          <h2 class="font-display text-lg sm:text-xl font-extrabold text-ink">Arraste suas imagens aqui</h2>
+          <p class="text-xs sm:text-sm text-muted">Ou clique para selecionar vários arquivos de uma vez no seu computador.</p>
+        </div>
+        <div class="flex items-center justify-center gap-1.5 flex-wrap pt-1">
+          <span class="glass-pill px-2.5 py-1 rounded-full text-[10px] font-mono font-bold text-ink">PNG</span>
+          <span class="glass-pill px-2.5 py-1 rounded-full text-[10px] font-mono font-bold text-ink">JPG</span>
+          <span class="glass-pill px-2.5 py-1 rounded-full text-[10px] font-mono font-bold text-ink">WebP</span>
+          <span class="glass-pill px-2.5 py-1 rounded-full text-[10px] font-mono font-bold text-ink">AVIF</span>
+          <span class="glass-pill px-2.5 py-1 rounded-full text-[10px] font-mono font-bold text-ink">GIF</span>
+          <span class="glass-pill px-2.5 py-1 rounded-full text-[10px] font-mono font-bold text-ink">SVG</span>
+        </div>
+        <input id="file-input" type="file" accept="image/*" multiple class="hidden" onchange="handleFileSelect(event)" />
+      </div>
+
+      <!-- Resumo da fila -->
+      <div id="stats-bar" class="hidden bento-glass rounded-[26px] px-5 py-3.5 flex items-center justify-between gap-3 flex-wrap text-xs">
+        <div class="flex items-center gap-3">
+          <span class="font-display font-extrabold text-ink">Fila: <span id="stat-total">0</span> arquivos</span>
+          <span class="text-muted">Original: <strong id="stat-orig-size" class="font-mono text-ink">0 KB</strong></span>
+        </div>
+        <div class="text-muted">
+          Convertido: <strong id="stat-conv-size" class="font-mono text-mintText">—</strong>
+        </div>
+      </div>
+
+      <!-- Lista de arquivos -->
+      <div id="file-queue" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-full bg-[#0F172A] text-white text-xs font-semibold shadow-xl border border-sky-400/25">
+    <span class="w-2 h-2 rounded-full bg-gradient-to-r from-[#38BDF8] to-[#FB923C]"></span>
+    <span id="toast-msg">Pronto</span>
+  </div>
+
+  <script>
+    const THEME_KEY = 'martinluz_theme_v1';
+    const queue = [];
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return `${(bytes / Math.pow(k, i)).toFixed(i === 0 ? 0 : 1)} ${sizes[i]}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2400);
+    }
+
+    function applyConvertTheme(isDark) {
+      document.documentElement.classList.toggle('dark', !!isDark);
+      document.getElementById('conv-icon-moon')?.classList.toggle('hidden', !!isDark);
+      document.getElementById('conv-icon-sun')?.classList.toggle('hidden', !isDark);
+    }
+
+    function toggleConvertTheme() {
+      const next = !document.documentElement.classList.contains('dark');
+      try { localStorage.setItem(THEME_KEY, next ? 'dark' : 'light'); } catch (_) {}
+      applyConvertTheme(next);
+    }
+
+    function selectFormat(mime, ext, btnEl) {
+      const inp = document.getElementById('sel-format');
+      if (inp) {
+        inp.value = mime;
+        inp.dataset.ext = ext;
+      }
+      document.querySelectorAll('.format-card').forEach(c => c.classList.remove('active'));
+      btnEl?.classList.add('active');
+      const pill = document.getElementById('summary-fmt-pill');
+      if (pill) pill.textContent = '.' + ext.toUpperCase();
+      updateQualityVisibility();
+    }
+
+    function updateQualityVisibility() {
+      const mime = document.getElementById('sel-format').value;
+      const qWrap = document.getElementById('quality-wrap');
+      const bgWrap = document.getElementById('bg-fill-wrap');
+      qWrap.style.opacity = mime === 'image/png' ? '0.45' : '1';
+      bgWrap.style.opacity = mime === 'image/jpeg' ? '1' : '0.45';
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      document.getElementById('drop-zone').classList.add('dragover');
+    }
+
+    function handleDragLeave() {
+      document.getElementById('drop-zone').classList.remove('dragover');
+    }
+
+    function handleDrop(e) {
+      e.preventDefault();
+      document.getElementById('drop-zone').classList.remove('dragover');
+      addFilesToQueue(Array.from(e.dataTransfer?.files || []));
+    }
+
+    function handleFileSelect(e) {
+      addFilesToQueue(Array.from(e.target.files || []));
+      e.target.value = '';
+    }
+
+    function addFilesToQueue(files) {
+      const imgs = files.filter(f => f.type && f.type.startsWith('image/'));
+      if (!imgs.length) {
+        showToast('Selecione arquivos de imagem válidos.');
+        return;
+      }
+      imgs.forEach(file => {
+        queue.push({
+          id: 'fc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          file,
+          origUrl: URL.createObjectURL(file),
+          status: 'Pendente',
+          convBlob: null,
+          convUrl: '',
+          convExt: ''
+        });
+      });
+      renderQueue();
+    }
+
+    function removeFile(id) {
+      const idx = queue.findIndex(item => item.id === id);
+      if (idx < 0) return;
+      try { URL.revokeObjectURL(queue[idx].origUrl); } catch (_) {}
+      try { if (queue[idx].convUrl) URL.revokeObjectURL(queue[idx].convUrl); } catch (_) {}
+      queue.splice(idx, 1);
+      renderQueue();
+    }
+
+    function clearAllFiles() {
+      queue.forEach(item => {
+        try { URL.revokeObjectURL(item.origUrl); } catch (_) {}
+        try { if (item.convUrl) URL.revokeObjectURL(item.convUrl); } catch (_) {}
+      });
+      queue.length = 0;
+      renderQueue();
+      showToast('Fila limpa.');
+    }
+
+    function renderQueue() {
+      const list = document.getElementById('file-queue');
+      const stats = document.getElementById('stats-bar');
+      const btnConv = document.getElementById('btn-convert-all');
+      const btnDown = document.getElementById('btn-download-all');
+      const lblCount = document.getElementById('lbl-queue-count');
+
+      if (lblCount) lblCount.textContent = queue.length;
+      if (btnConv) btnConv.disabled = queue.length === 0;
+
+      const doneItems = queue.filter(i => i.convBlob);
+      if (btnDown) btnDown.disabled = doneItems.length === 0;
+
+      if (!queue.length) {
+        stats?.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+      }
+
+      stats?.classList.remove('hidden');
+      const totalOrig = queue.reduce((acc, i) => acc + (i.file.size || 0), 0);
+      const totalConv = doneItems.reduce((acc, i) => acc + (i.convBlob.size || 0), 0);
+      document.getElementById('stat-total').textContent = queue.length;
+      document.getElementById('stat-orig-size').textContent = formatBytes(totalOrig);
+      document.getElementById('stat-conv-size').textContent = doneItems.length ? formatBytes(totalConv) : '—';
+
+      list.innerHTML = queue.map(item => `
+        <div class="bento-glass rounded-[26px] p-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${item.origUrl}" alt="${escapeHtml(item.file.name)}" class="w-14 h-14 rounded-2xl object-cover bg-black/5 shrink-0 border border-black/10" />
+            <div class="min-w-0">
+              <div class="font-display text-xs sm:text-sm font-extrabold text-ink truncate">${escapeHtml(item.file.name)}</div>
+              <div class="text-[11px] text-muted font-mono flex items-center gap-2 flex-wrap">
+                <span>${formatBytes(item.file.size)}</span>
+                ${item.convBlob ? `<span class="text-mintText font-bold">→ ${formatBytes(item.convBlob.size)} (.${escapeHtml(item.convExt)})</span>` : `<span class="text-brandOrange font-bold">${escapeHtml(item.status)}</span>`}
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${item.convUrl ? `
+              <a href="${item.convUrl}" download="${escapeHtml(item.file.name.replace(/\.[^.]+$/, '') + '.' + item.convExt)}"
+                class="btn-dark px-3.5 py-2 rounded-full text-xs font-bold no-underline">
+                Baixar
+              </a>
+            ` : ''}
+            <button type="button" onclick="removeFile('${item.id}')" class="glass-pill w-8 h-8 rounded-full text-xs font-bold text-rose-600 hover:border-rose-500">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function convertSingleItem(item, mime, ext, quality, maxWidth, bgColor) {
+      item.status = 'Convertendo...';
+      renderQueue();
+
+      try {
+        const img = await new Promise((resolve, reject) => {
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = reject;
+          im.src = item.origUrl;
+        });
+
+        let w = img.naturalWidth || img.width || 1;
+        let h = img.naturalHeight || img.height || 1;
+        if (maxWidth && w > maxWidth) {
+          h = Math.round((h * maxWidth) / w);
+          w = maxWidth;
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+
+        if (mime === 'image/jpeg') {
+          ctx.fillStyle = bgColor || '#FFFFFF';
+          ctx.fillRect(0, 0, w, h);
+        }
+        ctx.drawImage(img, 0, 0, w, h);
+
+        const blob = await new Promise((resolve) => {
+          canvas.toBlob((b) => resolve(b), mime, mime === 'image/png' ? undefined : quality);
+        });
+
+        if (!blob) {
+          item.status = 'Formato não suportado neste navegador';
+          return;
+        }
+
+        if (item.convUrl) {
+          try { URL.revokeObjectURL(item.convUrl); } catch (_) {}
+        }
+        item.convBlob = blob;
+        item.convUrl = URL.createObjectURL(blob);
+        item.convExt = ext;
+        item.status = 'Convertido';
+      } catch (err) {
+        console.error(err);
+        item.status = 'Erro ao converter';
+      }
+    }
+
+    async function convertAllFiles() {
+      if (!queue.length) return;
+      const sel = document.getElementById('sel-format');
+      const mime = sel.value;
+      const ext = sel.dataset.ext || 'webp';
+      const quality = Math.max(0.1, Math.min(1, Number(document.getElementById('rng-quality').value || 86) / 100));
+      const maxWidth = Number(document.getElementById('inp-max-width').value || 0) || 0;
+      const bgColor = document.getElementById('inp-bg-color').value || '#FFFFFF';
+
+      const btn = document.getElementById('btn-convert-all');
+      btn.disabled = true;
+
+      for (const item of queue) {
+        await convertSingleItem(item, mime, ext, quality, maxWidth, bgColor);
+        renderQueue();
+      }
+
+      btn.disabled = false;
+      showToast('Conversão concluída!');
+    }
+
+    function downloadAllConverted() {
+      const doneItems = queue.filter(i => i.convUrl && i.convBlob);
+      if (!doneItems.length) return;
+      doneItems.forEach((item, idx) => {
+        setTimeout(() => {
+          const a = document.createElement('a');
+          a.href = item.convUrl;
+          a.download = item.file.name.replace(/\.[^.]+$/, '') + '.' + item.convExt;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        }, idx * 180);
+      });
+      showToast(`Baixando ${doneItems.length} arquivo(s)...`);
+    }
+
+    window.onload = function () {
+      try { applyConvertTheme(localStorage.getItem(THEME_KEY) === 'dark'); } catch (_) {}
+      document.getElementById('inp-bg-color')?.addEventListener('input', (e) => {
+        const lbl = document.getElementById('lbl-bg-hex');
+        if (lbl) lbl.textContent = String(e.target.value || '#FFFFFF').toUpperCase();
+      });
+      updateQualityVisibility();
+      renderQueue();
+    };
+  </script>
+</body>
+</html>

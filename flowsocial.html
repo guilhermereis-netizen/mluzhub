@@ -1,0 +1,2615 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Martin Luz — FlowSocial</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=IBM+Plex+Serif:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,500;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#ECECE8',
+            ink: '#141413',
+            muted: '#6E6D68',
+            brandOrange: '#FF3B00',
+            brandPink: '#EC4899',
+            brandBlue: '#0066CC',
+            brandGreen: '#008744',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #ECECE8;
+      background-image:
+        radial-gradient(at 12% 8%, rgba(255, 255, 255, 0.9) 0px, transparent 48%),
+        radial-gradient(at 88% 12%, rgba(251, 207, 232, 0.45) 0px, transparent 46%),
+        radial-gradient(at 52% 92%, rgba(224, 242, 254, 0.5) 0px, transparent 52%);
+      background-attachment: fixed;
+      color: #141413;
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    /* Superfícies Liquid Glass alinhadas à Home */
+    .liquid-topbar {
+      background: rgba(238, 238, 234, 0.55);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 4px 24px -12px rgba(20, 20, 19, 0.06);
+    }
+    .bento-glass {
+      background: rgba(255, 255, 255, 0.76);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 18px 44px -20px rgba(20, 20, 19, 0.08), 0 2px 10px -3px rgba(20, 20, 19, 0.03);
+    }
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(20, 20, 19, 0.08);
+    }
+    .glass-modal {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(48px) saturate(200%);
+      -webkit-backdrop-filter: blur(48px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+    }
+
+    .feed-card-blue {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.92) 0%, rgba(239, 246, 255, 0.85) 100%);
+    }
+    .feed-card-cream {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 247, 237, 0.86) 100%);
+    }
+    .feed-card-mint {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.92) 0%, rgba(236, 253, 245, 0.86) 100%);
+    }
+    .feed-card-pink {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.92) 0%, rgba(253, 242, 248, 0.88) 100%);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #FF4D17 0%, #FF3B00 100%);
+      color: #FFFFFF;
+      box-shadow: 0 10px 22px -10px rgba(255, 59, 0, 0.55);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-primary:hover { filter: brightness(1.05); transform: translateY(-1px); }
+
+    .btn-dark {
+      background: #141413;
+      color: #FFFFFF;
+      transition: background-color 0.14s ease, transform 0.14s ease;
+    }
+    .btn-dark:hover { background: #2A2A28; }
+
+    /* Card de Feedback Público na barra lateral esquerda */
+    .public-fb-card {
+      background:
+        radial-gradient(circle at 88% 14%, rgba(186, 230, 253, 0.8) 0%, transparent 55%),
+        radial-gradient(circle at 12% 88%, rgba(251, 207, 232, 0.85) 0%, transparent 58%),
+        linear-gradient(145deg, #F5F3FF 0%, #FDF2F8 54%, #EFF6FF 100%);
+      border: 1px solid rgba(236, 72, 153, 0.25);
+    }
+
+    /* Template RH 1: Boas-vindas com Imagem Base + Máscara Exata no Verde do Crachá */
+    .welcome-template-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      container-type: inline-size;
+      background-color: #3D6998;
+      background-image:
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0px, rgba(255, 255, 255, 0.14) 1px, transparent 1px, transparent 4px),
+        repeating-linear-gradient(45deg, rgba(16, 38, 66, 0.22) 0px, rgba(16, 38, 66, 0.22) 1px, transparent 1px, transparent 3px),
+        linear-gradient(145deg, #5B89BA 0%, #3E6B9B 52%, #2B4E75 100%);
+    }
+    .welcome-badge-mask {
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(14.5% 32.8%, 41.2% 25.0%, 45.6% 75.0%, 19.5% 94.8%);
+      -webkit-clip-path: polygon(14.5% 32.8%, 41.2% 25.0%, 45.6% 75.0%, 19.5% 94.8%);
+      z-index: 10;
+      overflow: hidden;
+    }
+    .welcome-badge-photo-frame {
+      position: absolute;
+      left: 11.5%;
+      top: 23.5%;
+      width: 36.5%;
+      height: 73%;
+      transform: rotate(-9.3deg);
+      transform-origin: center center;
+      overflow: hidden;
+      background: #F4F3EF;
+    }
+    .welcome-badge-sheen {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.04) 42%, rgba(0, 0, 0, 0.08) 100%);
+      pointer-events: none;
+    }
+    .welcome-glass-panel {
+      position: absolute;
+      left: 52.5%;
+      top: 4.5%;
+      right: 4.5%;
+      bottom: 4.5%;
+      z-index: 20;
+      border-radius: clamp(12px, 3cqw, 26px);
+      background: #FFFFFF;
+      border: 1px solid rgba(20, 20, 19, 0.06);
+      box-shadow: 0 20px 44px -14px rgba(15, 23, 42, 0.24);
+      color: #141413;
+      padding: clamp(8px, 2.2cqw, 20px) clamp(10px, 2.6cqw, 24px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .rh-ref-info-box {
+      background: #F4F3EF;
+      border-radius: clamp(7px, 1.6cqw, 14px);
+      padding: clamp(4px, 1cqw, 10px) clamp(6px, 1.4cqw, 12px);
+    }
+    .welcome-card-greeting {
+      font-size: clamp(10px, 2.8cqw, 24px);
+    }
+    .welcome-card-name {
+      font-size: clamp(14px, 4.8cqw, 42px);
+    }
+    .welcome-card-pill {
+      font-size: clamp(8px, 1.6cqw, 12px);
+      padding: clamp(2px, 0.5cqw, 5px) clamp(6px, 1.6cqw, 14px);
+    }
+    .welcome-card-label {
+      font-size: clamp(6.5px, 1.15cqw, 9.5px);
+    }
+    .welcome-card-val {
+      font-size: clamp(8px, 1.65cqw, 13px);
+    }
+    .welcome-badge-mask {
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(14.5% 32.8%, 41.2% 25.0%, 45.6% 75.0%, 19.5% 94.8%);
+      -webkit-clip-path: polygon(14.5% 32.8%, 41.2% 25.0%, 45.6% 75.0%, 19.5% 94.8%);
+      z-index: 10;
+      overflow: hidden;
+    }
+    .welcome-badge-photo-frame {
+      position: absolute;
+      left: 11.5%;
+      top: 23.5%;
+      width: 36.5%;
+      height: 73%;
+      transform: rotate(-9.3deg);
+      transform-origin: center center;
+      overflow: hidden;
+      background: #F4F3EF;
+    }
+    .welcome-badge-sheen {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.04) 42%, rgba(0, 0, 0, 0.08) 100%);
+      pointer-events: none;
+    }
+    .welcome-glass-panel {
+      position: absolute;
+      left: 52.5%;
+      top: 4.5%;
+      right: 4.5%;
+      bottom: 4.5%;
+      z-index: 20;
+      border-radius: 26px;
+      background: #FFFFFF;
+      border: 1px solid rgba(20, 20, 19, 0.06);
+      box-shadow: 0 20px 44px -14px rgba(15, 23, 42, 0.24);
+      color: #141413;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .rh-ref-info-box {
+      background: #F4F3EF;
+      border-radius: 14px;
+    }
+    /* Tipografia exclusiva dos cards do RH: mescla IBM Plex Sans + IBM Plex Serif */
+    .rh-font-sans {
+      font-family: 'IBM Plex Sans', sans-serif;
+    }
+    .rh-font-serif {
+      font-family: 'IBM Plex Serif', serif;
+    }
+    .bday-card-container {
+      container-type: inline-size;
+    }
+    .bday-card-title {
+      font-size: clamp(18px, 7.2cqw, 52px);
+    }
+    .bday-card-pill {
+      font-size: clamp(8.5px, 2cqw, 12px);
+      padding: clamp(2px, 0.7cqw, 5px) clamp(7px, 2cqw, 14px);
+    }
+    .bday-card-msg {
+      font-size: clamp(9px, 2.2cqw, 14px);
+    }
+    .bday-card-brand {
+      font-size: clamp(8px, 1.8cqw, 12px);
+    }
+    html.dark .welcome-glass-panel {
+      background: #FFFFFF;
+      color: #141413;
+    }
+
+    /* Dark Mode sincronizado com a Home */
+    html.dark body {
+      background-color: #0E0E11;
+      background-image:
+        radial-gradient(at 12% 8%, rgba(255, 59, 0, 0.09) 0px, transparent 46%),
+        radial-gradient(at 88% 12%, rgba(236, 72, 153, 0.09) 0px, transparent 46%),
+        radial-gradient(at 50% 92%, rgba(56, 189, 248, 0.08) 0px, transparent 52%);
+      color: #F4F3EF;
+    }
+    html.dark .liquid-topbar {
+      background: rgba(18, 18, 22, 0.58);
+      border-bottom-color: rgba(255, 255, 255, 0.08);
+    }
+    html.dark .bento-glass {
+      background: rgba(24, 24, 29, 0.82);
+      border-color: rgba(255, 255, 255, 0.09);
+      box-shadow: 0 20px 48px -20px rgba(0, 0, 0, 0.6);
+    }
+    html.dark .glass-pill {
+      background: rgba(34, 34, 42, 0.78);
+      border-color: rgba(255, 255, 255, 0.11);
+      color: #F4F3EF;
+    }
+    html.dark .glass-modal {
+      background: rgba(24, 24, 30, 0.95);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    html.dark .feed-card-blue,
+    html.dark .feed-card-cream,
+    html.dark .feed-card-mint,
+    html.dark .feed-card-pink {
+      background: rgba(26, 26, 33, 0.88);
+    }
+    html.dark .public-fb-card {
+      background: linear-gradient(145deg, rgba(42, 24, 38, 0.9) 0%, rgba(25, 28, 44, 0.92) 100%);
+      border-color: rgba(236, 72, 153, 0.35);
+    }
+    html.dark .text-ink { color: #F4F3EF !important; }
+    html.dark .text-ink\/90 { color: rgba(244, 243, 239, 0.92) !important; }
+    html.dark .text-ink\/80 { color: rgba(244, 243, 239, 0.85) !important; }
+    html.dark .text-ink\/75 { color: rgba(244, 243, 239, 0.78) !important; }
+    html.dark .text-muted { color: #A1A09A !important; }
+    html.dark .btn-dark { background: #F4F3EF; color: #141413; }
+    html.dark .btn-dark:hover { background: #FFFFFF; }
+    html.dark input,
+    html.dark textarea,
+    html.dark select {
+      color: #F4F3EF;
+    }
+    html.dark select option {
+      background-color: #18181D;
+      color: #F4F3EF;
+    }
+    html.dark .welcome-glass-panel .text-ink,
+    html.dark .welcome-glass-panel .text-ink\/90,
+    html.dark .welcome-glass-panel .text-ink\/80,
+    html.dark .welcome-glass-panel .text-ink\/75 {
+      color: #141413 !important;
+    }
+    html.dark .bg-ink.text-white {
+      background-color: #F4F3EF !important;
+      color: #141413 !important;
+    }
+
+    @keyframes promoArrowRise {
+      0%, 100% { transform: translateY(3px); opacity: 0.92; }
+      50% { transform: translateY(-6px); opacity: 1; }
+    }
+    .promo-arrow-anim {
+      animation: promoArrowRise 1.65s ease-in-out infinite;
+    }
+    @keyframes promoCircleClimb {
+      0%   { transform: translateY(0%); }
+      50%  { transform: translateY(-92%); }
+      100% { transform: translateY(0%); }
+    }
+    .promo-circle-climb {
+      animation: promoCircleClimb 2.8s cubic-bezier(0.45, 0.05, 0.25, 0.96) infinite;
+      will-change: transform;
+    }
+    @keyframes promoBadgeFloat {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-10px); }
+    }
+    .promo-badge-float {
+      animation: promoBadgeFloat 2.8s cubic-bezier(0.45, 0.05, 0.25, 0.96) infinite;
+      will-change: transform;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOPBAR LIQUID GLASS -->
+  <header class="sticky top-0 z-30 liquid-topbar px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <a href="./index.html" class="glass-pill px-3 py-1.5 rounded-full text-xs font-bold text-ink inline-flex items-center gap-1.5 no-underline shrink-0 hover:border-ink/30 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/></svg>
+        <span class="hidden sm:inline">Hub</span>
+      </a>
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-2xl flex items-center justify-center shadow-sm shrink-0 border border-white/90"
+          style="background: radial-gradient(circle at 85% 15%, #7DD3FC 0%, transparent 62%), radial-gradient(circle at 18% 82%, #FCE7F3 0%, transparent 65%), linear-gradient(135deg, #E0F2FE 0%, #FBCFE8 58%, #BAE6FD 100%);">
+          <svg class="w-6 h-6" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M26 39L35.5 28.5C39.8 23.8 39.6 16.4 35.1 12.6C31.1 9.2 25.5 10.6 23.5 15.2C21.5 10.6 15.9 9.2 11.9 12.6C7.4 16.4 7.2 23.8 11.5 28.5L23.5 39.5L27.2 33.8" stroke="#EC4899" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="font-display text-sm sm:text-base font-extrabold text-ink leading-tight truncate">FlowSocial</div>
+          <div class="text-[10px] font-semibold text-muted truncate hidden sm:block">Mural da Martin Luz</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <button type="button" onclick="openRhPostModal('welcome')"
+        class="btn-primary px-3.5 py-2 rounded-full text-xs font-display font-extrabold inline-flex items-center gap-1.5">
+        <span>+ Templates RH</span>
+      </button>
+
+      <select id="sel-active-author" onchange="changeActiveAuthor(this.value)"
+        class="glass-pill rounded-full px-3 py-1.5 text-xs font-bold text-ink max-w-[150px] focus:outline-none">
+      </select>
+
+      <button type="button" onclick="toggleSocialTheme()" title="Alternar tema"
+        class="w-9 h-9 rounded-full glass-pill flex items-center justify-center text-ink transition">
+        <svg id="social-icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg id="social-icon-sun" class="w-4 h-4 hidden text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL 3 COLUNAS -->
+  <main class="flex-1 max-w-[1380px] w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start pb-20">
+
+    <!-- COLUNA ESQUERDA: PERFIL + FILTROS + CARD FEEDBACK PÚBLICO -->
+    <aside class="lg:col-span-3 space-y-4 lg:sticky lg:top-22">
+      <!-- Meu Perfil -->
+      <div class="bento-glass rounded-[28px] p-5 space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="relative shrink-0">
+            <div id="my-profile-avatar-box"></div>
+          </div>
+          <div class="min-w-0">
+            <div id="my-profile-name" class="font-display text-sm font-extrabold text-ink truncate">Mariana Costa</div>
+            <div id="my-profile-role" class="text-[11px] text-muted truncate">Design &amp; Criação</div>
+          </div>
+        </div>
+
+        <nav class="space-y-1 text-xs">
+          <button type="button" id="flt-all" onclick="setFeedFilter('all')"
+            class="w-full px-3 py-2 rounded-2xl font-display font-extrabold text-left bg-ink text-white transition">
+            Todos os posts
+          </button>
+          <button type="button" id="flt-case" onclick="setFeedFilter('Case Entregue')"
+            class="w-full px-3 py-2 rounded-2xl font-semibold text-left text-muted hover:text-ink hover:bg-black/[0.04] transition">
+            Cases Entregues
+          </button>
+          <button type="button" id="flt-kudos" onclick="setFeedFilter('Reconhecimento Público')"
+            class="w-full px-3 py-2 rounded-2xl font-semibold text-left text-muted hover:text-ink hover:bg-black/[0.04] transition">
+            Reconhecimentos
+          </button>
+          <button type="button" id="flt-rh" onclick="setFeedFilter('RH')"
+            class="w-full px-3 py-2 rounded-2xl font-semibold text-left text-muted hover:text-ink hover:bg-black/[0.04] transition">
+            Templates RH
+          </button>
+          <button type="button" id="flt-bastidores" onclick="setFeedFilter('Bastidores')"
+            class="w-full px-3 py-2 rounded-2xl font-semibold text-left text-muted hover:text-ink hover:bg-black/[0.04] transition">
+            Bastidores
+          </button>
+        </nav>
+      </div>
+
+      <!-- Card Destaque: Feedback Público (exclusivo no FlowSocial) -->
+      <div class="public-fb-card rounded-[28px] p-5 space-y-3 shadow-sm">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-500 to-orange-500 text-white flex items-center justify-center shrink-0 shadow">
+            <svg class="w-5 h-5" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="M26 39L35.5 28.5C39.8 23.8 39.6 16.4 35.1 12.6C31.1 9.2 25.5 10.6 23.5 15.2C21.5 10.6 15.9 9.2 11.9 12.6C7.4 16.4 7.2 23.8 11.5 28.5L23.5 39.5L27.2 33.8" stroke="#FFFFFF" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="font-display text-sm font-extrabold text-ink leading-tight">Feedback Público</div>
+            <div class="text-[10px] font-bold text-pink-600">FlowSocial · Reconhecimento</div>
+          </div>
+        </div>
+        <p class="text-[11px] text-ink/75 leading-relaxed">
+          Valorize alguém do time publicamente direto no mural da Martin Luz.
+        </p>
+        <button type="button" onclick="openPublicFeedbackModal()"
+          class="w-full btn-dark py-2.5 rounded-2xl text-xs font-display font-extrabold transition">
+          Dar Feedback
+        </button>
+      </div>
+    </aside>
+
+    <!-- COLUNA CENTRAL: COMPOSITOR + FEED -->
+    <section class="lg:col-span-6 space-y-5 min-w-0">
+      <!-- Compositor -->
+      <form onsubmit="handlePublishPost(event)" class="bento-glass rounded-[30px] p-5 space-y-3.5 relative">
+        <div class="flex items-start gap-3">
+          <div id="composer-avatar-box" class="shrink-0"></div>
+          <div class="flex-1 min-w-0 relative">
+            <textarea id="inp-post-headline" rows="3" required
+              oninput="handleMentionInput(this, 'composer')"
+              placeholder="Compartilhe uma conquista, case ou novidade... Use @ para marcar alguém!"
+              class="w-full bg-white/70 dark:bg-black/25 border border-black/[0.06] dark:border-white/10 rounded-2xl p-3.5 text-sm text-ink placeholder:text-muted/75 focus:outline-none focus:border-ink/30 resize-none"></textarea>
+
+            <!-- Dropdown @menções -->
+            <div id="composer-mention-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 glass-modal rounded-2xl p-1.5 shadow-2xl z-30 max-h-52 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- Prévia de Mídias -->
+        <div id="composer-media-preview" class="hidden grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+
+        <div class="flex items-center justify-between gap-2 flex-wrap pt-1 border-t border-black/[0.06] dark:border-white/10">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <!-- Seletor customizado de categoria (Liquid Glass) -->
+            <div class="relative" id="post-tag-picker">
+              <input type="hidden" id="sel-post-tag" value="Conquista" />
+              <button type="button" id="btn-post-tag-trigger" onclick="togglePostTagMenu(event)"
+                class="glass-pill rounded-full px-3.5 py-1.5 text-xs font-display font-extrabold text-ink hover:border-ink/40 inline-flex items-center gap-2 transition">
+                <span id="post-tag-dot" class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+                <span id="post-tag-label">Conquista</span>
+                <svg class="w-3.5 h-3.5 text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"/>
+                </svg>
+              </button>
+
+              <div id="post-tag-menu" class="hidden absolute left-0 bottom-full mb-2 w-52 glass-modal rounded-2xl p-1.5 shadow-2xl z-30 space-y-0.5">
+                <button type="button" onclick="selectPostTag('Conquista')"
+                  class="w-full px-3 py-2 rounded-xl hover:bg-black/[0.06] dark:hover:bg-white/10 flex items-center gap-2.5 text-left text-xs font-bold text-ink transition">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+                  <span>Conquista</span>
+                </button>
+                <button type="button" onclick="selectPostTag('Case Entregue')"
+                  class="w-full px-3 py-2 rounded-xl hover:bg-black/[0.06] dark:hover:bg-white/10 flex items-center gap-2.5 text-left text-xs font-bold text-ink transition">
+                  <span class="w-2.5 h-2.5 rounded-full bg-brandBlue shrink-0"></span>
+                  <span>Case Entregue</span>
+                </button>
+                <button type="button" onclick="selectPostTag('Bastidores')"
+                  class="w-full px-3 py-2 rounded-xl hover:bg-black/[0.06] dark:hover:bg-white/10 flex items-center gap-2.5 text-left text-xs font-bold text-ink transition">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+                  <span>Bastidores</span>
+                </button>
+                <button type="button" onclick="selectPostTag('Reconhecimento Público')"
+                  class="w-full px-3 py-2 rounded-xl hover:bg-black/[0.06] dark:hover:bg-white/10 flex items-center gap-2.5 text-left text-xs font-bold text-ink transition">
+                  <span class="w-2.5 h-2.5 rounded-full bg-brandPink shrink-0"></span>
+                  <span>Reconhecimento</span>
+                </button>
+              </div>
+            </div>
+
+            <button type="button" onclick="applyBoldToComposer()" title="Negrito (**texto**)"
+              class="w-8 h-8 rounded-full glass-pill font-display font-extrabold text-xs text-ink hover:border-ink transition">
+              B
+            </button>
+
+            <button type="button" onclick="openFullEmojiPicker('composer', this)" title="Inserir emoji"
+              class="w-8 h-8 rounded-full glass-pill text-sm flex items-center justify-center hover:border-ink transition">
+              😊
+            </button>
+
+            <button type="button" onclick="triggerMentionInComposer()" title="Marcar colaborador"
+              class="w-8 h-8 rounded-full glass-pill font-display font-extrabold text-xs text-brandPink hover:border-brandPink transition">
+              @
+            </button>
+
+            <button type="button" onclick="document.getElementById('file-post-media').click()"
+              class="glass-pill px-3 py-1.5 rounded-full text-xs font-bold text-ink hover:border-ink transition">
+              + Foto / Vídeo / GIF
+            </button>
+            <input id="file-post-media" type="file" accept="image/*,video/*" multiple class="hidden" onchange="handlePostMediaUpload(event)" />
+          </div>
+
+          <button type="submit" class="btn-primary px-5 py-2 rounded-full text-xs font-display font-extrabold">
+            Publicar
+          </button>
+        </div>
+      </form>
+
+      <!-- Lista de Posts -->
+      <div id="social-feed-list" class="space-y-5"></div>
+    </section>
+
+    <!-- COLUNA DIREITA: EQUIPE ONLINE -->
+    <aside class="lg:col-span-3 space-y-4 lg:sticky lg:top-22">
+      <div class="bento-glass rounded-[28px] p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-sm font-extrabold text-ink">Time Martin Luz</h2>
+          <span id="team-online-count" class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 text-[10px] font-bold">0 online</span>
+        </div>
+        <div id="team-directory-list" class="space-y-2"></div>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- MODAL: TEMPLATES PRONTOS RH -->
+  <div id="rh-post-modal" onclick="if(event.target===this) closeModal('rh-post-modal')"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-md">
+    <div class="glass-modal rounded-[32px] w-full max-w-4xl max-h-[92vh] overflow-y-auto p-6 sm:p-8 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="font-display text-lg font-extrabold text-ink">Templates Prontos · RH</h3>
+          <p class="text-xs text-muted">Escolha o modelo, arraste a foto na prévia e ajuste o zoom</p>
+        </div>
+        <button type="button" onclick="closeModal('rh-post-modal')" class="w-9 h-9 rounded-full glass-pill text-ink font-bold">✕</button>
+      </div>
+
+      <!-- Abas dos 3 templates -->
+      <div class="grid grid-cols-3 gap-1.5 p-1 rounded-full bg-black/[0.05] dark:bg-white/10 text-xs">
+        <button type="button" id="rh-type-welcome" onclick="setRhCardType('welcome')" class="py-2 rounded-full font-extrabold bg-ink text-white">Boas-vindas</button>
+        <button type="button" id="rh-type-birthday" onclick="setRhCardType('birthday')" class="py-2 rounded-full font-bold text-muted">Aniversário</button>
+        <button type="button" id="rh-type-promotion" onclick="setRhCardType('promotion')" class="py-2 rounded-full font-bold text-muted">Subiu de Cargo</button>
+      </div>
+
+      <!-- Prévia ao vivo -->
+      <div id="rh-card-preview-box" class="w-full"></div>
+
+      <!-- Zoom + Reset + Troca de Foto -->
+      <div class="flex items-center justify-between gap-3 flex-wrap p-3 rounded-2xl bg-black/[0.04] dark:bg-white/5 text-xs">
+        <div class="flex items-center gap-2.5">
+          <img id="rh-photo-thumb" src="" alt="" class="w-9 h-9 rounded-xl object-cover bg-white/60" style="opacity:0;" />
+          <div>
+            <button type="button" onclick="document.getElementById('file-rh-person-photo').click()"
+              class="font-display font-extrabold text-brandOrange hover:underline">Trocar foto</button>
+            <div id="rh-photo-status" class="text-[10px] text-muted">Clique aqui ou direto na prévia</div>
+          </div>
+          <input id="file-rh-person-photo" type="file" accept="image/*" class="hidden" onchange="handleRhPersonPhotoUpload(event)" />
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-bold text-muted">Zoom</span>
+          <input id="rh-inp-photo-zoom" type="range" min="100" max="250" value="100" oninput="updateRhPhotoTransform('zoom', this.value)" class="w-28" />
+          <span id="lbl-rh-photo-zoom" class="font-mono text-[11px] font-bold text-ink w-10">100%</span>
+          <button type="button" onclick="resetRhPhotoTransform(true)" class="glass-pill px-2.5 py-1 rounded-full text-[10px] font-bold text-ink">Resetar</button>
+        </div>
+
+        <div id="rh-welcome-bg-controls" class="flex items-center gap-2">
+          <button type="button" onclick="document.getElementById('file-rh-template-bg').click()" class="glass-pill px-3 py-1 rounded-full text-[10px] font-bold text-ink">Trocar base jeans</button>
+          <input id="file-rh-template-bg" type="file" accept="image/*" class="hidden" onchange="handleRhTemplateBgUpload(event)" />
+        </div>
+      </div>
+
+      <!-- Paletas do Aniversário -->
+      <div id="rh-birthday-palette-wrap" class="hidden flex items-center gap-2.5">
+        <span class="text-xs font-bold text-muted">Paleta Martin Luz:</span>
+        <button type="button" id="bday-pal-orange" onclick="setRhBirthdayPalette('orange')" class="w-7 h-7 rounded-full border-2 border-ink" style="background:#FF4A00;" title="Laranja"></button>
+        <button type="button" id="bday-pal-green" onclick="setRhBirthdayPalette('green')" class="w-7 h-7 rounded-full border-2 border-white" style="background:#007E3E;" title="Verde"></button>
+        <button type="button" id="bday-pal-yellow" onclick="setRhBirthdayPalette('yellow')" class="w-7 h-7 rounded-full border-2 border-white" style="background:#E69F00;" title="Amarelo"></button>
+        <button type="button" id="bday-pal-blue" onclick="setRhBirthdayPalette('blue')" class="w-7 h-7 rounded-full border-2 border-white" style="background:#0056B3;" title="Azul"></button>
+      </div>
+
+      <!-- Formulário -->
+      <form onsubmit="handlePublishRhCard(event)" class="space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="block font-bold text-muted">Nome *
+            <input id="rh-inp-name" type="text" required oninput="syncRhCardPreview()" placeholder="Ex: Sofia Martins"
+              class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2.5 text-sm text-ink focus:outline-none" />
+          </label>
+          <label class="block font-bold text-muted"><span id="rh-lbl-role">Cargo *</span>
+            <input id="rh-inp-role" type="text" required oninput="syncRhCardPreview()" placeholder="Ex: Motion Designer"
+              class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2.5 text-sm text-ink focus:outline-none" />
+          </label>
+        </div>
+
+        <div id="rh-prev-role-wrap" class="hidden">
+          <label class="block font-bold text-muted">Cargo Anterior
+            <input id="rh-inp-prev-role" type="text" oninput="syncRhCardPreview()" placeholder="Ex: Designer Pleno"
+              class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2.5 text-sm text-ink focus:outline-none" />
+          </label>
+        </div>
+
+        <div id="rh-welcome-extra-fields" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <label class="block font-bold text-muted">Signo &amp; Idade
+            <input id="rh-inp-sign-age" type="text" oninput="syncRhCardPreview()" placeholder="Ex: Leão · 26 anos"
+              class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2.5 text-sm text-ink focus:outline-none" />
+          </label>
+          <label class="block font-bold text-muted">Música favorita
+            <input id="rh-inp-music" type="text" oninput="syncRhCardPreview()" placeholder="Ex: Indie Pop &amp; MPB"
+              class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2.5 text-sm text-ink focus:outline-none" />
+          </label>
+          <label class="block font-bold text-muted">Hobbies &amp; Paixões
+            <input id="rh-inp-hobbies" type="text" oninput="syncRhCardPreview()" placeholder="Ex: Cinema, café e fotos"
+              class="mt-1 w-full glass-pill rounded-2xl px-3.5 py-2.5 text-sm text-ink focus:outline-none" />
+          </label>
+        </div>
+
+        <label class="block font-bold text-muted"><span id="rh-lbl-msg">Sobre mim *</span>
+          <textarea id="rh-inp-msg" rows="2" required oninput="syncRhCardPreview()" placeholder="Conte um pouco sobre a pessoa ou escreva a homenagem..."
+            class="mt-1 w-full glass-pill rounded-2xl p-3 text-sm text-ink focus:outline-none resize-none"></textarea>
+        </label>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('rh-post-modal')" class="glass-pill px-4 py-2 rounded-full text-xs font-bold text-ink">Cancelar</button>
+          <button type="submit" class="btn-primary px-6 py-2.5 rounded-full text-xs font-display font-extrabold">Publicar no Mural</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: FEEDBACK PÚBLICO -->
+  <div id="public-feedback-modal" onclick="if(event.target===this) closeModal('public-feedback-modal')"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-md">
+    <form onsubmit="handlePublishPublicFeedback(event)" class="glass-modal rounded-[30px] w-full max-w-md p-6 space-y-4 shadow-2xl text-xs">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-base font-extrabold text-ink">Feedback Público</h3>
+        <button type="button" onclick="closeModal('public-feedback-modal')" class="w-8 h-8 rounded-full glass-pill font-bold text-ink">✕</button>
+      </div>
+      <label class="block font-bold text-muted">Para quem?
+        <select id="sel-pub-fb-target" class="mt-1 w-full glass-pill rounded-2xl px-3 py-2.5 text-sm text-ink"></select>
+      </label>
+      <label class="block font-bold text-muted">Sua mensagem *
+        <textarea id="inp-pub-fb-msg" rows="3" required placeholder="Escreva seu reconhecimento..."
+          class="mt-1 w-full glass-pill rounded-2xl p-3 text-sm text-ink resize-none"></textarea>
+      </label>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal('public-feedback-modal')" class="glass-pill px-4 py-2 rounded-full font-bold text-ink">Cancelar</button>
+        <button type="submit" class="btn-primary px-5 py-2 rounded-full font-display font-extrabold">Publicar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL: COMENTÁRIOS -->
+  <div id="comments-modal" onclick="if(event.target===this) closeModal('comments-modal')"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-md">
+    <div class="glass-modal rounded-[32px] w-full max-w-3xl h-[88vh] max-h-[94vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-6 py-4 border-b border-black/[0.06] flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 class="font-display text-base font-extrabold text-ink">Comentários</h3>
+          <p id="comments-post-title" class="text-xs text-muted truncate"></p>
+        </div>
+        <button type="button" onclick="closeModal('comments-modal')" class="w-9 h-9 rounded-full glass-pill font-bold text-ink shrink-0">✕</button>
+      </div>
+      <div id="comments-list-box" class="flex-1 overflow-y-auto p-6 space-y-3.5"></div>
+      <form onsubmit="handleAddComment(event)" class="p-5 border-t border-black/[0.06] space-y-2.5 relative">
+        <div id="comment-quick-mentions" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+        <div id="comment-mention-dropdown" class="hidden absolute left-5 right-5 bottom-full mb-1 glass-modal rounded-2xl p-1.5 shadow-2xl max-h-52 overflow-y-auto z-30"></div>
+        <div class="flex items-center gap-2.5">
+          <input id="inp-comment-text" type="text" required oninput="handleMentionInput(this, 'comment')"
+            placeholder="Escreva um comentário... (@ para marcar)"
+            class="flex-1 glass-pill rounded-full px-4 py-2.5 text-sm text-ink focus:outline-none" />
+          <button type="button" onclick="openFullEmojiPicker('comment', this)" class="w-10 h-10 rounded-full glass-pill text-base">😊</button>
+          <button type="submit" class="btn-primary px-5 py-2.5 rounded-full text-xs font-display font-extrabold">Enviar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EDITAR POST -->
+  <div id="edit-post-modal" onclick="if(event.target===this) closeModal('edit-post-modal')"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-md">
+    <form onsubmit="handleSaveEditPost(event)" class="glass-modal rounded-[30px] w-full max-w-md p-6 space-y-4 shadow-2xl text-xs">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-base font-extrabold text-ink">Editar Publicação</h3>
+        <button type="button" onclick="closeModal('edit-post-modal')" class="w-8 h-8 rounded-full glass-pill font-bold text-ink">✕</button>
+      </div>
+      <label class="block font-bold text-muted">Categoria
+        <select id="edit-post-tag" class="mt-1 w-full glass-pill rounded-2xl px-3 py-2 text-sm text-ink">
+          <option value="Conquista">Conquista</option>
+          <option value="Case Entregue">Case Entregue</option>
+          <option value="Bastidores">Bastidores</option>
+          <option value="Reconhecimento Público">Reconhecimento Público</option>
+        </select>
+      </label>
+      <label class="block font-bold text-muted">Texto
+        <textarea id="edit-post-headline" rows="4" required class="mt-1 w-full glass-pill rounded-2xl p-3 text-sm text-ink resize-none"></textarea>
+      </label>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal('edit-post-modal')" class="glass-pill px-4 py-2 rounded-full font-bold text-ink">Cancelar</button>
+        <button type="submit" class="btn-primary px-5 py-2 rounded-full font-display font-extrabold">Salvar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL: EXCLUIR POST -->
+  <div id="delete-post-modal" onclick="if(event.target===this) closeModal('delete-post-modal')"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-md">
+    <div class="glass-modal rounded-[28px] w-full max-w-sm p-6 space-y-4 shadow-2xl text-center">
+      <h3 class="font-display text-base font-extrabold text-ink">Excluir publicação?</h3>
+      <p class="text-xs text-muted">Essa ação não poderá ser desfeita.</p>
+      <div class="flex justify-center gap-2">
+        <button type="button" onclick="closeModal('delete-post-modal')" class="glass-pill px-4 py-2 rounded-full text-xs font-bold text-ink">Cancelar</button>
+        <button type="button" onclick="confirmDeletePost()" class="px-5 py-2 rounded-full bg-rose-600 text-white text-xs font-display font-extrabold">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDITAR COMENTÁRIO -->
+  <div id="edit-comment-modal" onclick="if(event.target===this) closeModal('edit-comment-modal')"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-md">
+    <form onsubmit="handleSaveEditComment(event)" class="glass-modal rounded-[30px] w-full max-w-md p-6 space-y-4 shadow-2xl text-xs">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-base font-extrabold text-ink">Editar Comentário</h3>
+        <button type="button" onclick="closeModal('edit-comment-modal')" class="w-8 h-8 rounded-full glass-pill font-bold text-ink">✕</button>
+      </div>
+      <label class="block font-bold text-muted">Texto
+        <textarea id="edit-comment-text" rows="3" required class="mt-1 w-full glass-pill rounded-2xl p-3 text-sm text-ink resize-none"></textarea>
+      </label>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal('edit-comment-modal')" class="glass-pill px-4 py-2 rounded-full font-bold text-ink">Cancelar</button>
+        <button type="submit" class="btn-primary px-5 py-2 rounded-full font-display font-extrabold">Salvar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL: EXCLUIR COMENTÁRIO -->
+  <div id="delete-comment-modal" onclick="if(event.target===this) closeModal('delete-comment-modal')"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-md">
+    <div class="glass-modal rounded-[28px] w-full max-w-sm p-6 space-y-4 shadow-2xl text-center">
+      <h3 class="font-display text-base font-extrabold text-ink">Excluir comentário?</h3>
+      <p class="text-xs text-muted">Essa ação não poderá ser desfeita.</p>
+      <div class="flex justify-center gap-2">
+        <button type="button" onclick="closeModal('delete-comment-modal')" class="glass-pill px-4 py-2 rounded-full text-xs font-bold text-ink">Cancelar</button>
+        <button type="button" onclick="confirmDeleteComment()" class="px-5 py-2 rounded-full bg-rose-600 text-white text-xs font-display font-extrabold">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CAIXA COMPLETA DE EMOJIS -->
+  <div id="full-emoji-modal" onclick="if(event.target===this) closeModal('full-emoji-modal')"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/35 backdrop-blur-sm">
+    <div class="glass-modal rounded-[28px] w-full max-w-sm p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="emoji-modal-title" class="font-display text-sm font-extrabold text-ink">Emojis</h3>
+        <button type="button" onclick="closeModal('full-emoji-modal')" class="w-8 h-8 rounded-full glass-pill font-bold text-ink">✕</button>
+      </div>
+      <div id="emoji-cat-tabs" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+      <div id="emoji-grid-box" class="grid grid-cols-6 gap-1 max-h-56 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: LIGHTBOX COM ZOOM -->
+  <div id="image-lightbox-modal" onclick="if(event.target===this) closeImageLightbox()"
+    class="fixed inset-0 z-50 hidden flex-col items-center justify-center bg-black/90 backdrop-blur-md p-4">
+    <div class="w-full max-w-5xl flex items-center justify-between text-white mb-3">
+      <span id="lightbox-counter" class="text-xs font-mono font-bold">1 / 1</span>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="zoomLightbox(-0.5)" class="w-8 h-8 rounded-full bg-white/15 font-bold">−</button>
+        <span id="lightbox-zoom-label" class="text-xs font-mono w-12 text-center">100%</span>
+        <button type="button" onclick="zoomLightbox(0.5)" class="w-8 h-8 rounded-full bg-white/15 font-bold">+</button>
+        <button type="button" onclick="resetLightboxZoom()" class="px-3 py-1 rounded-full bg-white/15 text-xs font-bold">100%</button>
+        <button type="button" onclick="closeImageLightbox()" class="w-8 h-8 rounded-full bg-white/20 font-bold">✕</button>
+      </div>
+    </div>
+    <div id="lightbox-stage" class="relative w-full flex-1 flex items-center justify-center overflow-hidden">
+      <button type="button" id="lightbox-prev-btn" onclick="stepLightbox(-1)" class="hidden absolute left-2 z-10 w-10 h-10 rounded-full bg-white/20 text-white text-xl font-bold">‹</button>
+      <img id="lightbox-img" src="" alt="Visualização ampliada" class="max-h-[80vh] max-w-full object-contain select-none transition-transform duration-150" />
+      <button type="button" id="lightbox-next-btn" onclick="stepLightbox(1)" class="hidden absolute right-2 z-10 w-10 h-10 rounded-full bg-white/20 text-white text-xl font-bold">›</button>
+    </div>
+  </div>
+
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Popup de preview ao passar o mouse em @marcação (estilo Google Chat) -->
+  <div id="mention-hover-card" class="hidden fixed z-50 w-64 glass-modal rounded-2xl p-3.5 shadow-2xl pointer-events-none">
+    <div class="flex items-center gap-3">
+      <div id="mention-hover-avatar" class="shrink-0"></div>
+      <div class="min-w-0 flex-1">
+        <div id="mention-hover-name" class="font-display text-xs font-extrabold text-ink truncate"></div>
+        <div id="mention-hover-role" class="text-[11px] text-muted truncate"></div>
+        <div class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 text-[9px] font-bold">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          Online
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SOCIAL_POSTS_KEY = 'flowhub_flowsocial_posts_v3';
+    const HUB_USERS_KEY = 'flowhub_agency_v4';
+    const AVATARS_KEY = 'flowhub_user_avatars_v1';
+    const THEME_KEY = 'martinluz_theme_v1';
+    const STORAGE_SESSION = 'martinluz_session';
+    const WELCOME_BG_KEY = 'flowsocial_welcome_bg_v1';
+    const DEFAULT_WELCOME_BG = './boasvindas.jpg';
+
+    const SUPABASE_URL = 'https://mankroxobwilhaalnmfi.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_sNTGQgWGHxXpk2W2ZbmZgQ_SBsNfIDB';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const DEFAULT_TEAM = [
+      { id: 'u-mariana', name: 'Mariana Costa',    role: 'Design & Criação',     avatarBg: '#FF3B00', photo: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=160&q=80' },
+      { id: 'u-lucas',   name: 'Lucas Andrade',    role: 'Tráfego & Mídia',      avatarBg: '#0066CC', photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80' },
+      { id: 'u-camila',  name: 'Camila Ferreira',  role: 'Social Media',         avatarBg: '#F48C06', photo: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80' },
+      { id: 'u-rafael',  name: 'Rafael Mendes',    role: 'Vídeo & Motion',       avatarBg: '#008744', photo: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=80' },
+      { id: 'u-gestor',  name: 'Beatriz Nogueira', role: 'Atendimento & Gestão', avatarBg: '#D90429', photo: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=160&q=80' },
+    ];
+
+    const EMOJI_CATEGORIES = {
+      'Reações':     ['❤️','🧡','💛','💚','💙','💜','🩷','🖤','🤍','🤎','💔','❣️','💕','💞','💓','💗','💖','💘','💝','🔥','✨','🌟','⭐','💫','💥','💢','💦','💨','🎉','🎊','👏','🙌','🤝','👍','👎','🏆','🥇','🥈','🥉','🏅','💯','✅','❌','⚡','💎','👑','🚀','💪','👀','🫶','🙏','🎯'],
+      'Rostos':      ['😀','😃','😄','😁','😆','😅','🤣','😂','🙂','🙃','😉','😊','😇','🥰','😍','🤩','😘','😗','☺️','😚','😙','🥲','😋','😛','😜','🤪','😝','🤑','🤗','🤭','🤫','🤔','🤐','🤨','😐','😑','😶','😏','😒','🙄','😬','😮‍💨','🤥','😌','😔','😪','🤤','😴','😷','🤒','🤕','🤢','🤮','🤧','🥵','🥶','🥴','😵','🤯','🤠','🥳','🥸','😎','🤓','🧐','😕','😟','🙁','☹️','😮','😯','😲','😳','🥺','😦','😧','😨','😰','😥','😢','😭','😱','😖','😣','😞','😓','😩','😫','🥱','😤','😡','😠','🤬','😈','👿','💀','💩','🤡','👻','👽','🤖'],
+      'Gestos':      ['👋','🤚','🖐️','✋','🖖','👌','🤌','🤏','✌️','🤞','🤟','🤘','🤙','👈','👉','👆','🖕','👇','☝️','👍','👎','✊','👊','🤛','🤜','👏','🙌','👐','🤲','🤝','🙏','✍️','💅','🤳','💪','🦾','🦵','🦶','👂','🦻','👃','🧠','🫀','🫁','🦷','🦴','👀','👁️','👅','👄','🫦'],
+      'Comemoração': ['🎂','🍰','🧁','🎁','🎀','🎈','🎊','🎉','🥳','🥂','🍾','🍻','🍺','🍷','🍸','🍹','🧉','🎶','🎵','🎤','🎧','🎷','🎸','🎹','🎺','🎻','🥁','🏆','🥇','🥈','🥉','🏅','🎖️','🎗️','🎫','🎟️','🎪','🎭','🎨','✨','💫','🌟','⭐','🌈','☀️','🌸','🌹','🌻','🌺','🌷','💐','🍀'],
+      'Agência':     ['🎨','🎬','📸','📹','🎥','📽️','🎞️','📺','📻','📈','📊','📉','💡','🔦','☕','🍵','🥤','💻','🖥️','⌨️','🖱️','🖨️','📱','📲','☎️','📞','📟','📠','🔋','🔌','🎯','📌','📍','📣','📢','📝','✏️','✒️','🖊️','🖋️','🖌️','🖍️','📁','📂','🗂️','📅','📆','🗒️','🗓️','📇','📎','🖇️','📏','📐','✂️','🗑️','🔒','🔓','🔑','🧠','⚙️','🔧','🔨','🧩','🚀'],
+      'Símbolos':    ['❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣️','💕','💞','💓','💗','💖','💘','💝','✅','☑️','✔️','❌','❎','➕','➖','➗','✖️','♾️','‼️','⁉️','❓','❔','❕','❗','〰️','©️','®️','™️','🔴','🟠','🟡','🟢','🔵','🟣','⚫','⚪','🟤','🔺','🔻','🔸','🔹','🔶','🔷','▶️','⏸️','⏹️','⏺️','⏭️','⏮️','⏩','⏪','⬆️','⬇️','⬅️','➡️','↗️','↘️','↙️','↖️','↕️','↔️','🔄','🔁','🔂']
+    };
+
+    const state = {
+      team: [...DEFAULT_TEAM],
+      avatars: {},
+      activeAuthorId: 'u-mariana',
+      filterTag: 'all',
+      filterAuthorId: '',
+      posts: [],
+      pendingMedia: [],
+      emojiTarget: { mode: 'composer', postId: null, commentId: null },
+      activeEmojiCat: 'Reações',
+      editingPostId: null,
+      deletingPostId: null,
+      editingComment: null,
+      deletingComment: null,
+      activeCommentsPostId: null,
+      rhCardType: 'welcome',
+      rhBirthdayPalette: 'orange',
+      rhPersonPhoto: '',
+      rhTemplateBg: DEFAULT_WELCOME_BG,
+      rhPhotoZoom: 100,
+      rhPhotoX: 50,
+      rhPhotoY: 20,
+      lightbox: { images: [], index: 0, zoom: 1, tx: 0, ty: 0, dragging: false, sx: 0, sy: 0 }
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getInitials(name) {
+      const p = String(name || 'ML').trim().split(/\s+/);
+      return ((p[0]?.[0] || '') + (p[1]?.[0] || p[0]?.[1] || '')).toUpperCase();
+    }
+
+    function formatRichText(raw) {
+      let safe = escapeHtml(raw || '');
+      safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-extrabold text-ink">$1</strong>');
+      safe = safe.replace(/@([A-Za-zÀ-ÿ]+(?:\s[A-Za-zÀ-ÿ]+)?)/g, (match, full) => {
+        const hit = state.team.find(m => m.name.toLowerCase() === full.toLowerCase() || m.name.split(' ')[0].toLowerCase() === full.split(' ')[0].toLowerCase());
+        if (hit) {
+          const matchedName = full.toLowerCase().startsWith(hit.name.toLowerCase()) ? hit.name : hit.name.split(' ')[0];
+          const tail = full.slice(matchedName.length);
+          return `<span class="mention-chip cursor-pointer" onmouseenter="showMentionHoverCard(event, '${escapeHtml(hit.id)}')" onmouseleave="hideMentionHoverCard()">@${escapeHtml(matchedName)}</span>${escapeHtml(tail)}`;
+        }
+        return `<span class="mention-chip">${match}</span>`;
+      });
+      return safe.replace(/\n/g, '<br/>');
+    }
+
+    function showMentionHoverCard(e, memberId) {
+      const card = document.getElementById('mention-hover-card');
+      const member = state.team.find(m => m.id === memberId);
+      if (!card || !member) return;
+
+      const avBox = document.getElementById('mention-hover-avatar');
+      const nameEl = document.getElementById('mention-hover-name');
+      const roleEl = document.getElementById('mention-hover-role');
+      if (avBox) avBox.innerHTML = renderAvatarHtml(member, 'w-12 h-12 text-sm');
+      if (nameEl) nameEl.textContent = member.name;
+      if (roleEl) roleEl.textContent = member.role;
+
+      const rect = e.target.getBoundingClientRect();
+      const cardW = 256;
+      const vw = window.innerWidth || 1024;
+      const left = Math.max(12, Math.min(vw - cardW - 12, rect.left));
+      const top = rect.top > 110 ? rect.top - 96 : rect.bottom + 8;
+
+      card.style.left = `${left}px`;
+      card.style.top = `${top}px`;
+      card.classList.remove('hidden');
+    }
+
+    function hideMentionHoverCard() {
+      document.getElementById('mention-hover-card')?.classList.add('hidden');
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-container');
+      if (!box) return;
+      const el = document.createElement('div');
+      el.className = 'btn-dark px-4 py-2.5 rounded-full text-xs font-bold shadow-xl flex items-center gap-2';
+      el.innerHTML = `<span class="w-2 h-2 rounded-full bg-brandOrange"></span><span>${escapeHtml(msg)}</span>`;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2500);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function getMemberById(id) {
+      return state.team.find(m => m.id === id) || state.team[0];
+    }
+
+    function getMemberPhoto(member) {
+      if (!member) return '';
+      return state.avatars[member.id] || state.avatars[member.name] || member.photo || '';
+    }
+
+    function renderAvatarHtml(member, sizeCls = 'w-10 h-10 text-xs') {
+      const photo = getMemberPhoto(member);
+      if (photo) {
+        return `<img src="${photo}" onerror="this.src='https://placehold.co/80x80/141413/FFFFFF?text=${encodeURIComponent(getInitials(member.name))}'" alt="${escapeHtml(member.name)}" class="${sizeCls} rounded-full object-cover shrink-0" />`;
+      }
+      const bg = member?.avatarBg || '#141413';
+      return `<div class="${sizeCls} rounded-full font-display font-extrabold text-white flex items-center justify-center shrink-0" style="background:${bg};">${escapeHtml(getInitials(member?.name || 'ML'))}</div>`;
+    }
+
+    // =========================================================================
+    // TEMA CLARO / ESCURO SINCRONIZADO
+    // =========================================================================
+    function applySocialTheme(isDark) {
+      document.documentElement.classList.toggle('dark', !!isDark);
+      document.getElementById('social-icon-moon')?.classList.toggle('hidden', !!isDark);
+      document.getElementById('social-icon-sun')?.classList.toggle('hidden', !isDark);
+    }
+
+    function toggleSocialTheme() {
+      const next = !document.documentElement.classList.contains('dark');
+      try { localStorage.setItem(THEME_KEY, next ? 'dark' : 'light'); } catch (_) {}
+      applySocialTheme(next);
+    }
+
+    // =========================================================================
+    // DADOS INICIAIS & PERSISTÊNCIA
+    // =========================================================================
+    function createInitialPosts() {
+      return [
+        {
+          id: 'sp-welcome-1',
+          authorId: 'u-gestor',
+          authorName: 'Beatriz Nogueira',
+          authorRole: 'People & Culture · RH',
+          tag: 'Boas-vindas RH',
+          cardTint: 'feed-card-cream',
+          postType: 'rh_welcome',
+          rhName: 'Sofia Martins',
+          rhRole: 'Motion Designer',
+          rhSignAge: 'Leão · 26 anos',
+          rhMusic: 'Indie Pop & MPB',
+          rhHobbies: 'Cinema, fotografia analógica e café especial',
+          rhPhoto: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=520&q=80',
+          headline: 'Boas-vindas ao time, Sofia Martins!',
+          body: 'Apaixonada por animação 2D, tipografia cinética e boas histórias. Chegando para somar na equipe de Motion & Vídeo da Martin Luz!',
+          media: [],
+          timeLabel: 'Hoje, 09:30',
+          reactions: { '🎉': 14, '❤️': 11, '🙌': 6 },
+          userReactions: {},
+          comments: [
+            {
+              id: 'cm-1',
+              authorId: 'u-mariana',
+              authorName: 'Mariana Costa',
+              text: 'Seja muito bem-vinda @Sofia! Vai ser incrível criar com você 🚀',
+              timeLabel: 'há 12m',
+              reactions: { '❤️': 3 }
+            }
+          ]
+        },
+        {
+          id: 'sp-case-1',
+          authorId: 'u-mariana',
+          authorName: 'Mariana Costa',
+          authorRole: 'Design & Criação',
+          tag: 'Case Entregue',
+          cardTint: 'feed-card-blue',
+          postType: 'default',
+          headline: 'Lançamos hoje a nova campanha visual da **Aura Skincare**! Obrigada @Lucas Andrade e @Camila Ferreira pela parceria absurda nessa entrega ✨',
+          body: '',
+          media: [
+            { type: 'image', src: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1080&q=80', name: 'campanha-aura.jpg' }
+          ],
+          timeLabel: 'Ontem, 17:40',
+          reactions: { '🔥': 9, '👏': 7, '❤️': 5 },
+          userReactions: {},
+          comments: []
+        },
+        {
+          id: 'sp-kudos-1',
+          authorId: 'u-gestor',
+          authorName: 'Beatriz Nogueira',
+          authorRole: 'Atendimento & Gestão',
+          tag: 'Reconhecimento Público',
+          cardTint: 'feed-card-pink',
+          postType: 'kudos',
+          targetName: 'Lucas Andrade',
+          headline: 'Reconhecimento para **Lucas Andrade** (Tráfego & Mídia)',
+          body: 'Parabéns pela otimização cirúrgica nas campanhas deste mês! Reduzimos o CPA em 28% e batemos recorde de faturamento.',
+          media: [],
+          timeLabel: 'Há 2 dias',
+          reactions: { '🏆': 12, '🔥': 8, '👏': 9 },
+          userReactions: {},
+          comments: []
+        }
+      ];
+    }
+
+    function persistPosts() {
+      try { localStorage.setItem(SOCIAL_POSTS_KEY, JSON.stringify(state.posts)); } catch (_) {}
+    }
+
+    function persistAvatars() {
+      try { localStorage.setItem(AVATARS_KEY, JSON.stringify(state.avatars)); } catch (_) {}
+    }
+
+    // =========================================================================
+    // PERFIL & DIRETÓRIO DA EQUIPE
+    // =========================================================================
+    function syncMyProfileHeader() {
+      const me = getMemberById(state.activeAuthorId);
+      if (!me) return;
+      const avBox = document.getElementById('my-profile-avatar-box');
+      const compAv = document.getElementById('composer-avatar-box');
+      const nameEl = document.getElementById('my-profile-name');
+      const roleEl = document.getElementById('my-profile-role');
+      if (avBox) avBox.innerHTML = renderAvatarHtml(me, 'w-14 h-14 text-base');
+      if (compAv) compAv.innerHTML = renderAvatarHtml(me, 'w-10 h-10 text-xs');
+      if (nameEl) nameEl.textContent = me.name;
+      if (roleEl) roleEl.textContent = me.role;
+    }
+
+    function changeActiveAuthor(id) {
+      state.activeAuthorId = id;
+      syncAvatarFromHomeSession();
+      syncMyProfileHeader();
+      renderTeamDirectory();
+      renderSocialFeed();
+    }
+
+    function syncAvatarFromHomeSession() {
+      try {
+        const session = JSON.parse(localStorage.getItem(STORAGE_SESSION) || 'null');
+        if (!session || typeof session !== 'object' || !session.photo) return;
+        const target = state.team.find(m =>
+          m.id === state.activeAuthorId ||
+          (session.name && m.name.toLowerCase() === String(session.name).toLowerCase())
+        );
+        if (target) {
+          state.avatars[target.id] = session.photo;
+          if (target.name) state.avatars[target.name] = session.photo;
+        }
+        state.avatars[state.activeAuthorId] = session.photo;
+      } catch (_) {}
+    }
+
+    function renderTeamDirectory() {
+      const box = document.getElementById('team-directory-list');
+      const cnt = document.getElementById('team-online-count');
+      if (cnt) cnt.textContent = `${state.team.length} online`;
+      if (!box) return;
+      box.innerHTML = state.team.map(m => {
+        const isFiltered = state.filterAuthorId === m.id;
+        return `
+          <button type="button" onclick="toggleAuthorFilter('${m.id}')"
+            class="w-full p-2.5 rounded-2xl flex items-center gap-2.5 text-left transition ${
+              isFiltered ? 'bg-ink text-white shadow-sm' : 'glass-pill hover:border-ink/30'
+            }">
+            <div class="relative shrink-0">
+              ${renderAvatarHtml(m, 'w-9 h-9 text-[11px]')}
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white absolute -bottom-0.5 -right-0.5"></span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="font-display text-xs font-extrabold truncate ${isFiltered ? 'text-white' : 'text-ink'}">${escapeHtml(m.name)}</div>
+              <div class="text-[10px] truncate ${isFiltered ? 'text-white/75' : 'text-muted'}">${escapeHtml(m.role)}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleAuthorFilter(memberId) {
+      state.filterAuthorId = state.filterAuthorId === memberId ? '' : memberId;
+      renderTeamDirectory();
+      renderSocialFeed();
+    }
+
+    function setFeedFilter(tag) {
+      state.filterTag = tag;
+      state.filterAuthorId = '';
+      const map = {
+        'all': 'flt-all',
+        'Case Entregue': 'flt-case',
+        'Reconhecimento Público': 'flt-kudos',
+        'RH': 'flt-rh',
+        'Bastidores': 'flt-bastidores'
+      };
+      Object.entries(map).forEach(([k, elId]) => {
+        const btn = document.getElementById(elId);
+        if (!btn) return;
+        btn.className = k === tag
+          ? 'w-full px-3 py-2 rounded-2xl font-display font-extrabold text-left bg-ink text-white transition'
+          : 'w-full px-3 py-2 rounded-2xl font-semibold text-left text-muted hover:text-ink hover:bg-black/[0.04] transition';
+      });
+      renderTeamDirectory();
+      renderSocialFeed();
+    }
+
+    // =========================================================================
+    // NEGRITO, CAIXA COMPLETA DE EMOJIS, @MENÇÕES E MÚLTIPLAS MÍDIAS
+    // =========================================================================
+    const POST_TAG_META = {
+      'Conquista': { label: 'Conquista', dot: '#F59E0B' },
+      'Case Entregue': { label: 'Case Entregue', dot: '#0066CC' },
+      'Bastidores': { label: 'Bastidores', dot: '#10B981' },
+      'Reconhecimento Público': { label: 'Reconhecimento', dot: '#EC4899' }
+    };
+
+    function togglePostTagMenu(e) {
+      if (e) e.stopPropagation();
+      const menu = document.getElementById('post-tag-menu');
+      if (menu) menu.classList.toggle('hidden');
+    }
+
+    function selectPostTag(tag) {
+      const meta = POST_TAG_META[tag] || POST_TAG_META['Conquista'];
+      const hiddenInp = document.getElementById('sel-post-tag');
+      const labelEl = document.getElementById('post-tag-label');
+      const dotEl = document.getElementById('post-tag-dot');
+      if (hiddenInp) hiddenInp.value = tag;
+      if (labelEl) labelEl.textContent = meta.label;
+      if (dotEl) dotEl.style.backgroundColor = meta.dot;
+      document.getElementById('post-tag-menu')?.classList.add('hidden');
+    }
+
+    function applyBoldToComposer() {
+      const ta = document.getElementById('inp-post-headline');
+      if (!ta) return;
+      const start = ta.selectionStart ?? 0;
+      const end = ta.selectionEnd ?? 0;
+      const val = ta.value;
+      if (start !== end) {
+        const selected = val.slice(start, end);
+        ta.value = val.slice(0, start) + `**${selected}**` + val.slice(end);
+        ta.focus();
+        ta.setSelectionRange(start + 2, end + 2);
+      } else {
+        ta.value = val ? `${val} **destaque**` : '**destaque**';
+        ta.focus();
+      }
+    }
+
+    function openFullEmojiPicker(mode, triggerEl, postId = null, commentId = null) {
+      state.emojiTarget = { mode, postId, commentId };
+      const titleEl = document.getElementById('emoji-modal-title');
+      if (titleEl) {
+        titleEl.textContent = mode === 'post-react'
+          ? 'Reagir ao Post'
+          : (mode === 'comment-react' ? 'Reagir ao Comentário' : 'Inserir Emoji');
+      }
+      renderEmojiModalContent();
+      openModal('full-emoji-modal');
+    }
+
+    function setEmojiModalCat(cat) {
+      state.activeEmojiCat = cat;
+      renderEmojiModalContent();
+    }
+
+    function renderEmojiModalContent() {
+      const tabs = document.getElementById('emoji-cat-tabs');
+      const grid = document.getElementById('emoji-grid-box');
+      if (!tabs || !grid) return;
+
+      tabs.innerHTML = Object.keys(EMOJI_CATEGORIES).map(cat => `
+        <button type="button" onclick="setEmojiModalCat('${cat}')"
+          class="px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition ${
+            state.activeEmojiCat === cat ? 'bg-ink text-white' : 'glass-pill text-muted hover:text-ink'
+          }">
+          ${cat}
+        </button>
+      `).join('');
+
+      const list = EMOJI_CATEGORIES[state.activeEmojiCat] || EMOJI_CATEGORIES['Reações'];
+      grid.innerHTML = list.map(em => `
+        <button type="button" onclick="selectEmojiFromModal('${em}')"
+          class="h-10 rounded-xl hover:bg-black/[0.06] dark:hover:bg-white/10 text-xl flex items-center justify-center transition">
+          ${em}
+        </button>
+      `).join('');
+    }
+
+    function selectEmojiFromModal(emoji) {
+      const t = state.emojiTarget;
+      closeModal('full-emoji-modal');
+      if (t.mode === 'composer') {
+        insertTextAtCursor(document.getElementById('inp-post-headline'), emoji);
+      } else if (t.mode === 'comment') {
+        insertTextAtCursor(document.getElementById('inp-comment-text'), emoji);
+      } else if (t.mode === 'post-react' && t.postId) {
+        togglePostReaction(t.postId, emoji);
+      } else if (t.mode === 'comment-react' && t.postId && t.commentId) {
+        toggleCommentReaction(t.postId, t.commentId, emoji);
+      }
+    }
+
+    function insertTextAtCursor(el, text) {
+      if (!el) return;
+      const s = el.selectionStart ?? el.value.length;
+      const e = el.selectionEnd ?? el.value.length;
+      el.value = el.value.slice(0, s) + text + el.value.slice(e);
+      el.focus();
+      el.setSelectionRange(s + text.length, s + text.length);
+    }
+
+    function triggerMentionInComposer() {
+      const ta = document.getElementById('inp-post-headline');
+      if (!ta) return;
+      const prefix = ta.value && !ta.value.endsWith(' ') ? ' @' : '@';
+      insertTextAtCursor(ta, prefix);
+      handleMentionInput(ta, 'composer');
+    }
+
+    function handleMentionInput(inputEl, scope) {
+      const dropId = scope === 'composer' ? 'composer-mention-dropdown' : 'comment-mention-dropdown';
+      const drop = document.getElementById(dropId);
+      if (!drop || !inputEl) return;
+
+      const pos = inputEl.selectionStart ?? inputEl.value.length;
+      const before = inputEl.value.slice(0, pos);
+      const m = before.match(/@([^\s@]{0,24})$/);
+      if (!m) {
+        drop.classList.add('hidden');
+        return;
+      }
+
+      const q = m[1].toLowerCase();
+      const matches = state.team.filter(u => u.name.toLowerCase().includes(q) || u.role.toLowerCase().includes(q));
+      if (!matches.length) {
+        drop.classList.add('hidden');
+        return;
+      }
+
+      drop.innerHTML = matches.map(u => `
+        <button type="button" onclick="applyMentionSelection('${scope}', '${escapeHtml(u.name)}')"
+          class="w-full px-3 py-2 rounded-xl hover:bg-black/[0.06] dark:hover:bg-white/10 flex items-center gap-2.5 text-left transition">
+          ${renderAvatarHtml(u, 'w-7 h-7 text-[10px]')}
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-ink truncate">${escapeHtml(u.name)}</div>
+            <div class="text-[10px] text-muted truncate">${escapeHtml(u.role)}</div>
+          </div>
+        </button>
+      `).join('');
+      drop.classList.remove('hidden');
+    }
+
+    function applyMentionSelection(scope, memberName) {
+      const inp = document.getElementById(scope === 'composer' ? 'inp-post-headline' : 'inp-comment-text');
+      const drop = document.getElementById(scope === 'composer' ? 'composer-mention-dropdown' : 'comment-mention-dropdown');
+      if (!inp) return;
+      const pos = inp.selectionStart ?? inp.value.length;
+      const before = inp.value.slice(0, pos).replace(/@[^\s@]{0,24}$/, `@${memberName} `);
+      const after = inp.value.slice(pos);
+      inp.value = before + after;
+      inp.focus();
+      inp.setSelectionRange(before.length, before.length);
+      drop?.classList.add('hidden');
+    }
+
+    function readImageResizedDataUrl(file, maxSide = 1280) {
+      return new Promise((resolve) => {
+        if (file.type === 'image/gif') {
+          const r = new FileReader();
+          r.onload = (ev) => resolve(ev.target.result);
+          r.readAsDataURL(file);
+          return;
+        }
+        const r = new FileReader();
+        r.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const sc = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(img.width * sc));
+            c.height = Math.max(1, Math.round(img.height * sc));
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL('image/jpeg', 0.86));
+          };
+          img.onerror = () => resolve(ev.target.result);
+          img.src = ev.target.result;
+        };
+        r.readAsDataURL(file);
+      });
+    }
+
+    async function handlePostMediaUpload(e) {
+      const files = Array.from(e.target.files || []);
+      e.target.value = '';
+      if (!files.length) return;
+
+      const remaining = Math.max(0, 8 - state.pendingMedia.length);
+      const slice = files.slice(0, remaining);
+
+      for (const f of slice) {
+        if (f.type.startsWith('video/')) {
+          const videoUrl = URL.createObjectURL(f);
+          state.pendingMedia.push({ type: 'video', src: videoUrl, name: f.name });
+        } else if (f.type.startsWith('image/')) {
+          const dataUrl = await readImageResizedDataUrl(f, 1400);
+          state.pendingMedia.push({ type: 'image', src: dataUrl, name: f.name });
+        }
+      }
+      renderComposerMediaPreview();
+    }
+
+    function removePendingMedia(idx) {
+      state.pendingMedia.splice(idx, 1);
+      renderComposerMediaPreview();
+    }
+
+    function renderComposerMediaPreview() {
+      const box = document.getElementById('composer-media-preview');
+      if (!box) return;
+      if (!state.pendingMedia.length) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      box.classList.remove('hidden');
+      box.innerHTML = state.pendingMedia.map((m, idx) => `
+        <div class="relative rounded-2xl overflow-hidden bg-black/5 border border-black/10 group">
+          ${m.type === 'video'
+            ? `<video src="${m.src}" muted playsinline class="w-full h-24 object-cover"></video><span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/70 text-white text-[9px] font-bold">VÍDEO</span>`
+            : `<img src="${m.src}" alt="${escapeHtml(m.name)}" class="w-full h-24 object-cover" />`
+          }
+          <button type="button" onclick="removePendingMedia(${idx})"
+            class="absolute top-1 right-1 w-6 h-6 rounded-full bg-ink/80 text-white text-xs font-bold flex items-center justify-center">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function handlePublishPost(e) {
+      e.preventDefault();
+      const inp = document.getElementById('inp-post-headline');
+      const tag = document.getElementById('sel-post-tag')?.value || 'Conquista';
+      const headline = String(inp?.value || '').trim();
+      if (!headline) return;
+
+      const me = getMemberById(state.activeAuthorId);
+      const tints = ['feed-card-blue', 'feed-card-cream', 'feed-card-mint', 'feed-card-pink'];
+
+      state.posts.unshift({
+        id: 'sp-' + Date.now(),
+        authorId: me.id,
+        authorName: me.name,
+        authorRole: me.role,
+        tag,
+        cardTint: tints[state.posts.length % tints.length],
+        postType: 'default',
+        headline,
+        body: '',
+        media: [...state.pendingMedia],
+        timeLabel: 'Agora mesmo',
+        reactions: { '❤️': 1 },
+        userReactions: {},
+        comments: []
+      });
+
+      state.pendingMedia = [];
+      if (inp) inp.value = '';
+      renderComposerMediaPreview();
+      persistPosts();
+      renderSocialFeed();
+      showToast('Publicação enviada para o mural!');
+    }
+
+    // =========================================================================
+    // FEEDBACK PÚBLICO DIRETO NO FLOWSOCIAL
+    // =========================================================================
+    function openPublicFeedbackModal() {
+      const sel = document.getElementById('sel-pub-fb-target');
+      if (sel) {
+        sel.innerHTML = state.team
+          .filter(m => m.id !== state.activeAuthorId)
+          .map(m => `<option value="${m.id}">${escapeHtml(m.name)} · ${escapeHtml(m.role)}</option>`)
+          .join('');
+      }
+      const msgInp = document.getElementById('inp-pub-fb-msg');
+      if (msgInp) msgInp.value = '';
+      openModal('public-feedback-modal');
+    }
+
+    function handlePublishPublicFeedback(e) {
+      e.preventDefault();
+      const targetId = document.getElementById('sel-pub-fb-target')?.value;
+      const msg = String(document.getElementById('inp-pub-fb-msg')?.value || '').trim();
+      const target = getMemberById(targetId);
+      const me = getMemberById(state.activeAuthorId);
+      if (!target || !msg) return;
+
+      state.posts.unshift({
+        id: 'sp-kudos-' + Date.now(),
+        authorId: me.id,
+        authorName: me.name,
+        authorRole: me.role,
+        tag: 'Reconhecimento Público',
+        cardTint: 'feed-card-pink',
+        postType: 'kudos',
+        targetName: target.name,
+        headline: `Reconhecimento para **${target.name}** (${target.role})`,
+        body: msg,
+        media: [],
+        timeLabel: 'Agora mesmo',
+        reactions: { '🏆': 1, '❤️': 1 },
+        userReactions: {},
+        comments: []
+      });
+
+      persistPosts();
+      closeModal('public-feedback-modal');
+      renderSocialFeed();
+      showToast(`Feedback público para ${target.name} publicado!`);
+    }
+
+    // =========================================================================
+    // EDITAR E EXCLUIR POST
+    // =========================================================================
+    function openEditPostModal(postId) {
+      const post = state.posts.find(p => p.id === postId);
+      if (!post) return;
+      state.editingPostId = postId;
+      document.getElementById('edit-post-tag').value = post.tag || 'Conquista';
+      document.getElementById('edit-post-headline').value = post.headline || '';
+      openModal('edit-post-modal');
+    }
+
+    function handleSaveEditPost(e) {
+      e.preventDefault();
+      const post = state.posts.find(p => p.id === state.editingPostId);
+      if (!post) return;
+      post.tag = document.getElementById('edit-post-tag').value;
+      post.headline = document.getElementById('edit-post-headline').value.trim();
+      post.edited = true;
+      persistPosts();
+      closeModal('edit-post-modal');
+      renderSocialFeed();
+      showToast('Publicação atualizada!');
+    }
+
+    function openDeletePostModal(postId) {
+      state.deletingPostId = postId;
+      openModal('delete-post-modal');
+    }
+
+    function confirmDeletePost() {
+      if (!state.deletingPostId) return;
+      state.posts = state.posts.filter(p => p.id !== state.deletingPostId);
+      state.deletingPostId = null;
+      persistPosts();
+      closeModal('delete-post-modal');
+      renderSocialFeed();
+      showToast('Publicação excluída.');
+    }
+
+    // =========================================================================
+    // REAÇÕES & COMENTÁRIOS COM REAÇÕES E @MENÇÕES
+    // =========================================================================
+    function togglePostReaction(postId, emoji) {
+      const post = state.posts.find(p => p.id === postId);
+      if (!post) return;
+      post.reactions = post.reactions || {};
+      post.userReactions = post.userReactions || {};
+      const key = `${state.activeAuthorId}_${emoji}`;
+      if (post.userReactions[key]) {
+        delete post.userReactions[key];
+        post.reactions[emoji] = Math.max(0, (post.reactions[emoji] || 1) - 1);
+        if (post.reactions[emoji] === 0) delete post.reactions[emoji];
+      } else {
+        post.userReactions[key] = true;
+        post.reactions[emoji] = (post.reactions[emoji] || 0) + 1;
+      }
+      persistPosts();
+      renderSocialFeed();
+    }
+
+    function openCommentsModal(postId) {
+      const post = state.posts.find(p => p.id === postId);
+      if (!post) return;
+      state.activeCommentsPostId = postId;
+      const titleEl = document.getElementById('comments-post-title');
+      if (titleEl) {
+        titleEl.textContent = String(post.headline || '').replace(/\*\*/g, '');
+      }
+      const inp = document.getElementById('inp-comment-text');
+      if (inp) inp.value = '';
+      document.getElementById('comment-mention-dropdown')?.classList.add('hidden');
+      renderCommentQuickMentions();
+      renderCommentsList();
+      openModal('comments-modal');
+      setTimeout(() => inp?.focus(), 40);
+    }
+
+    function renderCommentQuickMentions() {
+      const box = document.getElementById('comment-quick-mentions');
+      if (!box) return;
+      box.innerHTML = state.team.map(m => `
+        <button type="button" onclick="insertTextAtCursor(document.getElementById('inp-comment-text'), '@${escapeHtml(m.name)} ')"
+          class="px-2.5 py-1 rounded-full glass-pill hover:border-brandPink text-[10px] font-bold text-ink whitespace-nowrap shrink-0 transition">
+          @${escapeHtml(m.name.split(' ')[0])}
+        </button>
+      `).join('');
+    }
+
+    function renderCommentsList() {
+      const box = document.getElementById('comments-list-box');
+      if (!box) return;
+      const post = state.posts.find(p => p.id === state.activeCommentsPostId);
+      const list = post?.comments || [];
+      if (!list.length) {
+        box.innerHTML = `<div class="text-center py-8 text-xs text-muted">Nenhum comentário ainda. Seja o primeiro a comentar!</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map(cm => {
+        const author = getMemberById(cm.authorId) || { name: cm.authorName, avatarBg: '#141413' };
+        const isMine = cm.authorId === state.activeAuthorId;
+        const reactsHtml = Object.entries(cm.reactions || {}).map(([em, cnt]) => {
+          const active = !!(cm.userReactions && cm.userReactions[`${state.activeAuthorId}_${em}`]);
+          return `
+            <button type="button" onclick="toggleCommentReaction('${post.id}', '${cm.id}', '${em}')"
+              class="px-2 py-0.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1 transition ${
+                active ? 'bg-ink text-white' : 'glass-pill text-ink hover:border-ink/40'
+              }">
+              <span>${em}</span><span>${cnt}</span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="flex items-start gap-2.5">
+            ${renderAvatarHtml(author, 'w-8 h-8 text-[10px]')}
+            <div class="flex-1 min-w-0 glass-pill rounded-2xl p-3 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0 flex items-center gap-2">
+                  <span class="font-display text-xs font-extrabold text-ink truncate">${escapeHtml(cm.authorName)}</span>
+                  <span class="text-[10px] text-muted shrink-0">${escapeHtml(cm.timeLabel || '')}${cm.edited ? ' · editado' : ''}</span>
+                </div>
+                ${isMine ? `
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" onclick="openEditCommentModal('${post.id}', '${cm.id}')" title="Editar comentário"
+                      class="glass-pill hover:border-ink px-2 py-0.5 rounded-full text-[9px] font-bold text-ink transition">
+                      Editar
+                    </button>
+                    <button type="button" onclick="openDeleteCommentModal('${post.id}', '${cm.id}')" title="Excluir comentário"
+                      class="glass-pill hover:border-rose-500 hover:text-rose-600 px-2 py-0.5 rounded-full text-[9px] font-bold text-muted transition">
+                      Excluir
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+              <p class="text-xs text-ink/90 leading-relaxed break-words">${formatRichText(cm.text)}</p>
+              <div class="flex items-center gap-1 flex-wrap pt-0.5">
+                ${reactsHtml}
+                <button type="button" onclick="openFullEmojiPicker('comment-react', this, '${post.id}', '${cm.id}')"
+                  class="px-2 py-0.5 rounded-full text-[10px] font-bold text-muted hover:text-brandPink glass-pill transition">
+                  😊 +
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openEditCommentModal(postId, commentId) {
+      const post = state.posts.find(p => p.id === postId);
+      const cm = post?.comments?.find(c => c.id === commentId);
+      if (!cm) return;
+      state.editingComment = { postId, commentId };
+      const inp = document.getElementById('edit-comment-text');
+      if (inp) inp.value = cm.text || '';
+      openModal('edit-comment-modal');
+    }
+
+    function handleSaveEditComment(e) {
+      e.preventDefault();
+      if (!state.editingComment) return;
+      const post = state.posts.find(p => p.id === state.editingComment.postId);
+      const cm = post?.comments?.find(c => c.id === state.editingComment.commentId);
+      if (!cm) return;
+      const txt = document.getElementById('edit-comment-text')?.value.trim();
+      if (!txt) return;
+      cm.text = txt;
+      cm.edited = true;
+      state.editingComment = null;
+      persistPosts();
+      closeModal('edit-comment-modal');
+      renderCommentsList();
+      showToast('Comentário atualizado!');
+    }
+
+    function openDeleteCommentModal(postId, commentId) {
+      state.deletingComment = { postId, commentId };
+      openModal('delete-comment-modal');
+    }
+
+    function confirmDeleteComment() {
+      if (!state.deletingComment) return;
+      const post = state.posts.find(p => p.id === state.deletingComment.postId);
+      if (post && Array.isArray(post.comments)) {
+        post.comments = post.comments.filter(c => c.id !== state.deletingComment.commentId);
+      }
+      state.deletingComment = null;
+      persistPosts();
+      closeModal('delete-comment-modal');
+      renderCommentsList();
+      renderSocialFeed();
+      showToast('Comentário excluído.');
+    }
+
+    function handleAddComment(e) {
+      e.preventDefault();
+      const inp = document.getElementById('inp-comment-text');
+      const text = String(inp?.value || '').trim();
+      const post = state.posts.find(p => p.id === state.activeCommentsPostId);
+      if (!post || !text) return;
+
+      const me = getMemberById(state.activeAuthorId);
+      post.comments = post.comments || [];
+      post.comments.push({
+        id: 'cm-' + Date.now(),
+        authorId: me.id,
+        authorName: me.name,
+        text,
+        timeLabel: 'Agora',
+        reactions: {}
+      });
+      if (inp) inp.value = '';
+      document.getElementById('comment-mention-dropdown')?.classList.add('hidden');
+      persistPosts();
+      renderCommentsList();
+      renderSocialFeed();
+    }
+
+    function toggleCommentReaction(postId, commentId, emoji) {
+      const post = state.posts.find(p => p.id === postId);
+      const cm = post?.comments?.find(c => c.id === commentId);
+      if (!cm) return;
+      cm.reactions = cm.reactions || {};
+      cm.userReactions = cm.userReactions || {};
+      const key = `${state.activeAuthorId}_${emoji}`;
+      if (cm.userReactions[key]) {
+        delete cm.userReactions[key];
+        cm.reactions[emoji] = Math.max(0, (cm.reactions[emoji] || 1) - 1);
+        if (cm.reactions[emoji] === 0) delete cm.reactions[emoji];
+      } else {
+        cm.userReactions[key] = true;
+        cm.reactions[emoji] = (cm.reactions[emoji] || 0) + 1;
+      }
+      persistPosts();
+      renderCommentsList();
+    }
+
+    // =========================================================================
+    // TEMPLATES PRONTOS DO RH (BOAS-VINDAS | ANIVERSÁRIO | SUBIU DE CARGO)
+    // =========================================================================
+    function openRhPostModal(type = 'welcome') {
+      state.rhPersonPhoto = '';
+      resetRhPhotoTransform(false);
+      const photoThumb = document.getElementById('rh-photo-thumb');
+      const photoStatus = document.getElementById('rh-photo-status');
+      if (photoThumb) { photoThumb.src = ''; photoThumb.style.opacity = '0'; }
+      if (photoStatus) photoStatus.textContent = 'Clique aqui ou direto na prévia';
+
+      const nameInp = document.getElementById('rh-inp-name');
+      const roleInp = document.getElementById('rh-inp-role');
+      const prevRoleInp = document.getElementById('rh-inp-prev-role');
+      const signAgeInp = document.getElementById('rh-inp-sign-age');
+      const musicInp = document.getElementById('rh-inp-music');
+      const hobbiesInp = document.getElementById('rh-inp-hobbies');
+      const msgInp = document.getElementById('rh-inp-msg');
+
+      if (nameInp) nameInp.value = '';
+      if (roleInp) roleInp.value = '';
+      if (prevRoleInp) prevRoleInp.value = '';
+      if (signAgeInp) signAgeInp.value = '';
+      if (musicInp) musicInp.value = '';
+      if (hobbiesInp) hobbiesInp.value = '';
+      if (msgInp) msgInp.value = '';
+
+      setRhCardType(type);
+      openModal('rh-post-modal');
+    }
+
+    function setRhCardType(type) {
+      state.rhCardType = type || 'welcome';
+      const activeCls = 'py-2 rounded-full font-extrabold bg-ink text-white';
+      const idleCls = 'py-2 rounded-full font-bold text-muted';
+
+      const bWelcome = document.getElementById('rh-type-welcome');
+      const bBirth = document.getElementById('rh-type-birthday');
+      const bPromo = document.getElementById('rh-type-promotion');
+      if (bWelcome) bWelcome.className = state.rhCardType === 'welcome' ? activeCls : idleCls;
+      if (bBirth) bBirth.className = state.rhCardType === 'birthday' ? activeCls : idleCls;
+      if (bPromo) bPromo.className = state.rhCardType === 'promotion' ? activeCls : idleCls;
+
+      document.getElementById('rh-welcome-extra-fields')?.classList.toggle('hidden', state.rhCardType !== 'welcome');
+      document.getElementById('rh-welcome-bg-controls')?.classList.toggle('hidden', state.rhCardType !== 'welcome');
+      document.getElementById('rh-prev-role-wrap')?.classList.toggle('hidden', state.rhCardType !== 'promotion');
+      document.getElementById('rh-birthday-palette-wrap')?.classList.toggle('hidden', state.rhCardType !== 'birthday');
+
+      const lblRole = document.getElementById('rh-lbl-role');
+      const lblMsg = document.getElementById('rh-lbl-msg');
+      if (lblRole) {
+        lblRole.textContent = state.rhCardType === 'promotion' ? 'Novo Cargo *' : 'Cargo *';
+      }
+      if (lblMsg) {
+        lblMsg.textContent = state.rhCardType === 'welcome' ? 'Sobre mim *' : 'Mensagem *';
+      }
+
+      if (state.rhCardType === 'birthday') {
+        setRhBirthdayPalette(state.rhBirthdayPalette || 'orange');
+      } else {
+        syncRhCardPreview();
+      }
+    }
+
+    function setRhBirthdayPalette(pal) {
+      state.rhBirthdayPalette = BIRTHDAY_PALETTES[pal] ? pal : 'orange';
+      ['orange', 'green', 'yellow', 'blue'].forEach(k => {
+        const btn = document.getElementById(`bday-pal-${k}`);
+        if (!btn) return;
+        btn.className = k === state.rhBirthdayPalette
+          ? 'w-7 h-7 rounded-full border-2 border-ink ring-2 ring-brandOrange/40 transition'
+          : 'w-7 h-7 rounded-full border-2 border-white transition';
+      });
+      syncRhCardPreview();
+    }
+
+    function handleRhPersonPhotoUpload(e) {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      readImageResizedDataUrl(file, 900).then(dataUrl => {
+        state.rhPersonPhoto = dataUrl;
+        const thumb = document.getElementById('rh-photo-thumb');
+        const status = document.getElementById('rh-photo-status');
+        if (thumb) { thumb.src = dataUrl; thumb.style.opacity = '1'; }
+        if (status) status.textContent = file.name || 'Foto carregada';
+        syncRhCardPreview();
+      });
+    }
+
+    function handleRhTemplateBgUpload(e) {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      readImageResizedDataUrl(file, 1400).then(dataUrl => {
+        state.rhTemplateBg = dataUrl;
+        try { localStorage.setItem(WELCOME_BG_KEY, dataUrl); } catch (_) {}
+        syncRhCardPreview();
+        showToast('Imagem base do crachá atualizada!');
+      });
+    }
+
+    function updateRhPhotoTransform(axis, value) {
+      if (axis === 'zoom') {
+        state.rhPhotoZoom = Math.max(100, Math.min(250, Number(value) || 100));
+        const lbl = document.getElementById('lbl-rh-photo-zoom');
+        if (lbl) lbl.textContent = `${state.rhPhotoZoom}%`;
+      } else if (axis === 'x') {
+        state.rhPhotoX = Math.max(0, Math.min(100, Number(value) ?? 50));
+        const lbl = document.getElementById('lbl-rh-photo-x');
+        if (lbl) lbl.textContent = `${state.rhPhotoX}%`;
+      } else if (axis === 'y') {
+        state.rhPhotoY = Math.max(0, Math.min(100, Number(value) ?? 20));
+        const lbl = document.getElementById('lbl-rh-photo-y');
+        if (lbl) lbl.textContent = `${state.rhPhotoY}%`;
+      }
+      syncRhCardPreview();
+    }
+
+    function resetRhPhotoTransform(refresh = true) {
+      state.rhPhotoZoom = 100;
+      state.rhPhotoX = 50;
+      state.rhPhotoY = 20;
+      const z = document.getElementById('rh-inp-photo-zoom');
+      const x = document.getElementById('rh-inp-photo-x');
+      const y = document.getElementById('rh-inp-photo-y');
+      if (z) z.value = 100;
+      if (x) x.value = 50;
+      if (y) y.value = 20;
+      const lz = document.getElementById('lbl-rh-photo-zoom');
+      const lx = document.getElementById('lbl-rh-photo-x');
+      const ly = document.getElementById('lbl-rh-photo-y');
+      if (lz) lz.textContent = '100%';
+      if (lx) lx.textContent = '50%';
+      if (ly) ly.textContent = '20%';
+      if (refresh) syncRhCardPreview();
+    }
+
+    function getRhPhotoStyleAttr(data) {
+      const zoom = Math.max(100, Math.min(250, Number(data?.rhPhotoZoom) || 100));
+      const x = Number.isFinite(Number(data?.rhPhotoX)) ? Number(data.rhPhotoX) : 50;
+      const y = Number.isFinite(Number(data?.rhPhotoY)) ? Number(data.rhPhotoY) : 20;
+      const scale = (zoom / 100).toFixed(2);
+      return `style="object-position:${x}% ${y}%; transform:scale(${scale}); transform-origin:${x}% ${y}%;"`;
+    }
+
+    function renderWelcomeBadgeCardHtml(data, interactive = false) {
+      const fullName = String(data.rhName || 'Sofia Martins').trim();
+      const role = String(data.rhRole || 'Motion Designer').trim();
+      const signAge = String(data.rhSignAge || '').trim();
+      const music = String(data.rhMusic || '').trim();
+      const hobbies = String(data.rhHobbies || '').trim();
+      const about = String(data.body || '').trim();
+      const bgSrc = state.rhTemplateBg || DEFAULT_WELCOME_BG;
+      const clickAttr = interactive ? `onclick="document.getElementById('file-rh-person-photo').click()" title="Clique para trocar a foto do crachá"` : '';
+
+      const photoInner = data.rhPhoto
+        ? `<img src="${data.rhPhoto}" ${getRhPhotoStyleAttr(data)} onerror="this.src='https://placehold.co/400x520/F4F3EF/141413?text=${encodeURIComponent(getInitials(fullName))}'" alt="${escapeHtml(fullName)}" class="w-full h-full object-cover" />`
+        : `<div class="w-full h-full flex flex-col items-center justify-center text-[#141413]/75 gap-1 p-2 text-center">
+            <span class="font-display font-extrabold text-2xl sm:text-3xl">${escapeHtml(getInitials(fullName))}</span>
+            ${interactive ? '<span class="text-[9px] font-bold uppercase tracking-wider">Subir foto</span>' : ''}
+          </div>`;
+
+      return `
+        <div class="welcome-template-stage rounded-[26px] shadow-lg">
+          <img src="${bgSrc}" onerror="this.style.opacity='0'" alt="Base crachá no jeans" class="absolute inset-0 w-full h-full object-cover" />
+
+          <!-- Máscara Exata na Área Verde do Crachá -->
+          <div class="welcome-badge-mask ${interactive ? 'cursor-pointer group' : ''}" ${clickAttr}>
+            <div class="welcome-badge-photo-frame">
+              ${photoInner}
+              <div class="welcome-badge-sheen"></div>
+            </div>
+          </div>
+
+          <!-- Painel Branco Sólido Único com Informações (sem logo FlowSocial) -->
+          <div class="welcome-glass-panel rh-font-sans">
+            <div style="display:flex; flex-direction:column; gap:clamp(4px, 1.3cqw, 12px);">
+              <div style="display:flex; flex-direction:column; gap:clamp(1px, 0.4cqw, 4px);">
+                <div class="rh-font-sans welcome-card-greeting font-medium text-[#5C5B57] leading-none tracking-tight">
+                  Boas-vindas,
+                </div>
+                <div class="rh-font-serif welcome-card-name font-bold italic text-[#FF1A00] leading-[0.98] tracking-tight truncate">
+                  ${escapeHtml(fullName)}!!
+                </div>
+                <div style="padding-top:clamp(1px, 0.4cqw, 4px);">
+                  <span class="rh-font-sans welcome-card-pill inline-flex items-center gap-1.5 rounded-full bg-[#141413] text-white font-semibold max-w-full">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#FF1A00] shrink-0"></span>
+                    <span class="truncate">${escapeHtml(role)}</span>
+                  </span>
+                </div>
+              </div>
+
+              ${(signAge || music) ? `
+                <div class="grid grid-cols-2" style="gap:clamp(4px, 1cqw, 8px);">
+                  ${signAge ? `
+                    <div class="rh-ref-info-box min-w-0">
+                      <div class="welcome-card-label font-bold uppercase tracking-wider text-[#7A7872] truncate">Signo &amp; Idade</div>
+                      <div class="welcome-card-val font-semibold text-[#141413] truncate mt-0.5">${escapeHtml(signAge)}</div>
+                    </div>
+                  ` : ''}
+                  ${music ? `
+                    <div class="rh-ref-info-box min-w-0">
+                      <div class="welcome-card-label font-bold uppercase tracking-wider text-[#7A7872] truncate">Música Favorita</div>
+                      <div class="welcome-card-val font-semibold text-[#141413] truncate mt-0.5">${escapeHtml(music)}</div>
+                    </div>
+                  ` : ''}
+                </div>
+              ` : ''}
+
+              ${hobbies ? `
+                <div class="rh-ref-info-box min-w-0">
+                  <div class="welcome-card-label font-bold uppercase tracking-wider text-[#7A7872]">Hobbies &amp; Paixões</div>
+                  <div class="welcome-card-val font-semibold text-[#141413] line-clamp-2 mt-0.5">${escapeHtml(hobbies)}</div>
+                </div>
+              ` : ''}
+
+              ${about ? `
+                <div class="rh-ref-info-box min-w-0">
+                  <div class="welcome-card-label font-bold uppercase tracking-wider text-[#7A7872]">Sobre mim</div>
+                  <div class="welcome-card-val font-normal text-[#2A2926] leading-snug line-clamp-2 mt-0.5">${escapeHtml(about)}</div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    const BIRTHDAY_PALETTES = {
+      orange: {
+        bg: '#FF4A00',
+        center: '#CA2D22',
+        orbLeft: 'linear-gradient(145deg, #FF7033 0%, #D9301A 100%)',
+        orbRight: 'linear-gradient(145deg, #CC291B 0%, #FF550D 100%)',
+        text: '#FFFFFF',
+        subText: 'rgba(255,255,255,0.94)',
+        pillBg: '#141413',
+        pillDot: '#FACC15'
+      },
+      green: {
+        bg: '#007E3E',
+        center: '#5DBA58',
+        orbLeft: 'linear-gradient(145deg, #1E9C55 0%, #006B34 100%)',
+        orbRight: 'linear-gradient(145deg, #5DBA58 0%, #007E3E 100%)',
+        text: '#FFFFFF',
+        subText: 'rgba(255,255,255,0.94)',
+        pillBg: '#0B3D24',
+        pillDot: '#D2FF1F'
+      },
+      yellow: {
+        bg: '#E69F00',
+        center: '#F8CE46',
+        orbLeft: 'linear-gradient(145deg, #F5B82E 0%, #C98600 100%)',
+        orbRight: 'linear-gradient(145deg, #F8CE46 0%, #D99200 100%)',
+        text: '#FFFFFF',
+        subText: 'rgba(255,255,255,0.95)',
+        pillBg: '#141413',
+        pillDot: '#FDE047'
+      },
+      blue: {
+        bg: '#0056B3',
+        center: '#3B95F5',
+        orbLeft: 'linear-gradient(145deg, #2578D4 0%, #00428A 100%)',
+        orbRight: 'linear-gradient(145deg, #4DA3FF 0%, #0056B3 100%)',
+        text: '#FFFFFF',
+        subText: 'rgba(255,255,255,0.94)',
+        pillBg: '#0F172A',
+        pillDot: '#38BDF8'
+      }
+    };
+
+    function renderBirthdayCardHtml(data, interactive = false) {
+      const name = String(data.rhName || 'Lucas Andrade').trim();
+      const firstName = name.split(' ')[0];
+      const role = String(data.rhRole || 'Tráfego & Mídia').trim();
+      const msg = String(data.body || '').trim();
+      const pal = BIRTHDAY_PALETTES[data.rhPalette || 'orange'] || BIRTHDAY_PALETTES.orange;
+      const clickAttr = interactive ? `onclick="document.getElementById('file-rh-person-photo').click()" title="Clique para trocar a foto"` : '';
+      const photoInner = data.rhPhoto
+        ? `<img src="${data.rhPhoto}" ${getRhPhotoStyleAttr(data)} onerror="this.src='https://placehold.co/420x420/FFFFFF/141413?text=${encodeURIComponent(getInitials(name))}'" alt="${escapeHtml(name)}" class="w-full h-full object-cover" />`
+        : `<div class="w-full h-full flex flex-col items-center justify-center text-white/95 gap-1">
+            <span class="font-display font-extrabold text-3xl sm:text-5xl">${escapeHtml(getInitials(name))}</span>
+            ${interactive ? '<span class="text-[10px] font-bold uppercase tracking-wider">Subir foto</span>' : ''}
+          </div>`;
+
+      return `
+        <div class="bday-card-container relative rounded-[26px] overflow-hidden shadow-lg aspect-[16/9] w-full flex items-center"
+          style="background-color:${pal.bg};">
+          <!-- Círculos em degradê nas laterais (referência arte02 / arte03 / arte04) -->
+          <div class="pointer-events-none absolute -top-[10%] left-[4%] w-[36%] aspect-square rounded-full opacity-65"
+            style="background:${pal.orbLeft};"></div>
+          <div class="pointer-events-none absolute -bottom-[12%] right-[2%] w-[34%] aspect-square rounded-full opacity-70"
+            style="background:${pal.orbRight};"></div>
+
+          <!-- Círculo Central com a Foto da Pessoa -->
+          <div ${clickAttr}
+            class="relative z-10 ml-[34%] sm:ml-[30%] w-[46%] sm:w-[48%] aspect-square rounded-full overflow-hidden shadow-2xl ${interactive ? 'cursor-pointer group' : ''}"
+            style="background:${pal.center};">
+            ${photoInner}
+            ${interactive ? `
+              <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                <span class="px-3 py-1 rounded-full bg-white text-ink text-[10px] font-bold">Trocar foto</span>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Texto de Alto Impacto responsivo sobreposto à esquerda -->
+          <div class="pointer-events-none absolute left-[5%] top-[10%] bottom-[9%] w-[46%] z-20 flex flex-col justify-between rh-font-sans">
+            <div class="space-y-1.5 sm:space-y-2.5">
+              <div class="bday-card-title font-medium leading-[0.95] tracking-tight drop-shadow-sm"
+                style="color:${pal.text};">
+                Feliz<br/>
+                <span class="rh-font-serif italic font-semibold">aniversário,</span><br/>
+                <span class="rh-font-serif italic font-bold">${escapeHtml(firstName)}!</span>
+              </div>
+              <div>
+                <span class="rh-font-sans bday-card-pill inline-flex items-center gap-1.5 rounded-full text-white font-semibold max-w-full shadow-md"
+                  style="background:${pal.pillBg};">
+                  <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${pal.pillDot};"></span>
+                  <span class="truncate">${escapeHtml(role)}</span>
+                </span>
+              </div>
+              ${msg ? `<p class="bday-card-msg font-medium leading-snug line-clamp-2 drop-shadow-sm" style="color:${pal.subText};">${escapeHtml(msg)}</p>` : ''}
+            </div>
+            <div class="rh-font-sans bday-card-brand font-bold tracking-widest uppercase" style="color:rgba(255,255,255,0.9);">
+              MARTIN LUZ
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPromotionCardHtml(data, interactive = false) {
+      const name = String(data.rhName || 'Mariana Costa').trim();
+      const newRole = String(data.rhRole || 'Head de Design').trim();
+      const prevRole = String(data.rhPrevRole || '').trim();
+      const msg = String(data.body || '').trim();
+      const clickAttr = interactive ? `onclick="document.getElementById('file-rh-person-photo').click()" title="Clique para trocar a foto"` : '';
+      const photoInner = data.rhPhoto
+        ? `<img src="${data.rhPhoto}" ${getRhPhotoStyleAttr(data)} onerror="this.src='https://placehold.co/320x480/68B962/FFFFFF?text=${encodeURIComponent(getInitials(name))}'" alt="${escapeHtml(name)}" class="w-full h-full object-cover" />`
+        : `<div class="w-full h-full flex flex-col items-center justify-center text-white/95 gap-1 p-2 text-center">
+            <span class="font-display font-extrabold text-2xl sm:text-4xl">${escapeHtml(getInitials(name))}</span>
+            ${interactive ? '<span class="text-[10px] font-bold uppercase tracking-wider">Subir foto</span>' : ''}
+          </div>`;
+
+      return `
+        <div class="relative rounded-[26px] overflow-hidden shadow-lg aspect-[16/9] w-full grid grid-cols-12 bg-white border border-black/10">
+          <!-- Coluna Verde Esquerda com texto maior e mais impactante -->
+          <div class="col-span-5 bg-[#68B962] text-white p-5 sm:p-7 flex flex-col justify-between gap-2 rh-font-sans">
+            <div class="space-y-2.5 sm:space-y-3">
+              <div class="text-3xl sm:text-[42px] lg:text-[48px] font-medium leading-[0.94] tracking-tight">
+                Tudo<br/>
+                avançando<br/>
+                na mesma<br/>
+                <span class="rh-font-serif italic font-semibold">direção</span><span class="text-[#FACC15]">.</span>
+              </div>
+              <div class="pt-1 space-y-1.5">
+                <div class="rh-font-serif italic text-lg sm:text-2xl font-bold text-white leading-tight truncate">${escapeHtml(name)}</div>
+                <span class="rh-font-sans inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#1E7A44] text-white text-[11px] sm:text-xs font-semibold max-w-full flex-wrap shadow-sm">
+                  ${prevRole ? `<span class="opacity-80 line-through">${escapeHtml(prevRole)}</span><span>→</span>` : ''}
+                  <span class="truncate">${escapeHtml(newRole)}</span>
+                </span>
+              </div>
+              ${msg ? `<p class="text-xs sm:text-[13px] text-white/95 font-normal leading-snug line-clamp-2 hidden sm:block">${escapeHtml(msg)}</p>` : ''}
+            </div>
+            <div class="rh-font-sans text-[11px] sm:text-xs font-bold tracking-widest uppercase">MARTIN LUZ</div>
+          </div>
+
+          <!-- Coluna Branca Direita com 2 Cápsulas Verticais e Setas Animadas Subindo -->
+          <div class="col-span-7 bg-white p-4 sm:p-6 flex items-center justify-center gap-3 sm:gap-4">
+            <!-- Cápsula 1: Foto da Pessoa -->
+            <div ${clickAttr}
+              class="relative w-[44%] h-full rounded-full overflow-hidden bg-[#68B962] shadow-sm ${interactive ? 'cursor-pointer group' : ''}">
+              ${photoInner}
+              <div class="absolute bottom-2.5 right-2.5 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#68B962] flex items-center justify-center shadow promo-badge-float">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#1E7A44]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="19" x2="12" y2="5"/><polyline points="6 11 12 5 18 11"/>
+                </svg>
+              </div>
+              ${interactive ? `
+                <div class="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                  <span class="px-2.5 py-1 rounded-full bg-white text-ink text-[10px] font-bold">Trocar</span>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Cápsula 2: Verde com Botão Circular e Seta Subindo -->
+            <div class="relative w-[44%] h-full rounded-full overflow-hidden bg-[#68B962] flex flex-col justify-end p-0">
+              <div class="w-full aspect-square rounded-full bg-[#1E7A44] flex items-center justify-center shadow-lg promo-circle-climb">
+                <svg class="w-1/2 h-1/2 text-[#68B962]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="20" x2="12" y2="4"/><polyline points="5 11 12 4 19 11"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function syncRhCardPreview() {
+      const previewBox = document.getElementById('rh-card-preview-box');
+      if (!previewBox) return;
+      const data = {
+        rhName: document.getElementById('rh-inp-name')?.value.trim() || 'Sofia Martins',
+        rhRole: document.getElementById('rh-inp-role')?.value.trim() || (state.rhCardType === 'promotion' ? 'Head de Criação' : 'Motion Designer'),
+        rhPrevRole: document.getElementById('rh-inp-prev-role')?.value.trim() || '',
+        rhSignAge: document.getElementById('rh-inp-sign-age')?.value.trim() || 'Leão · 26 anos',
+        rhMusic: document.getElementById('rh-inp-music')?.value.trim() || 'Indie Pop & MPB',
+        rhHobbies: document.getElementById('rh-inp-hobbies')?.value.trim() || 'Cinema, café e fotografia',
+        rhPalette: state.rhBirthdayPalette || 'orange',
+        rhPhoto: state.rhPersonPhoto || '',
+        rhPhotoZoom: state.rhPhotoZoom,
+        rhPhotoX: state.rhPhotoX,
+        rhPhotoY: state.rhPhotoY,
+        body: document.getElementById('rh-inp-msg')?.value.trim() || (state.rhCardType === 'welcome' ? 'Apaixonada por animação 2D, tipografia cinética e boas histórias. Chegando para somar na Martin Luz!' : '')
+      };
+
+      if (state.rhCardType === 'welcome') previewBox.innerHTML = renderWelcomeBadgeCardHtml(data, true);
+      else if (state.rhCardType === 'promotion') previewBox.innerHTML = renderPromotionCardHtml(data, true);
+      else previewBox.innerHTML = renderBirthdayCardHtml(data, true);
+
+      bindRhPreviewDrag();
+    }
+
+    function bindRhPreviewDrag() {
+      const previewBox = document.getElementById('rh-card-preview-box');
+      if (!previewBox) return;
+      const img = previewBox.querySelector('img[alt]:not([alt="Base crachá no jeans"])');
+      if (!img) return;
+      img.style.cursor = 'grab';
+      img.draggable = false;
+
+      let dragging = false;
+      let moved = false;
+      let startX = 0;
+      let startY = 0;
+      let origX = state.rhPhotoX;
+      let origY = state.rhPhotoY;
+
+      img.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dragging = true;
+        moved = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        origX = state.rhPhotoX;
+        origY = state.rhPhotoY;
+        img.style.cursor = 'grabbing';
+        img.setPointerCapture?.(e.pointerId);
+      });
+
+      img.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.abs(dx) > 2 || Math.abs(dy) > 2) moved = true;
+        state.rhPhotoX = Math.max(0, Math.min(100, Math.round(origX - dx * 0.35)));
+        state.rhPhotoY = Math.max(0, Math.min(100, Math.round(origY - dy * 0.35)));
+        const scale = (Math.max(100, Math.min(250, Number(state.rhPhotoZoom) || 100)) / 100).toFixed(2);
+        img.style.objectPosition = `${state.rhPhotoX}% ${state.rhPhotoY}%`;
+        img.style.transformOrigin = `${state.rhPhotoX}% ${state.rhPhotoY}%`;
+        img.style.transform = `scale(${scale})`;
+      });
+
+      img.addEventListener('pointerup', (e) => {
+        if (!dragging) return;
+        dragging = false;
+        img.style.cursor = 'grab';
+        if (!moved) {
+          document.getElementById('file-rh-person-photo')?.click();
+        }
+      });
+    }
+
+    function handlePublishRhCard(e) {
+      e.preventDefault();
+      const rhName = document.getElementById('rh-inp-name').value.trim();
+      const rhRole = document.getElementById('rh-inp-role').value.trim();
+      const rhPrevRole = document.getElementById('rh-inp-prev-role')?.value.trim() || '';
+      const rhSignAge = document.getElementById('rh-inp-sign-age')?.value.trim() || '';
+      const rhMusic = document.getElementById('rh-inp-music')?.value.trim() || '';
+      const rhHobbies = document.getElementById('rh-inp-hobbies')?.value.trim() || '';
+      const body = document.getElementById('rh-inp-msg').value.trim();
+      const t = state.rhCardType;
+
+      const meta = {
+        welcome:   { tag: 'Boas-vindas RH', tint: 'feed-card-cream', postType: 'rh_welcome',   headline: `Boas-vindas ao time, **${rhName}**!`, emoji: '🎉' },
+        birthday:  { tag: 'Aniversário',    tint: 'feed-card-pink',  postType: 'rh_birthday',  headline: `Parabéns pelo seu dia, **${rhName}**!`, emoji: '🎂' },
+        promotion: { tag: 'Subiu de Cargo', tint: 'feed-card-blue',  postType: 'rh_promotion', headline: `Parabéns pela promoção, **${rhName}**!`, emoji: '🚀' }
+      }[t];
+
+      state.posts.unshift({
+        id: 'sp-rh-' + Date.now(),
+        authorId: 'u-gestor',
+        authorName: 'Beatriz Nogueira',
+        authorRole: 'People & Culture · RH',
+        tag: meta.tag,
+        cardTint: meta.tint,
+        postType: meta.postType,
+        rhName, rhRole, rhPrevRole, rhSignAge, rhMusic, rhHobbies,
+        rhPalette: state.rhBirthdayPalette || 'orange',
+        rhPhoto: state.rhPersonPhoto || '',
+        rhPhotoZoom: state.rhPhotoZoom,
+        rhPhotoX: state.rhPhotoX,
+        rhPhotoY: state.rhPhotoY,
+        headline: meta.headline,
+        body, media: [], timeLabel: 'Agora mesmo',
+        reactions: { [meta.emoji]: 1, '❤️': 1 }, userReactions: {}, comments: []
+      });
+
+      persistPosts();
+      closeModal('rh-post-modal');
+      renderSocialFeed();
+      showToast('Template do RH publicado no mural!');
+    }
+
+    // =========================================================================
+    // LIGHTBOX COM ZOOM (CLIQUE, SCROLL, ARRASTE E SETAS)
+    // =========================================================================
+    function openImageLightbox(postId, imgIndex = 0) {
+      const post = state.posts.find(p => p.id === postId);
+      if (!post) return;
+      const imgs = normalizePostMedia(post).filter(m => m.type === 'image').map(m => m.src);
+      if (!imgs.length) return;
+      state.lightbox = { images: imgs, index: Math.max(0, Math.min(imgs.length - 1, imgIndex)), zoom: 1, tx: 0, ty: 0, dragging: false, sx: 0, sy: 0 };
+      updateLightboxUi();
+      openModal('image-lightbox-modal');
+    }
+
+    function closeImageLightbox() {
+      closeModal('image-lightbox-modal');
+    }
+
+    function stepLightbox(delta) {
+      const lb = state.lightbox;
+      if (lb.images.length <= 1) return;
+      lb.index = (lb.index + delta + lb.images.length) % lb.images.length;
+      lb.zoom = 1; lb.tx = 0; lb.ty = 0;
+      updateLightboxUi();
+    }
+
+    function zoomLightbox(delta) {
+      const lb = state.lightbox;
+      lb.zoom = Math.max(1, Math.min(4, Number((lb.zoom + delta).toFixed(2))));
+      if (lb.zoom === 1) { lb.tx = 0; lb.ty = 0; }
+      updateLightboxUi();
+    }
+
+    function resetLightboxZoom() {
+      state.lightbox.zoom = 1;
+      state.lightbox.tx = 0;
+      state.lightbox.ty = 0;
+      updateLightboxUi();
+    }
+
+    function updateLightboxUi() {
+      const lb = state.lightbox;
+      const img = document.getElementById('lightbox-img');
+      const cnt = document.getElementById('lightbox-counter');
+      const zLbl = document.getElementById('lightbox-zoom-label');
+      const prevBtn = document.getElementById('lightbox-prev-btn');
+      const nextBtn = document.getElementById('lightbox-next-btn');
+
+      if (img) {
+        img.src = lb.images[lb.index] || '';
+        img.style.transform = `translate(${lb.tx}px, ${lb.ty}px) scale(${lb.zoom})`;
+        img.style.cursor = lb.zoom > 1 ? 'grab' : 'zoom-in';
+      }
+      if (cnt) cnt.textContent = `${lb.index + 1} / ${lb.images.length}`;
+      if (zLbl) zLbl.textContent = `${Math.round(lb.zoom * 100)}%`;
+      prevBtn?.classList.toggle('hidden', lb.images.length <= 1);
+      nextBtn?.classList.toggle('hidden', lb.images.length <= 1);
+    }
+
+    function setupLightboxControls() {
+      const stage = document.getElementById('lightbox-stage');
+      const img = document.getElementById('lightbox-img');
+      if (!stage || !img) return;
+
+      stage.addEventListener('wheel', (e) => {
+        if (document.getElementById('image-lightbox-modal')?.classList.contains('hidden')) return;
+        e.preventDefault();
+        zoomLightbox(e.deltaY < 0 ? 0.25 : -0.25);
+      }, { passive: false });
+
+      img.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (state.lightbox.zoom === 1) zoomLightbox(1);
+        else resetLightboxZoom();
+      });
+
+      img.addEventListener('pointerdown', (e) => {
+        if (state.lightbox.zoom <= 1) return;
+        state.lightbox.dragging = true;
+        state.lightbox.sx = e.clientX - state.lightbox.tx;
+        state.lightbox.sy = e.clientY - state.lightbox.ty;
+        img.setPointerCapture?.(e.pointerId);
+      });
+
+      img.addEventListener('pointermove', (e) => {
+        if (!state.lightbox.dragging) return;
+        state.lightbox.tx = e.clientX - state.lightbox.sx;
+        state.lightbox.ty = e.clientY - state.lightbox.sy;
+        updateLightboxUi();
+      });
+
+      window.addEventListener('pointerup', () => { state.lightbox.dragging = false; });
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO DO FEED
+    // =========================================================================
+    function normalizePostMedia(post) {
+      if (Array.isArray(post.media) && post.media.length) return post.media;
+      if (Array.isArray(post.images) && post.images.length) {
+        return post.images.map(src => ({ type: 'image', src, name: 'imagem' }));
+      }
+      return [];
+    }
+
+    function renderPostMediaHtml(post) {
+      const list = normalizePostMedia(post);
+      if (!list.length) return '';
+
+      let imgCursor = 0;
+      if (list.length === 1) {
+        const m = list[0];
+        if (m.type === 'video') {
+          return `
+            <div class="rounded-2xl overflow-hidden bg-black border border-black/10">
+              <video src="${m.src}" controls playsinline class="w-full max-h-[540px] block mx-auto"></video>
+            </div>
+          `;
+        }
+        return `
+          <div class="rounded-2xl overflow-hidden bg-black/[0.03] border border-black/[0.06] cursor-zoom-in group relative"
+            onclick="openImageLightbox('${post.id}', 0)">
+            <img src="${m.src}" alt="Mídia do post" class="w-full h-auto block transition-transform duration-300 group-hover:scale-[1.01]" />
+            <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/60 text-white text-[10px] font-bold opacity-0 group-hover:opacity-100 transition">
+              Clique para ampliar
+            </span>
+          </div>
+        `;
+      }
+
+      const gridCols = list.length === 2 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3';
+      return `
+        <div class="grid ${gridCols} gap-2">
+          ${list.map(m => {
+            if (m.type === 'video') {
+              return `
+                <div class="rounded-2xl overflow-hidden bg-black border border-black/10">
+                  <video src="${m.src}" controls playsinline class="w-full h-48 object-cover block"></video>
+                </div>
+              `;
+            }
+            const idx = imgCursor++;
+            return `
+              <div class="rounded-2xl overflow-hidden bg-black/[0.04] border border-black/[0.06] cursor-zoom-in group relative"
+                onclick="openImageLightbox('${post.id}', ${idx})">
+                <img src="${m.src}" alt="Mídia do post" class="w-full h-48 object-cover block group-hover:scale-105 transition-transform duration-300" />
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderSocialFeed() {
+      const box = document.getElementById('social-feed-list');
+      if (!box) return;
+
+      const filtered = state.posts.filter(p => {
+        if (state.filterAuthorId && p.authorId !== state.filterAuthorId) return false;
+        if (state.filterTag === 'RH') {
+          return ['rh_welcome', 'rh_birthday', 'rh_promotion'].includes(p.postType);
+        }
+        if (state.filterTag !== 'all' && p.tag !== state.filterTag) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        box.innerHTML = `
+          <div class="bento-glass rounded-[30px] p-10 text-center space-y-2">
+            <div class="font-display text-sm font-extrabold text-ink">Nenhuma publicação encontrada</div>
+            <p class="text-xs text-muted">Limpe o filtro ou compartilhe a primeira novidade acima.</p>
+          </div>
+        `;
+        return;
+      }
+
+      box.innerHTML = filtered.map(post => {
+        const author = getMemberById(post.authorId) || { name: post.authorName, role: post.authorRole, avatarBg: '#141413' };
+        const isMine = post.authorId === state.activeAuthorId;
+        const isRhTemplate = ['rh_welcome', 'rh_birthday', 'rh_promotion'].includes(post.postType);
+
+        let rhBannerHtml = '';
+        if (post.postType === 'rh_welcome') rhBannerHtml = renderWelcomeBadgeCardHtml(post, false);
+        else if (post.postType === 'rh_birthday') rhBannerHtml = renderBirthdayCardHtml(post, false);
+        else if (post.postType === 'rh_promotion') rhBannerHtml = renderPromotionCardHtml(post, false);
+
+        const reactsHtml = Object.entries(post.reactions || {}).map(([em, cnt]) => {
+          const active = !!(post.userReactions && post.userReactions[`${state.activeAuthorId}_${em}`]);
+          return `
+            <button type="button" onclick="togglePostReaction('${post.id}', '${em}')"
+              class="px-2.5 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1 transition ${
+                active ? 'bg-ink text-white shadow-xs' : 'glass-pill text-ink hover:border-ink/40'
+              }">
+              <span>${em}</span><span>${cnt}</span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <article class="bento-glass ${post.cardTint || 'feed-card-blue'} rounded-[30px] p-5 sm:p-6 space-y-4">
+            <!-- Cabeçalho do Post -->
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                ${renderAvatarHtml(author, 'w-11 h-11 text-xs')}
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-display text-sm font-extrabold text-ink truncate">${escapeHtml(post.authorName)}</span>
+                    <span class="px-2.5 py-0.5 rounded-full glass-pill text-[10px] font-extrabold text-brandOrange">${escapeHtml(post.tag)}</span>
+                  </div>
+                  <div class="text-[11px] text-muted">
+                    ${escapeHtml(post.authorRole)} · ${escapeHtml(post.timeLabel)}${post.edited ? ' · editado' : ''}
+                  </div>
+                </div>
+              </div>
+
+              ${isMine ? `
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" onclick="openEditPostModal('${post.id}')" title="Editar publicação"
+                    class="glass-pill hover:border-ink px-2.5 py-1 rounded-full text-[10px] font-bold text-ink transition">
+                    Editar
+                  </button>
+                  <button type="button" onclick="openDeletePostModal('${post.id}')" title="Excluir publicação"
+                    class="glass-pill hover:border-rose-500 hover:text-rose-600 px-2.5 py-1 rounded-full text-[10px] font-bold text-muted transition">
+                    Excluir
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Texto Principal -->
+            <div class="space-y-1.5">
+              <div class="text-sm sm:text-[15px] font-medium text-ink leading-relaxed">${formatRichText(post.headline)}</div>
+              ${post.body && !isRhTemplate ? `<p class="text-xs sm:text-sm text-ink/80 leading-relaxed">${formatRichText(post.body)}</p>` : ''}
+            </div>
+
+            <!-- Template Pronto do RH (Boas-vindas / Aniversário / Subiu de Cargo) -->
+            ${rhBannerHtml}
+
+            <!-- Mídias (Imagens sem corte / Grade / Vídeos) -->
+            ${renderPostMediaHtml(post)}
+
+            <!-- Rodapé: Reações (Caixa Completa de Emojis) + Comentários -->
+            <div class="pt-3 border-t border-black/[0.06] dark:border-white/10 flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${reactsHtml}
+                <button type="button" onclick="openFullEmojiPicker('post-react', this, '${post.id}')"
+                  class="glass-pill hover:border-brandPink px-2.5 py-1 rounded-full text-xs font-bold text-muted hover:text-brandPink transition">
+                  😊 +
+                </button>
+              </div>
+
+              <button type="button" onclick="openCommentsModal('${post.id}')"
+                class="glass-pill hover:border-ink px-3.5 py-1.5 rounded-full text-xs font-display font-bold text-ink inline-flex items-center gap-1.5 transition">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+                <span>${(post.comments || []).length} Comentários</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // INICIALIZAÇÃO
+    // =========================================================================
+    window.onload = function () {
+      try {
+        applySocialTheme(localStorage.getItem(THEME_KEY) === 'dark');
+
+        const hubRaw = JSON.parse(localStorage.getItem(HUB_USERS_KEY) || 'null');
+        if (hubRaw && Array.isArray(hubRaw.users) && hubRaw.users.length) {
+          state.team = hubRaw.users.map(u => {
+            const def = DEFAULT_TEAM.find(d => d.id === u.id);
+            return { ...def, ...u };
+          });
+          if (hubRaw.activeUserId) state.activeAuthorId = hubRaw.activeUserId;
+        }
+
+        const avRaw = JSON.parse(localStorage.getItem(AVATARS_KEY) || 'null');
+        if (avRaw && typeof avRaw === 'object') state.avatars = avRaw;
+
+        syncAvatarFromHomeSession();
+
+        const savedWelcomeBg = localStorage.getItem(WELCOME_BG_KEY);
+        if (savedWelcomeBg) state.rhTemplateBg = savedWelcomeBg;
+
+        const savedPosts = JSON.parse(localStorage.getItem(SOCIAL_POSTS_KEY) || 'null');
+        if (Array.isArray(savedPosts) && savedPosts.length) {
+          state.posts = savedPosts;
+        } else {
+          state.posts = createInitialPosts();
+          persistPosts();
+        }
+      } catch (_) {
+        state.posts = createInitialPosts();
+      }
+
+      const sel = document.getElementById('sel-active-author');
+      if (sel) {
+        sel.innerHTML = state.team.map(m => `<option value="${m.id}" ${m.id === state.activeAuthorId ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('');
+      }
+
+      setupLightboxControls();
+      syncMyProfileHeader();
+      renderTeamDirectory();
+      renderSocialFeed();
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === STORAGE_SESSION) {
+          syncAvatarFromHomeSession();
+          syncMyProfileHeader();
+          renderTeamDirectory();
+          renderSocialFeed();
+        }
+      });
+
+      window.addEventListener('click', (e) => {
+        const picker = document.getElementById('post-tag-picker');
+        const menu = document.getElementById('post-tag-menu');
+        if (picker && menu && !menu.classList.contains('hidden') && !picker.contains(e.target)) {
+          menu.classList.add('hidden');
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          document.getElementById('post-tag-menu')?.classList.add('hidden');
+          closeModal('full-emoji-modal');
+          closeModal('public-feedback-modal');
+          closeModal('comments-modal');
+          closeModal('edit-post-modal');
+          closeModal('delete-post-modal');
+          closeModal('edit-comment-modal');
+          closeModal('delete-comment-modal');
+          closeModal('rh-post-modal');
+          closeImageLightbox();
+        }
+        if (!document.getElementById('image-lightbox-modal')?.classList.contains('hidden')) {
+          if (e.key === 'ArrowLeft') stepLightbox(-1);
+          if (e.key === 'ArrowRight') stepLightbox(1);
+        }
+      });
+    };
+  </script>
+</body>
+</html>
